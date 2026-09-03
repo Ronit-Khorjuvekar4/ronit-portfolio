@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">yesitspawsible website concept placeholder</title>
+  <desc id="desc">A playful pet services website with an illustrated dog portrait, friendly service cards and booking call to action.</desc>
+  <defs>
+    <linearGradient id="pet-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e9f7cc"/><stop offset="1" stop-color="#f5f3ee"/></linearGradient>
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#151515" opacity=".08"/></pattern>
+  </defs>
+  <rect width="1600" height="1000" fill="#f5f3ee"/>
+  <rect width="1600" height="104" fill="#ffffff"/>
+  <g transform="translate(68 28)"><circle cx="24" cy="24" r="24" fill="#c7f36b" stroke="#151515" stroke-width="2"/><path d="M11 27c4-15 22-15 26 0M17 18l-6-9M31 18l6-9" fill="none" stroke="#151515" stroke-width="3" stroke-linecap="round"/></g>
+  <text x="132" y="62" fill="#151515" font-family="Arial, sans-serif" font-size="29" font-weight="800">yesitspawsible</text>
+  <g fill="#4a4844" font-family="Arial, sans-serif" font-size="14" font-weight="700"><text x="1054" y="61">Services</text><text x="1140" y="61">How it works</text><text x="1255" y="61">About</text></g>
+  <rect x="1340" y="28" width="192" height="49" rx="24.5" fill="#151515"/><text x="1384" y="59" fill="#f5f3ee" font-family="Arial, sans-serif" font-size="14" font-weight="700">Book a session →</text>
+  <rect y="104" width="1600" height="602" fill="url(#pet-bg)"/>
+  <rect y="104" width="1600" height="602" fill="url(#dots)"/>
+  <rect x="68" y="165" width="242" height="38" rx="19" fill="#ffffff" stroke="#151515"/><circle cx="92" cy="184" r="6" fill="#c7f36b"/><text x="109" y="189" fill="#151515" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">HAPPIER PETS, AT HOME</text>
+  <text x="68" y="315" fill="#151515" font-family="Arial, sans-serif" font-size="82" font-weight="800">Good days start</text>
+  <text x="68" y="402" fill="#151515" font-family="Arial, sans-serif" font-size="82" font-weight="800">with a wag.</text>
+  <text x="72" y="471" fill="#4a4844" font-family="Arial, sans-serif" font-size="20">Practical, kind support for pets — and the people they own.</text>
+  <rect x="68" y="525" width="208" height="59" rx="29.5" fill="#151515"/><text x="108" y="562" fill="#ffffff" font-family="Arial, sans-serif" font-size="15" font-weight="700">Find the right service →</text>
+  <text x="306" y="560" fill="#6b6862" font-family="Arial, sans-serif" font-size="14" font-weight="700">4.9 ★ from happy humans</text>
+  <circle cx="1245" cy="385" r="246" fill="#ffffff" stroke="#151515" stroke-width="3"/>
+  <ellipse cx="1145" cy="290" rx="64" ry="113" fill="#9b704e" transform="rotate(-25 1145 290)"/>
+  <ellipse cx="1345" cy="290" rx="64" ry="113" fill="#9b704e" transform="rotate(25 1345 290)"/>
+  <ellipse cx="1245" cy="385" rx="150" ry="184" fill="#d9aa75"/>
+  <path d="M1125 430c42 112 198 112 240 0-72 35-168 35-240 0Z" fill="#f2ddc3"/>
+  <circle cx="1190" cy="365" r="15" fill="#151515"/><circle cx="1300" cy="365" r="15" fill="#151515"/>
+  <path d="M1245 398c-29 0-36 22 0 42 36-20 29-42 0-42Z" fill="#151515"/><path d="M1245 438c0 35-42 32-49 8M1245 438c0 35 42 32 49 8" fill="none" stroke="#151515" stroke-width="5" stroke-linecap="round"/>
+  <path d="M1330 554l77-55" stroke="#151515" stroke-width="3"/><rect x="1382" y="466" width="118" height="47" rx="23.5" fill="#c7f36b" stroke="#151515" stroke-width="2"/><text x="1404" y="496" fill="#151515" font-family="Arial, sans-serif" font-size="13" font-weight="700">GOOD DOG!</text>
+  <text x="68" y="773" fill="#151515" font-family="Arial, sans-serif" font-size="17" font-weight="800">How can we help?</text>
+  <g transform="translate(68 815)"><rect width="345" height="137" rx="12" fill="#ffffff" stroke="#d9d7d1"/><circle cx="45" cy="43" r="22" fill="#c7f36b"/><text x="83" y="49" fill="#151515" font-family="Arial, sans-serif" font-size="18" font-weight="800">Animal communication</text><text x="24" y="99" fill="#6b6862" font-family="Arial, sans-serif" font-size="14">Understand what they need. <tspan fill="#151515">↗</tspan></text></g>
+  <g transform="translate(435 815)"><rect width="345" height="137" rx="12" fill="#ffffff" stroke="#d9d7d1"/><circle cx="45" cy="43" r="22" fill="#151515"/><text x="83" y="49" fill="#151515" font-family="Arial, sans-serif" font-size="18" font-weight="800">Training support</text><text x="24" y="99" fill="#6b6862" font-family="Arial, sans-serif" font-size="14">Small steps, better habits. <tspan fill="#151515">↗</tspan></text></g>
+  <g transform="translate(802 815)"><rect width="345" height="137" rx="12" fill="#e9f7cc" stroke="#b8d878"/><circle cx="45" cy="43" r="22" fill="#c7f36b"/><text x="83" y="49" fill="#151515" font-family="Arial, sans-serif" font-size="18" font-weight="800">Pet workshops</text><text x="24" y="99" fill="#6b6862" font-family="Arial, sans-serif" font-size="14">Learn together, in person. <tspan fill="#151515">↗</tspan></text></g>
+  <g transform="translate(1169 815)"><rect width="363" height="137" rx="12" fill="#151515"/><text x="25" y="42" fill="#c7f36b" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="2">NOT SURE?</text><text x="25" y="76" fill="#ffffff" font-family="Arial, sans-serif" font-size="19" font-weight="800">Start with a quick chat.</text><text x="25" y="108" fill="#d9d7d1" font-family="Arial, sans-serif" font-size="14">We’ll point you the right way →</text></g>
+  <text x="1364" y="982" fill="#8a877f" font-family="Arial, sans-serif" font-size="11" letter-spacing="2">CONCEPT PREVIEW</text>
+</svg>

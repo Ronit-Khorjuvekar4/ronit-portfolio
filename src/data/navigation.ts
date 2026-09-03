@@ -15,6 +15,6 @@ export const navigationItems = [
 ] satisfies readonly NavigationItem[];
 
 export const navigationCallToAction = {
-  label: "Start a project",
+  label: "Let's Talk",
   href: navigationTargets.contact,
 } satisfies NavigationItem;

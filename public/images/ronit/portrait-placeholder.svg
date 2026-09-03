@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Editorial portrait placeholder for Ronit</title>
+  <desc id="desc">An abstract geometric silhouette with RK initials, crop marks and a lime accent.</desc>
+  <defs>
+    <linearGradient id="portrait-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1d1d1b"/><stop offset="1" stop-color="#373733"/></linearGradient>
+    <pattern id="portrait-grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#f5f3ee" stroke-opacity=".07"/></pattern>
+  </defs>
+  <rect width="800" height="1000" fill="url(#portrait-bg)"/>
+  <rect width="800" height="1000" fill="url(#portrait-grid)"/>
+  <rect x="48" y="48" width="704" height="904" fill="none" stroke="#f5f3ee" stroke-opacity=".2"/>
+  <path d="M48 102V48h54M698 48h54v54M48 898v54h54M698 952h54v-54" fill="none" stroke="#c7f36b" stroke-width="4"/>
+  <circle cx="400" cy="357" r="154" fill="#f5f3ee" opacity=".88"/>
+  <path d="M182 886c0-197 98-318 218-318s218 121 218 318" fill="#f5f3ee" opacity=".88"/>
+  <circle cx="400" cy="357" r="112" fill="#c7f36b" opacity=".24"/>
+  <path d="M400 245c-54 0-98 44-98 98 0 36 20 68 49 85v96h98v-96c29-17 49-49 49-85 0-54-44-98-98-98Z" fill="#1d1d1b" opacity=".86"/>
+  <text x="76" y="105" fill="#c7f36b" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="4">PORTRAIT FRAME / 01</text>
+  <text x="77" y="860" fill="#1d1d1b" font-family="Arial, sans-serif" font-size="184" font-weight="800" opacity=".14">RK</text>
+  <text x="76" y="925" fill="#f5f3ee" font-family="Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="6">RONIT</text>
+  <text x="560" y="925" fill="#f5f3ee" font-family="Arial, sans-serif" font-size="12" letter-spacing="4" opacity=".7">PORTRAIT</text>
+  <rect x="76" y="946" width="156" height="6" fill="#c7f36b"/>
+</svg>

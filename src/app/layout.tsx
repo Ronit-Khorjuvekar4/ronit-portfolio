@@ -18,7 +18,9 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "Ronit Khorjuvekar",
+  title: "Ronit Khorjuvekar — Freelance Website Developer",
+  description:
+    "Freelance website developer building responsive, user-focused websites tailored to businesses and their requirements.",
 };
 
 type RootLayoutProps = Readonly<{

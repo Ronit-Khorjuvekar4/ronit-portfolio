@@ -5,8 +5,9 @@ export interface NavigationItem {
 
 export interface Industry {
   id: string;
+  number: string;
   title: string;
-  description?: string;
+  description: string;
   href?: string;
   accent?: boolean;
   icon?: string;
