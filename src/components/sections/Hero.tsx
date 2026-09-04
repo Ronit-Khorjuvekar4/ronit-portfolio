@@ -40,52 +40,62 @@ export function Hero() {
           </p>
         </div>
 
-        <div
-          aria-label="Responsive website development mockup"
-          role="img"
-          className="relative mx-auto h-[clamp(24rem,79vw,38rem)] w-full max-w-[44rem] lg:h-[35rem] lg:max-w-none"
-        >
-          <div className="absolute right-[1%] top-[2%] size-[79%] rounded-[48%_52%_42%_58%/52%_38%_62%_48%] bg-accent sm:size-[78%]" />
-          <div className="absolute left-[2%] top-[14%] rotate-[-8deg] rounded-full border border-primary/25 bg-surface px-4 py-2 font-sans text-[0.625rem] font-bold uppercase tracking-[0.14em] text-primary shadow-[0_10px_24px_var(--shadow-color-soft)]">
-            Design + code
-          </div>
-          <div className="absolute right-0 top-[10%] w-[91%] overflow-hidden rounded-2xl border border-primary/25 bg-surface p-2 shadow-[0_24px_70px_var(--shadow-color-strong)] sm:w-[88%] sm:p-3">
-            <div className="flex h-8 items-center gap-1.5 px-1 sm:h-9">
-              <span className="size-2 rounded-full bg-accent" />
-              <span className="size-2 rounded-full bg-primary/25" />
-              <span className="size-2 rounded-full bg-primary/25" />
-              <span className="ml-2 h-3 w-[46%] rounded-full bg-surface-soft" />
-            </div>
-            <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-surface-soft">
-              <Image
-                src="/images/projects/practice-architects-placeholder.svg"
-                alt="Concept preview of the Practice Architects website"
-                fill
-                preload
-                sizes="(min-width: 1024px) 48vw, 88vw"
-                className="object-cover"
-              />
-            </div>
+        <div className="relative mx-auto h-[clamp(27rem,105vw,38rem)] w-full max-w-[44rem] sm:h-[38rem] lg:h-[35rem] lg:max-w-none">
+          <div
+            aria-hidden="true"
+            className="absolute right-[3%] top-[11%] size-[72%] rounded-full bg-accent sm:right-0 sm:top-[7%] sm:size-[76%]"
+          />
+
+          <div className="hero-floating absolute left-0 top-[1%] z-20 rounded-xl border border-primary/20 bg-surface px-3.5 py-2.5 shadow-[0_12px_30px_var(--shadow-color-soft)] sm:left-[2%] sm:top-[4%] sm:px-4">
+            <p className="font-sans text-[0.5rem] font-bold uppercase leading-none tracking-[0.17em] text-muted sm:text-[0.5625rem]">
+              Primary service
+            </p>
+            <p className="mt-1.5 font-sans text-[0.6875rem] font-bold uppercase leading-none tracking-[0.08em] text-primary sm:text-xs">
+              Website Development
+            </p>
           </div>
 
-          <div className="absolute bottom-[1%] left-[1%] w-[29%] min-w-[6.75rem] max-w-[11rem] rotate-[4deg] rounded-[1.5rem] border border-primary/30 bg-surface p-1.5 shadow-[0_20px_48px_var(--shadow-color-strong)] sm:p-2">
-            <div className="relative aspect-[9/17] overflow-hidden rounded-[1.1rem] bg-surface-soft">
-              <Image
-                src="/images/projects/onlyeducation-placeholder.svg"
-                alt="Concept preview of the OnlyEducation website on mobile"
-                fill
-                sizes="176px"
-                className="object-cover object-left"
-              />
-            </div>
+          <div className="hero-asset-desktop absolute right-0 top-[14%] z-10 aspect-[1200/760] w-[96%] overflow-hidden rounded-[clamp(0.75rem,2vw,1.25rem)] shadow-[0_26px_75px_var(--shadow-color-strong)] sm:top-[13%] sm:w-[91%]">
+            <Image
+              src="/images/hero/website-desktop.svg"
+              alt="Fictional business website displayed in a desktop browser"
+              fill
+              preload
+              sizes="(min-width: 1024px) 48vw, (min-width: 640px) 86vw, 96vw"
+              className="object-contain"
+            />
           </div>
 
-          <div className="absolute bottom-[6%] right-[3%] flex size-[4.75rem] rotate-[9deg] items-center justify-center rounded-full border border-primary bg-primary text-center font-sans text-[0.55rem] font-bold uppercase leading-[1.35] tracking-[0.12em] text-dark-section-text sm:size-24 sm:text-[0.625rem]">
-            Responsive
-            <br />
-            by default
+          <div className="hero-asset-mobile absolute bottom-[1%] left-[1%] z-20 aspect-[1/2] w-[27%] min-w-[5.75rem] max-w-[9.5rem] rotate-[-3deg] drop-shadow-[0_20px_28px_rgb(28_33_28_/_0.22)] sm:bottom-[2%] sm:left-[3%] sm:w-[24%]">
+            <Image
+              src="/images/hero/website-mobile.svg"
+              alt="The same fictional business website adapted to a mobile screen"
+              fill
+              sizes="152px"
+              className="object-contain"
+            />
           </div>
-          <span className="absolute bottom-[2%] right-[29%] text-3xl text-primary" aria-hidden="true">
+
+          <div className="hero-floating absolute bottom-[6%] right-0 z-20 rounded-xl border border-primary/20 bg-primary px-3.5 py-3 text-dark-section-text shadow-[0_14px_34px_var(--shadow-color-medium)] sm:bottom-[5%] sm:right-[2%] sm:px-4">
+            <p className="font-sans text-[0.5625rem] font-bold uppercase leading-none tracking-[0.15em] text-accent">
+              100% responsive
+            </p>
+            <p className="mt-2 font-sans text-[0.625rem] font-semibold leading-none text-dark-section-text/75 sm:text-[0.6875rem]">
+              &lt;/&gt; 360 · 768 · 1440
+            </p>
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="absolute right-[2%] top-[8%] z-20 hidden items-center gap-2 font-sans text-[0.5625rem] font-bold text-primary sm:flex"
+          >
+            <span className="h-px w-10 bg-primary/35" />
+            1440 PX
+          </div>
+          <span
+            aria-hidden="true"
+            className="absolute bottom-[2%] right-[34%] text-2xl text-primary sm:text-3xl"
+          >
             ✦
           </span>
         </div>
