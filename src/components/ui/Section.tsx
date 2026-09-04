@@ -2,7 +2,7 @@ import type { ComponentPropsWithoutRef } from "react";
 
 import { cn } from "@/lib/utils";
 
-export type SectionBackground = "default" | "muted" | "dark";
+export type SectionBackground = "default" | "muted" | "dark" | "accent";
 export type SectionSpacing = "none" | "compact" | "default";
 
 export type SectionProps = ComponentPropsWithoutRef<"section"> & {
@@ -11,15 +11,16 @@ export type SectionProps = ComponentPropsWithoutRef<"section"> & {
 };
 
 const backgroundClasses = {
-  default: "bg-brand-background text-brand-foreground",
-  muted: "bg-brand-surface-muted text-brand-foreground",
-  dark: "bg-brand-dark text-brand-on-dark",
+  default: "bg-background text-foreground",
+  muted: "bg-surface-soft text-foreground",
+  dark: "bg-dark-section text-dark-section-text",
+  accent: "bg-accent-tint text-foreground",
 } satisfies Record<SectionBackground, string>;
 
 const spacingClasses = {
   none: "",
-  compact: "py-8 sm:py-12",
-  default: "py-16 sm:py-24",
+  compact: "py-12 sm:py-16",
+  default: "py-[var(--section-space)]",
 } satisfies Record<SectionSpacing, string>;
 
 export function Section({

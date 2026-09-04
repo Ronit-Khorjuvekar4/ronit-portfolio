@@ -7,7 +7,7 @@ import type {
 
 import { cn } from "@/lib/utils";
 
-export type ButtonVariant = "primary" | "secondary" | "text";
+export type ButtonVariant = "accent" | "primary" | "secondary" | "text";
 
 type ButtonBaseProps = {
   children: ReactNode;
@@ -37,15 +37,17 @@ type ButtonActionProps = ButtonBaseProps &
 export type ButtonProps = ButtonLinkProps | ButtonActionProps;
 
 const variantClasses = {
+  accent:
+    "border-foreground bg-accent text-foreground hover:bg-accent-hover",
   primary:
-    "border-brand-accent bg-brand-accent text-brand-foreground hover:bg-brand-accent-hover",
+    "border-primary bg-primary text-dark-section-text hover:border-primary-hover hover:bg-primary-hover",
   secondary:
-    "border-brand-border bg-transparent text-brand-foreground hover:bg-brand-surface-muted",
-  text: "border-transparent bg-transparent text-brand-foreground hover:underline",
+    "border-primary/45 bg-transparent text-primary hover:border-primary hover:bg-surface",
+  text: "border-transparent bg-transparent text-foreground hover:text-primary-soft",
 } satisfies Record<ButtonVariant, string>;
 
 const baseClasses =
-  "inline-flex items-center justify-center gap-2 rounded-ui-sm border px-4 py-2 font-sans text-sm font-medium underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-foreground disabled:pointer-events-none disabled:opacity-50";
+  "group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border px-6 py-3 font-sans text-sm font-semibold leading-none transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-50 sm:px-[1.875rem] sm:py-[1.125rem]";
 
 export function Button(props: ButtonProps) {
   if ("href" in props && typeof props.href === "string") {
@@ -63,12 +65,15 @@ export function Button(props: ButtonProps) {
     const classes = cn(baseClasses, variantClasses[variant], className);
     const content = (
       <>
+        <span>{children}</span>
         {icon ? (
-          <span aria-hidden="true" className="shrink-0">
+          <span
+            aria-hidden="true"
+            className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+          >
             {icon}
           </span>
         ) : null}
-        <span>{children}</span>
       </>
     );
 
@@ -119,12 +124,15 @@ export function Button(props: ButtonProps) {
       className={cn(baseClasses, variantClasses[variant], className)}
       type={type}
     >
+      <span>{children}</span>
       {icon ? (
-        <span aria-hidden="true" className="shrink-0">
+        <span
+          aria-hidden="true"
+          className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+        >
           {icon}
         </span>
       ) : null}
-      <span>{children}</span>
     </button>
   );
 }

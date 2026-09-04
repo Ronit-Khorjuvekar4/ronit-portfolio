@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Editorial portrait placeholder for Ronit</title>
+  <desc id="desc">An abstract editorial composition using Ronit's initials, structured shapes, and the portfolio palette.</desc>
+  <rect width="800" height="1000" fill="#455e4a"/>
+  <path d="M0 0h290v1000H0z" fill="#344a35"/>
+  <circle cx="552" cy="242" r="194" fill="#f4ac21"/>
+  <circle cx="560" cy="258" r="135" fill="#f7f6f1"/>
+  <path d="M370 1000V538c0-102 83-185 185-185s185 83 185 185v462z" fill="#344a35"/>
+  <circle cx="555" cy="323" r="102" fill="#344a35"/>
+  <path d="M418 709h274v291H418z" fill="#f7f6f1" opacity=".08"/>
+  <g fill="none" stroke="#f7f6f1" stroke-opacity=".18">
+    <path d="M48 48h704v904H48z"/>
+    <path d="M48 160h242M48 840h242M650 48v160M650 792v160"/>
+  </g>
+  <text x="58" y="100" fill="#f4ac21" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="5">PORTRAIT PLACEHOLDER / RK</text>
+  <text x="48" y="755" fill="#f7f6f1" font-family="Arial, sans-serif" font-size="228" font-weight="800" opacity=".96">RK</text>
+  <text x="55" y="915" fill="#f7f6f1" font-family="Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="7">RONIT KHORJUVEKAR</text>
+  <rect x="55" y="941" width="240" height="8" rx="4" fill="#f4ac21"/>
+</svg>

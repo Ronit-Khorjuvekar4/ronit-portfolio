@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">OnlyEducation website concept preview</title>
+  <desc id="desc">A structured education website with a course search and pathway cards in the portfolio palette.</desc>
+  <rect width="1600" height="1000" fill="#f7f6f1"/>
+  <rect width="1600" height="102" fill="#ffffff"/>
+  <circle cx="76" cy="51" r="25" fill="#344a35"/>
+  <path d="M64 52l9 9 17-20" fill="none" stroke="#f4ac21" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="115" y="60" fill="#344a35" font-family="Arial, sans-serif" font-size="28" font-weight="700">OnlyEducation</text>
+  <g fill="#455e4a" font-family="Arial, sans-serif" font-size="14" font-weight="700">
+    <text x="1000" y="59">Explore courses</text><text x="1140" y="59">Resources</text><text x="1250" y="59">About</text>
+  </g>
+  <rect x="1340" y="27" width="198" height="49" rx="25" fill="#344a35"/>
+  <text x="1382" y="58" fill="#f7f6f1" font-family="Arial, sans-serif" font-size="14" font-weight="700">Talk to an advisor</text>
+  <rect y="102" width="1600" height="590" fill="#f2f2f0"/>
+  <text x="70" y="192" fill="#455e4a" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="3">FIND YOUR NEXT STEP</text>
+  <text x="70" y="301" fill="#344a35" font-family="Arial, sans-serif" font-size="82" font-weight="700">Learn with clarity.</text>
+  <text x="70" y="393" fill="#344a35" font-family="Georgia, serif" font-size="84" font-style="italic">Choose with confidence.</text>
+  <text x="74" y="461" fill="#6b716b" font-family="Arial, sans-serif" font-size="20">Programs, guidance, and admissions information in one place.</text>
+  <rect x="70" y="518" width="585" height="70" rx="14" fill="#ffffff" stroke="#e2dfd7"/>
+  <text x="102" y="561" fill="#6b716b" font-family="Arial, sans-serif" font-size="16">What would you like to study?</text>
+  <rect x="666" y="518" width="154" height="70" rx="35" fill="#f4ac21"/>
+  <text x="710" y="560" fill="#344a35" font-family="Arial, sans-serif" font-size="15" font-weight="700">Search →</text>
+  <circle cx="1270" cy="371" r="225" fill="#344a35"/>
+  <rect x="1158" y="217" width="235" height="314" rx="18" fill="#ffffff" transform="rotate(-7 1275 374)"/>
+  <rect x="1190" y="255" width="170" height="20" rx="10" fill="#e2dfd7" transform="rotate(-7 1275 374)"/>
+  <rect x="1198" y="305" width="166" height="112" rx="12" fill="#f4ac21" transform="rotate(-7 1275 374)"/>
+  <circle cx="1280" cy="362" r="34" fill="#344a35"/>
+  <path d="M1267 363l10 10 20-24" fill="none" stroke="#f7f6f1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="70" y="756" fill="#344a35" font-family="Arial, sans-serif" font-size="17" font-weight="700">Popular pathways</text>
+  <g font-family="Arial, sans-serif">
+    <rect x="70" y="794" width="340" height="146" rx="16" fill="#ffffff" stroke="#e2dfd7"/><circle cx="114" cy="838" r="21" fill="#f4ac21"/><text x="151" y="844" fill="#344a35" font-size="18" font-weight="700">Engineering</text><text x="94" y="901" fill="#6b716b" font-size="14">Courses and colleges</text>
+    <rect x="430" y="794" width="340" height="146" rx="16" fill="#ffffff" stroke="#e2dfd7"/><circle cx="474" cy="838" r="21" fill="#455e4a"/><text x="511" y="844" fill="#344a35" font-size="18" font-weight="700">Management</text><text x="454" y="901" fill="#6b716b" font-size="14">Degrees and careers</text>
+    <rect x="790" y="794" width="340" height="146" rx="16" fill="#f4ac21"/><circle cx="834" cy="838" r="21" fill="#344a35"/><text x="871" y="844" fill="#344a35" font-size="18" font-weight="700">Design</text><text x="814" y="901" fill="#344a35" font-size="14">Creative pathways</text>
+    <rect x="1150" y="794" width="388" height="146" rx="16" fill="#344a35"/><text x="1176" y="836" fill="#f4ac21" font-size="12" font-weight="700" letter-spacing="2">NEED GUIDANCE?</text><text x="1176" y="878" fill="#f7f6f1" font-size="19" font-weight="700">Talk to a counsellor →</text>
+  </g>
+</svg>
