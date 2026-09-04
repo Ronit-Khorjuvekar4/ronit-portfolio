@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Responsive business website desktop concept</title>
+  <desc id="desc">A fictional studio website shown inside a desktop browser with navigation, a headline, calls to action, and content cards.</desc>
+  <defs>
+    <pattern id="grid" width="34" height="34" patternUnits="userSpaceOnUse">
+      <path d="M34 0H0V34" fill="none" stroke="#344a35" stroke-opacity=".07"/>
+    </pattern>
+  </defs>
+  <rect x="2" y="2" width="1196" height="756" rx="28" fill="#ffffff" stroke="#344a35" stroke-opacity=".22" stroke-width="4"/>
+  <path d="M2 78h1196" stroke="#e2dfd7" stroke-width="2"/>
+  <circle cx="38" cy="40" r="8" fill="#f4ac21"/>
+  <circle cx="64" cy="40" r="8" fill="#455e4a" fill-opacity=".35"/>
+  <circle cx="90" cy="40" r="8" fill="#455e4a" fill-opacity=".2"/>
+  <rect x="132" y="23" width="486" height="34" rx="17" fill="#f2f2f0"/>
+  <circle cx="157" cy="40" r="6" fill="none" stroke="#455e4a" stroke-width="2"/>
+  <path d="M161 44l7 7" stroke="#455e4a" stroke-width="2" stroke-linecap="round"/>
+  <text x="185" y="45" fill="#6b716b" font-family="Arial, sans-serif" font-size="13">northline.studio</text>
+  <path d="M1128 31l11 9-11 9M1096 49l-11-9 11-9" fill="none" stroke="#455e4a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="24" y="98" width="1152" height="638" rx="18" fill="#f7f6f1"/>
+  <rect x="24" y="98" width="1152" height="638" rx="18" fill="url(#grid)"/>
+  <g font-family="Arial, sans-serif">
+    <circle cx="76" cy="146" r="18" fill="#344a35"/>
+    <path d="M68 146h16M76 138v16" stroke="#f4ac21" stroke-width="3" stroke-linecap="round"/>
+    <text x="106" y="153" fill="#344a35" font-size="20" font-weight="700" letter-spacing="1.2">NORTHLINE</text>
+    <g fill="#455e4a" font-size="13" font-weight="700">
+      <text x="760" y="151">Services</text>
+      <text x="838" y="151">Work</text>
+      <text x="894" y="151">About</text>
+    </g>
+    <rect x="970" y="125" width="164" height="44" rx="22" fill="#344a35"/>
+    <text x="1003" y="152" fill="#f7f6f1" font-size="13" font-weight="700">Start a project →</text>
+
+    <rect x="60" y="205" width="494" height="474" rx="18" fill="#ffffff" stroke="#e2dfd7"/>
+    <rect x="92" y="240" width="166" height="30" rx="15" fill="#f4ac21"/>
+    <circle cx="113" cy="255" r="5" fill="#344a35"/>
+    <text x="128" y="260" fill="#344a35" font-size="11" font-weight="700" letter-spacing="1.2">BUILT FOR GROWTH</text>
+    <text x="92" y="348" fill="#1c211c" font-size="57" font-weight="700" letter-spacing="-2">A sharper website</text>
+    <text x="92" y="410" fill="#1c211c" font-size="57" font-weight="700" letter-spacing="-2">for your next move.</text>
+    <text x="94" y="462" fill="#6b716b" font-size="17">Clear strategy, confident design, and a build</text>
+    <text x="94" y="489" fill="#6b716b" font-size="17">that turns attention into action.</text>
+    <rect x="92" y="535" width="162" height="50" rx="25" fill="#344a35"/>
+    <text x="124" y="566" fill="#f7f6f1" font-size="14" font-weight="700">Explore services →</text>
+    <circle cx="435" cy="575" r="46" fill="#f4ac21"/>
+    <path d="M419 575h31m-12-12 12 12-12 12" fill="none" stroke="#344a35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <rect x="582" y="205" width="554" height="298" rx="18" fill="#344a35"/>
+    <circle cx="985" cy="307" r="136" fill="#f4ac21"/>
+    <rect x="628" y="246" width="234" height="214" rx="14" fill="#455e4a" stroke="#f7f6f1" stroke-opacity=".18"/>
+    <path d="M667 411V330l75-48 80 56v73z" fill="#f7f6f1"/>
+    <path d="M700 411v-68h52v68M775 411v-46h28v46" fill="#344a35"/>
+    <path d="M652 330l90-58 95 67" fill="none" stroke="#f4ac21" stroke-width="6" stroke-linecap="round"/>
+    <rect x="937" y="249" width="104" height="115" rx="12" fill="#f7f6f1" transform="rotate(7 989 306)"/>
+    <rect x="957" y="273" width="65" height="8" rx="4" fill="#344a35" fill-opacity=".2" transform="rotate(7 989 306)"/>
+    <rect x="957" y="296" width="50" height="38" rx="6" fill="#344a35" transform="rotate(7 989 306)"/>
+
+    <rect x="582" y="525" width="170" height="154" rx="16" fill="#ffffff" stroke="#e2dfd7"/>
+    <text x="608" y="559" fill="#455e4a" font-size="10" font-weight="700" letter-spacing="1.4">01 / STRATEGY</text>
+    <rect x="608" y="581" width="95" height="10" rx="5" fill="#344a35"/>
+    <rect x="608" y="602" width="118" height="7" rx="3.5" fill="#e2dfd7"/>
+    <rect x="608" y="619" width="91" height="7" rx="3.5" fill="#e2dfd7"/>
+    <circle cx="706" cy="648" r="12" fill="#f4ac21"/>
+
+    <rect x="773" y="525" width="170" height="154" rx="16" fill="#ffffff" stroke="#e2dfd7"/>
+    <text x="799" y="559" fill="#455e4a" font-size="10" font-weight="700" letter-spacing="1.4">02 / DESIGN</text>
+    <rect x="799" y="581" width="116" height="48" rx="8" fill="#f4ac21" fill-opacity=".45"/>
+    <rect x="799" y="642" width="80" height="7" rx="3.5" fill="#e2dfd7"/>
+
+    <rect x="964" y="525" width="172" height="154" rx="16" fill="#f4ac21"/>
+    <text x="990" y="559" fill="#344a35" font-size="10" font-weight="700" letter-spacing="1.4">03 / LAUNCH</text>
+    <text x="990" y="612" fill="#344a35" font-size="20" font-weight="700">Ready to move.</text>
+    <path d="M991 644h91m-14-12 14 12-14 12" fill="none" stroke="#344a35" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 780" role="img" aria-labelledby="title desc">
+  <title id="title">Responsive business website mobile concept</title>
+  <desc id="desc">The fictional Northline studio website adapted to a mobile screen.</desc>
+  <rect x="2" y="2" width="386" height="776" rx="38" fill="#ffffff" stroke="#344a35" stroke-opacity=".3" stroke-width="4"/>
+  <rect x="16" y="18" width="358" height="744" rx="27" fill="#f7f6f1"/>
+  <rect x="137" y="8" width="116" height="19" rx="9.5" fill="#344a35"/>
+  <g font-family="Arial, sans-serif">
+    <circle cx="49" cy="67" r="16" fill="#344a35"/>
+    <path d="M42 67h14M49 60v14" stroke="#f4ac21" stroke-width="3" stroke-linecap="round"/>
+    <text x="77" y="73" fill="#344a35" font-size="18" font-weight="700" letter-spacing="1">NORTHLINE</text>
+    <path d="M322 59h24M328 68h18" stroke="#344a35" stroke-width="3" stroke-linecap="round"/>
+
+    <rect x="36" y="111" width="166" height="29" rx="14.5" fill="#f4ac21"/>
+    <circle cx="57" cy="126" r="5" fill="#344a35"/>
+    <text x="72" y="131" fill="#344a35" font-size="10" font-weight="700" letter-spacing="1">BUILT FOR GROWTH</text>
+    <text x="36" y="204" fill="#1c211c" font-size="41" font-weight="700" letter-spacing="-1.5">A sharper</text>
+    <text x="36" y="250" fill="#1c211c" font-size="41" font-weight="700" letter-spacing="-1.5">website for</text>
+    <text x="36" y="296" fill="#1c211c" font-size="41" font-weight="700" letter-spacing="-1.5">your next move.</text>
+    <text x="38" y="341" fill="#6b716b" font-size="14">Clear strategy, confident design,</text>
+    <text x="38" y="364" fill="#6b716b" font-size="14">and a build made for action.</text>
+    <rect x="36" y="397" width="165" height="48" rx="24" fill="#344a35"/>
+    <text x="68" y="427" fill="#f7f6f1" font-size="13" font-weight="700">Explore services →</text>
+
+    <rect x="36" y="482" width="318" height="168" rx="18" fill="#344a35"/>
+    <circle cx="289" cy="538" r="67" fill="#f4ac21"/>
+    <path d="M67 620v-74l70-46 78 54v66z" fill="#455e4a" stroke="#f7f6f1" stroke-width="4"/>
+    <path d="M94 620v-60h50v60M163 620v-41h27v41" fill="#1c211c"/>
+    <path d="M56 550l81-54 91 64" fill="none" stroke="#f4ac21" stroke-width="5" stroke-linecap="round"/>
+    <rect x="36" y="676" width="94" height="55" rx="13" fill="#ffffff" stroke="#e2dfd7"/>
+    <rect x="50" y="692" width="47" height="7" rx="3.5" fill="#344a35"/>
+    <rect x="50" y="709" width="65" height="6" rx="3" fill="#e2dfd7"/>
+    <rect x="142" y="676" width="94" height="55" rx="13" fill="#f4ac21"/>
+    <rect x="156" y="692" width="47" height="7" rx="3.5" fill="#344a35"/>
+    <path d="M156 711h52" stroke="#344a35" stroke-width="5" stroke-linecap="round"/>
+    <rect x="248" y="676" width="106" height="55" rx="13" fill="#ffffff" stroke="#e2dfd7"/>
+    <text x="265" y="708" fill="#344a35" font-size="11" font-weight="700">VIEW WORK →</text>
+  </g>
+</svg>

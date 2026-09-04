@@ -66,11 +66,27 @@ export function Navbar() {
             type="button"
             aria-controls="mobile-navigation"
             aria-expanded={isOpen}
+            aria-haspopup="true"
             aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
             onClick={() => setIsOpen((open) => !open)}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-primary/35 px-4 font-sans text-[0.6875rem] font-bold uppercase tracking-[0.1em] text-primary lg:hidden"
+            className="group relative inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-primary/35 text-primary transition-colors hover:border-primary hover:bg-primary hover:text-dark-section-text lg:hidden"
           >
-            {isOpen ? "Close" : "Menu"}
+            <span aria-hidden="true" className="relative block size-6">
+              <span
+                className={`absolute left-1/2 top-1/2 h-0.5 rounded-full bg-current transition-[width,transform] duration-200 ${
+                  isOpen
+                    ? "w-5 -translate-x-1/2 -translate-y-1/2 rotate-45"
+                    : "w-5 -translate-x-1/2 -translate-y-[0.3125rem]"
+                }`}
+              />
+              <span
+                className={`absolute left-1/2 top-1/2 h-0.5 rounded-full bg-current transition-[width,transform] duration-200 ${
+                  isOpen
+                    ? "w-5 -translate-x-1/2 -translate-y-1/2 -rotate-45"
+                    : "w-3.5 -translate-x-1/2 translate-y-[0.1875rem]"
+                }`}
+              />
+            </span>
           </button>
 
           <nav

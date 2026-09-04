@@ -40,7 +40,7 @@ export function Contact() {
                       Email
                     </p>
                     <p className="mt-2 font-sans text-sm font-semibold text-foreground/60">
-                      Add your email address
+                      ronit.khorjuvekar04@gmail.com
                     </p>
                   </div>
                   <div className="rounded-xl border border-foreground/15 bg-surface/35 p-4">
@@ -48,7 +48,7 @@ export function Contact() {
                       WhatsApp
                     </p>
                     <p className="mt-2 font-sans text-sm font-semibold text-foreground/60">
-                      Add your WhatsApp number
+                      9820697345
                     </p>
                   </div>
                 </div>
@@ -131,6 +131,7 @@ export function Contact() {
               <button
                 type="submit"
                 disabled
+                data-scroll-top-avoid
                 className="mt-6 inline-flex min-h-14 w-full cursor-not-allowed items-center justify-center gap-2 rounded-full border border-primary bg-primary px-6 font-sans text-sm font-semibold text-dark-section-text disabled:opacity-65"
               >
                 Send Project Enquiry <span aria-hidden="true">↗</span>
