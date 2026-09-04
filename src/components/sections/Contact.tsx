@@ -1,144 +1,149 @@
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { SectionLabel } from "@/components/ui/SectionLabel";
 
 const fieldClasses =
-  "h-[2.875rem] w-full border border-brand-border bg-brand-soft px-3 text-sm text-brand-foreground outline-none transition-colors focus:border-brand-foreground";
+  "min-h-12 w-full rounded-[0.625rem] border border-border bg-background px-4 font-sans text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-primary";
 
-const enquiryTypes = ["Website", "Marketing", "Design", "Video"] as const;
+const enquiryTypes = [
+  "Website Development",
+  "Digital Marketing",
+  "Graphic Design",
+  "Video Editing & Shooting",
+  "Not sure yet",
+] as const;
 
 export function Contact() {
   return (
-    <Section
-      id="contact"
-      background="accent"
-      spacing="none"
-      className="scroll-mt-28 py-[clamp(5.5rem,10vw,9rem)]"
-    >
+    <Section id="contact" className="scroll-mt-28">
       <Container>
-        <SectionHeader
-          number="08"
-          label="Start a project"
-          meta="Usually replies within a day"
-        />
-        <div className="mt-[clamp(3.75rem,5.56vw,5rem)] grid gap-14 xl:grid-cols-[minmax(0,1fr)_minmax(27rem,32.5rem)] xl:items-start xl:gap-[clamp(4rem,7.64vw,6.875rem)]">
-          <div>
-            <h2 className="max-w-[9.5ch] text-balance font-display text-[clamp(3.25rem,2.65rem+2.5vw,4.875rem)] font-semibold leading-none tracking-[-0.03em]">
-              Have a website in mind?
-              <br />
-              Let&apos;s build it.
-            </h2>
-            <p className="mt-9 max-w-[26.25rem] font-sans text-lg leading-[1.65] text-brand-secondary">
-              Tell me what you&apos;re working on. I&apos;ll tell you what I&apos;d
-              build.
-            </p>
-            <div className="mt-[3.25rem] flex flex-wrap items-center gap-3 border-t border-brand-line pt-7">
-              <span className="font-sans text-[0.8125rem] font-medium leading-none text-brand-muted">
-                Prefer to type instead?
-              </span>
-              <span
-                aria-disabled="true"
-                title="WhatsApp link to be added"
-                className="inline-flex items-center gap-2 rounded-full border border-brand-foreground px-[1.125rem] py-3 font-sans text-[0.8125rem] font-semibold leading-none text-brand-muted"
-              >
-                WhatsApp <span aria-hidden="true">↗</span>
-              </span>
+        <div className="overflow-hidden rounded-[1.125rem] border border-primary/15 bg-surface shadow-[0_22px_65px_var(--shadow-color-soft)]">
+          <div className="grid xl:grid-cols-[minmax(0,0.88fr)_minmax(30rem,1.12fr)]">
+            <div className="relative overflow-hidden bg-accent p-7 sm:p-10 lg:p-14">
+              <div className="absolute -right-20 -top-20 size-72 rounded-full border-[3rem] border-primary/10" />
+              <div className="relative">
+                <SectionLabel className="text-primary">07 / Contact</SectionLabel>
+                <h2 className="mt-6 max-w-[9ch] text-balance font-sans text-[clamp(3rem,5vw,5rem)] font-semibold leading-[0.98] tracking-[-0.05em]">
+                  Have a website in mind?{" "}
+                  <span className="font-accent text-primary">
+                    Let&apos;s build it.
+                  </span>
+                </h2>
+                <p className="mt-8 max-w-[29rem] font-sans text-base leading-[1.75] text-foreground/70">
+                  Share what you are working on, what the business needs, and
+                  where the current website is falling short.
+                </p>
+
+                <div className="mt-12 grid gap-3 border-t border-foreground/15 pt-7 sm:grid-cols-2 xl:grid-cols-1">
+                  <div className="rounded-xl border border-foreground/15 bg-surface/35 p-4">
+                    <p className="font-sans text-[0.625rem] font-bold uppercase tracking-[0.14em] text-primary">
+                      Email
+                    </p>
+                    <p className="mt-2 font-sans text-sm font-semibold text-foreground/60">
+                      Add your email address
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-foreground/15 bg-surface/35 p-4">
+                    <p className="font-sans text-[0.625rem] font-bold uppercase tracking-[0.14em] text-primary">
+                      WhatsApp
+                    </p>
+                    <p className="mt-2 font-sans text-sm font-semibold text-foreground/60">
+                      Add your WhatsApp number
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <form
-            aria-describedby="enquiry-status"
-            className="border border-brand-foreground/20 bg-brand-surface p-6 shadow-[0_20px_55px_rgba(21,21,21,0.12)] sm:p-10"
-          >
-            <h3 className="mb-7 font-sans text-[0.6875rem] font-semibold uppercase leading-none tracking-[0.16em] text-brand-subtle">
-              Project enquiry
-            </h3>
-            <div className="flex flex-col gap-[1.125rem]">
-              <label className="block">
-                <span className="mb-2 block font-sans text-xs font-medium leading-none text-brand-muted">
-                  Name
-                </span>
-                <input
-                  className={fieldClasses}
-                  type="text"
-                  name="name"
-                  autoComplete="name"
-                />
-              </label>
-
-              <div className="grid gap-3.5 sm:grid-cols-2">
+            <form
+              aria-describedby="enquiry-status"
+              className="p-7 sm:p-10 lg:p-14"
+            >
+              <div className="grid gap-5 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-2 block font-sans text-xs font-medium leading-none text-brand-muted">
-                    Business
+                  <span className="mb-2 block font-sans text-xs font-semibold text-foreground">
+                    Name
+                  </span>
+                  <input
+                    className={fieldClasses}
+                    type="text"
+                    name="name"
+                    autoComplete="name"
+                    placeholder="Your name"
+                    required
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block font-sans text-xs font-semibold text-foreground">
+                    Email
+                  </span>
+                  <input
+                    className={fieldClasses}
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    placeholder="you@company.com"
+                    required
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block font-sans text-xs font-semibold text-foreground">
+                    Business / Company
                   </span>
                   <input
                     className={fieldClasses}
                     type="text"
                     name="business"
                     autoComplete="organization"
+                    placeholder="Your business name"
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-2 block font-sans text-xs font-medium leading-none text-brand-muted">
-                    Phone / Email
+                  <span className="mb-2 block font-sans text-xs font-semibold text-foreground">
+                    What do you need?
                   </span>
-                  <input
-                    className={fieldClasses}
-                    type="text"
-                    name="contact"
-                    autoComplete="email"
-                  />
+                  <select className={fieldClasses} name="service" defaultValue="">
+                    <option value="" disabled>
+                      Select a service
+                    </option>
+                    {enquiryTypes.map((type) => (
+                      <option key={type} value={type}>
+                        {type}
+                      </option>
+                    ))}
+                  </select>
                 </label>
               </div>
 
-              <fieldset>
-                <legend className="mb-2 font-sans text-xs font-medium leading-none text-brand-muted">
-                  What do you need?
-                </legend>
-                <div className="flex flex-wrap gap-2">
-                  {enquiryTypes.map((type, index) => (
-                    <label key={type} className="cursor-pointer">
-                      <input
-                        className="peer sr-only"
-                        type="checkbox"
-                        name="services"
-                        value={type}
-                        defaultChecked={index === 0}
-                      />
-                      <span className="inline-flex rounded-full border border-brand-border px-3.5 py-2.5 font-sans text-xs font-medium leading-none text-brand-muted transition-colors peer-checked:border-brand-foreground peer-checked:bg-brand-accent peer-checked:text-brand-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-foreground">
-                        {type}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-
-              <label className="block">
-                <span className="mb-2 block font-sans text-xs font-medium leading-none text-brand-muted">
-                  A line about the project
+              <label className="mt-5 block">
+                <span className="mb-2 block font-sans text-xs font-semibold text-foreground">
+                  Message
                 </span>
                 <textarea
-                  className="min-h-24 w-full resize-y border border-brand-border bg-brand-soft p-3 text-sm text-brand-foreground outline-none transition-colors focus:border-brand-foreground"
+                  className="min-h-36 w-full resize-y rounded-[0.625rem] border border-border bg-background p-4 font-sans text-sm text-foreground outline-none transition-colors placeholder:text-muted focus:border-primary"
                   name="message"
-                  rows={4}
+                  rows={5}
+                  placeholder="A little about the project, your goals, or what is not working now"
+                  required
                 />
               </label>
 
               <button
                 type="submit"
                 disabled
-                className="flex h-14 w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-full border border-brand-foreground bg-brand-foreground font-sans text-[0.9375rem] font-semibold leading-none text-brand-background"
+                className="mt-6 inline-flex min-h-14 w-full cursor-not-allowed items-center justify-center gap-2 rounded-full border border-primary bg-primary px-6 font-sans text-sm font-semibold text-dark-section-text disabled:opacity-65"
               >
-                Start a Project <span aria-hidden="true">→</span>
+                Send Project Enquiry <span aria-hidden="true">↗</span>
               </button>
               <p
                 id="enquiry-status"
-                className="text-center font-sans text-[0.6875rem] leading-[1.4] text-brand-subtle"
+                className="mt-3 text-center font-sans text-[0.6875rem] leading-[1.5] text-muted"
               >
-                Form delivery is not connected yet.
+                Form delivery is ready to connect once your preferred endpoint
+                is supplied.
               </p>
-            </div>
-          </form>
+            </form>
+          </div>
         </div>
       </Container>
     </Section>

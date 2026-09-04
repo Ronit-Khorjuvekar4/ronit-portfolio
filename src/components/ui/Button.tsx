@@ -38,16 +38,16 @@ export type ButtonProps = ButtonLinkProps | ButtonActionProps;
 
 const variantClasses = {
   accent:
-    "border-brand-foreground bg-brand-accent text-brand-foreground hover:bg-brand-accent-hover",
+    "border-foreground bg-accent text-foreground hover:bg-accent-hover",
   primary:
-    "border-brand-foreground bg-brand-foreground text-brand-background hover:bg-brand-secondary",
+    "border-primary bg-primary text-dark-section-text hover:border-primary-hover hover:bg-primary-hover",
   secondary:
-    "border-brand-foreground/35 bg-transparent text-brand-foreground hover:border-brand-foreground hover:bg-brand-surface",
-  text: "border-transparent bg-transparent text-brand-foreground hover:text-brand-muted",
+    "border-primary/45 bg-transparent text-primary hover:border-primary hover:bg-surface",
+  text: "border-transparent bg-transparent text-foreground hover:text-primary-soft",
 } satisfies Record<ButtonVariant, string>;
 
 const baseClasses =
-  "group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border px-6 py-3 font-sans text-sm font-semibold leading-none transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-foreground disabled:pointer-events-none disabled:opacity-50 sm:px-[1.875rem] sm:py-[1.125rem]";
+  "group inline-flex min-h-12 items-center justify-center gap-2.5 rounded-full border px-6 py-3 font-sans text-sm font-semibold leading-none transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-50 sm:px-[1.875rem] sm:py-[1.125rem]";
 
 export function Button(props: ButtonProps) {
   if ("href" in props && typeof props.href === "string") {

@@ -1,47 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
-  <title id="title">Practice Architects website concept placeholder</title>
-  <desc id="desc">An editorial architecture website layout with structured typography and architectural image blocks.</desc>
-  <defs>
-    <linearGradient id="concrete" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#c9c7c0"/>
-      <stop offset=".55" stop-color="#817f78"/>
-      <stop offset="1" stop-color="#3b3b38"/>
-    </linearGradient>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ebe9e3"/>
-      <stop offset="1" stop-color="#b9bbb5"/>
-    </linearGradient>
-    <pattern id="grid" width="38" height="38" patternUnits="userSpaceOnUse">
-      <path d="M38 0H0V38" fill="none" stroke="#ffffff" stroke-opacity=".12"/>
-    </pattern>
-  </defs>
-  <rect width="1600" height="1000" fill="#f7f6f2"/>
-  <rect width="1600" height="104" fill="#ffffff"/>
-  <path d="M0 104h1600" stroke="#d7d5ce"/>
-  <text x="72" y="61" fill="#151515" font-family="Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="2">PRACTICE</text>
-  <text x="72" y="84" fill="#6b6862" font-family="Arial, sans-serif" font-size="11" letter-spacing="4">ARCHITECTS</text>
-  <g fill="#151515" font-family="Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="1.4">
-    <text x="1065" y="64">PROJECTS</text><text x="1190" y="64">STUDIO</text><text x="1290" y="64">JOURNAL</text><text x="1410" y="64">CONTACT ↗</text>
+  <title id="title">Practice Architects website concept preview</title>
+  <desc id="desc">An editorial architecture website composition in forest green, warm white, and gold.</desc>
+  <rect width="1600" height="1000" fill="#f7f6f1"/>
+  <rect width="1600" height="98" fill="#ffffff"/>
+  <path d="M0 98h1600M62 901h1476" stroke="#e2dfd7"/>
+  <text x="62" y="58" fill="#344a35" font-family="Arial, sans-serif" font-size="25" font-weight="700" letter-spacing="3">PRACTICE</text>
+  <text x="62" y="78" fill="#6b716b" font-family="Arial, sans-serif" font-size="10" letter-spacing="5">ARCHITECTS</text>
+  <g fill="#344a35" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.4">
+    <text x="1080" y="60">PROJECTS</text><text x="1205" y="60">STUDIO</text><text x="1300" y="60">JOURNAL</text>
   </g>
-  <rect x="72" y="151" width="960" height="690" fill="url(#sky)"/>
-  <path d="M125 841V455l214-126v512M339 841V381l265 86v374M604 841V288l380 119v434" fill="url(#concrete)"/>
-  <path d="M125 455l214-126 265 138 380-60" fill="none" stroke="#f4f2ec" stroke-width="9"/>
-  <g stroke="#d8d5ce" stroke-width="4" opacity=".78">
-    <path d="M178 531h108v169H178zM403 523h141v222H403zM680 447h218v248H680z" fill="#272724"/>
-    <path d="M178 615h108M473 523v222M680 571h218M789 447v248"/>
+  <rect x="1410" y="26" width="128" height="47" rx="24" fill="#344a35"/>
+  <text x="1444" y="56" fill="#f7f6f1" font-family="Arial, sans-serif" font-size="13" font-weight="700">CONTACT</text>
+  <rect x="62" y="145" width="950" height="710" rx="18" fill="#455e4a"/>
+  <path d="M120 855V472l215-119v502M335 855V420l278 98v337M613 855V322l345 149v384" fill="#344a35"/>
+  <path d="M120 472l215-119 278 165 345-47" fill="none" stroke="#f7f6f1" stroke-width="9"/>
+  <g fill="#1c211c" stroke="#f7f6f1" stroke-opacity=".18" stroke-width="4">
+    <path d="M174 551h106v185H174zM407 535h138v232H407zM691 501h196v226H691z"/>
   </g>
-  <rect x="72" y="151" width="960" height="690" fill="url(#grid)"/>
-  <rect x="1078" y="151" width="450" height="690" fill="#f7f6f2"/>
-  <text x="1078" y="198" fill="#8a877f" font-family="Arial, sans-serif" font-size="12" letter-spacing="3">FEATURED PROJECT / 01</text>
-  <text x="1078" y="307" fill="#151515" font-family="Georgia, serif" font-size="77">House</text>
-  <text x="1078" y="383" fill="#151515" font-family="Georgia, serif" font-size="77">of Quiet</text>
-  <path d="M1078 430h450" stroke="#151515"/>
-  <text x="1078" y="481" fill="#4a4844" font-family="Arial, sans-serif" font-size="18">A study in light, material and</text>
-  <text x="1078" y="511" fill="#4a4844" font-family="Arial, sans-serif" font-size="18">the spaces between rooms.</text>
-  <circle cx="1102" cy="618" r="24" fill="#151515"/>
-  <text x="1091" y="626" fill="#f7f6f2" font-family="Arial, sans-serif" font-size="19">→</text>
-  <text x="1143" y="625" fill="#151515" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1">EXPLORE PROJECT</text>
-  <path d="M72 899h1456" stroke="#d7d5ce"/>
-  <text x="72" y="944" fill="#6b6862" font-family="Arial, sans-serif" font-size="12" letter-spacing="2">TEMPORARY CONCEPT PREVIEW</text>
-  <text x="1312" y="944" fill="#151515" font-family="Arial, sans-serif" font-size="13" font-weight="700">PRACTICE ARCHITECTS</text>
+  <circle cx="900" cy="229" r="72" fill="#f4ac21"/>
+  <rect x="1060" y="145" width="478" height="710" rx="18" fill="#ffffff"/>
+  <text x="1104" y="198" fill="#6b716b" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="3">FEATURED PROJECT / 01</text>
+  <text x="1104" y="320" fill="#344a35" font-family="Georgia, serif" font-size="76" font-style="italic">House</text>
+  <text x="1104" y="398" fill="#344a35" font-family="Arial, sans-serif" font-size="70" font-weight="700">of Quiet</text>
+  <path d="M1104 446h390" stroke="#e2dfd7"/>
+  <text x="1104" y="500" fill="#6b716b" font-family="Arial, sans-serif" font-size="18">A study in light, material, and</text>
+  <text x="1104" y="531" fill="#6b716b" font-family="Arial, sans-serif" font-size="18">the spaces between rooms.</text>
+  <circle cx="1135" cy="656" r="31" fill="#f4ac21"/>
+  <path d="M1123 656h23m-9-9 9 9-9 9" fill="none" stroke="#344a35" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1185" y="662" fill="#344a35" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.4">EXPLORE PROJECT</text>
+  <text x="62" y="949" fill="#6b716b" font-family="Arial, sans-serif" font-size="11" letter-spacing="3">LOCAL CONCEPT PREVIEW</text>
+  <text x="1320" y="949" fill="#344a35" font-family="Arial, sans-serif" font-size="12" font-weight="700">PRACTICE ARCHITECTS</text>
 </svg>

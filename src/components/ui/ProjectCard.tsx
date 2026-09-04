@@ -1,82 +1,68 @@
-import type { Project } from "@/types/project";
 import Image from "next/image";
 import Link from "next/link";
+
+import type { Project } from "@/types/project";
 
 import { cn } from "@/lib/utils";
 
 export interface ProjectCardProps {
   className?: string;
   project: Project;
-  reverse?: boolean;
 }
 
-export function ProjectCard({
-  className,
-  project,
-  reverse = false,
-}: ProjectCardProps) {
-  const imageOrder = reverse ? "xl:order-2" : "xl:order-1";
-  const contentOrder = reverse
-    ? "xl:order-1 xl:text-right"
-    : "xl:order-2";
+export function ProjectCard({ className, project }: ProjectCardProps) {
+  const callToActionClasses =
+    "inline-flex min-h-11 items-center gap-2 rounded-full border border-primary px-5 py-3 font-sans text-xs font-bold uppercase leading-none tracking-[0.08em] text-primary";
 
   return (
     <article
       className={cn(
-        "group grid items-center gap-10 xl:grid-cols-[minmax(0,46.25rem)_minmax(16.25rem,1fr)] xl:gap-[clamp(4rem,5.56vw,5rem)]",
+        "group overflow-hidden rounded-[1.125rem] border border-line bg-surface p-3 transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-primary/30 sm:p-4",
         className,
       )}
     >
-      <div
-        className={cn(
-          "relative order-1 aspect-[16/10] w-full overflow-hidden border border-brand-foreground/15 bg-brand-surface shadow-[0_18px_50px_rgba(21,21,21,0.08)]",
-          imageOrder,
-        )}
-      >
+      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-background">
         <Image
           src={project.image}
-          alt={`Placeholder preview for ${project.title} project`}
+          alt={`Concept preview for the ${project.title} website`}
           fill
-          sizes="(min-width: 1280px) 740px, 100vw"
+          sizes="(min-width: 768px) 46vw, 100vw"
           className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.025]"
         />
-        <span className="absolute bottom-3 left-3 bg-brand-foreground px-3 py-2 font-sans text-[0.625rem] font-semibold uppercase tracking-[0.12em] text-brand-background">
+        <span className="absolute left-3 top-3 rounded-full border border-foreground/15 bg-surface/90 px-3 py-2 font-sans text-[0.5625rem] font-bold uppercase tracking-[0.12em] text-foreground backdrop-blur-sm">
           Concept preview
         </span>
       </div>
 
-      <div className={cn("order-2", contentOrder)}>
-        <p className="font-sans text-[0.6875rem] font-semibold uppercase leading-none tracking-[0.16em] text-brand-subtle">
-          {project.number} / {project.category}
-        </p>
-        <h3 className="mt-5 text-balance font-display text-[clamp(2rem,3.06vw,2.75rem)] font-semibold leading-[1.05] tracking-[-0.02em]">
+      <div className="p-4 pb-5 pt-6 sm:p-6 sm:pb-7">
+        <div className="flex items-center justify-between gap-4 font-sans text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-muted">
+          <span>{project.number} / {project.category}</span>
+          <span>{project.year}</span>
+        </div>
+        <h3 className="mt-5 font-sans text-[clamp(1.75rem,3vw,2.5rem)] font-semibold leading-[1.05] tracking-[-0.035em]">
           {project.title}
         </h3>
-        <p className="mt-[1.375rem] font-sans text-base leading-[1.65] text-brand-secondary">
+        <p className="mt-4 max-w-[35rem] font-sans text-sm leading-[1.7] text-muted sm:text-[0.9375rem]">
           {project.description}
         </p>
-        <p
-          className={cn(
-            "mt-7 flex gap-5 font-sans text-[0.8125rem] leading-none text-brand-subtle",
-            reverse && "xl:justify-end",
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
+          <span className="rounded-full bg-accent/20 px-3.5 py-2 font-sans text-xs font-semibold text-primary">
+            {project.tag}
+          </span>
+          {project.href ? (
+            <Link href={project.href} className={callToActionClasses}>
+              View Project <span aria-hidden="true">↗</span>
+            </Link>
+          ) : (
+            <span
+              aria-disabled="true"
+              title="Project URL to be added"
+              className={cn(callToActionClasses, "cursor-not-allowed opacity-55")}
+            >
+              View Project <span aria-hidden="true">↗</span>
+            </span>
           )}
-        >
-          <span>{project.tag}</span>
-          <span aria-hidden="true">·</span>
-          <span>{project.year}</span>
-        </p>
-        {project.href ? (
-          <Link
-            href={project.href}
-            className="mt-9 inline-flex items-center gap-2 border-b border-brand-foreground pb-2 font-sans text-sm font-semibold leading-none"
-          >
-            View Project <span aria-hidden="true">→</span>
-          </Link>
-        ) : (
-          <p className="mt-9 font-sans text-xs font-medium uppercase tracking-[0.12em] text-brand-subtle">
-            Case study link coming soon
-          </p>
-        )}
+        </div>
       </div>
     </article>
   );

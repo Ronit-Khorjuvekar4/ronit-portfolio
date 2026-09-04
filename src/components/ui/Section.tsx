@@ -11,10 +11,10 @@ export type SectionProps = ComponentPropsWithoutRef<"section"> & {
 };
 
 const backgroundClasses = {
-  default: "bg-brand-background text-brand-foreground",
-  muted: "bg-brand-soft text-brand-foreground",
-  dark: "bg-brand-dark text-brand-on-dark",
-  accent: "bg-brand-accent text-brand-foreground",
+  default: "bg-background text-foreground",
+  muted: "bg-surface-soft text-foreground",
+  dark: "bg-dark-section text-dark-section-text",
+  accent: "bg-accent-tint text-foreground",
 } satisfies Record<SectionBackground, string>;
 
 const spacingClasses = {

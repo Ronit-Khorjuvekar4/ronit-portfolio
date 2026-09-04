@@ -1,56 +1,59 @@
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { SectionLabel } from "@/components/ui/SectionLabel";
 import { processSteps } from "@/data/process";
 import { cn } from "@/lib/utils";
 
 export function Process() {
   return (
-    <Section id="process" className="scroll-mt-28">
+    <Section id="process" className="scroll-mt-28 overflow-hidden">
       <Container>
-        <SectionHeader
-          number="06"
-          label="Process"
-          meta="Usually two to four weeks"
-        />
-        <div className="mb-[clamp(3.75rem,5.56vw,5rem)] mt-[2.875rem] grid gap-8 lg:grid-cols-[minmax(0,1fr)_18.75rem] lg:items-end">
-          <h2 className="text-balance font-display text-heading-2 font-semibold leading-heading-2 tracking-heading-2">
-            From idea to live website.
-          </h2>
-          <p className="font-sans text-sm leading-[1.65] text-brand-muted">
-            Five steps. You always know which one we are in.
+        <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end">
+          <div>
+            <SectionLabel className="text-primary">04 / My Process</SectionLabel>
+            <h2 className="mt-5 max-w-[11ch] text-balance font-sans text-heading-2 font-semibold leading-heading-2 tracking-heading-2">
+              A clear route from idea to{" "}
+              <span className="font-accent text-primary">live website.</span>
+            </h2>
+          </div>
+          <p className="font-sans text-base leading-[1.7] text-muted lg:justify-self-end">
+            Five focused stages, with the next decision always visible.
           </p>
         </div>
 
-        <div className="relative grid gap-0 before:absolute before:bottom-0 before:left-[0.4375rem] before:top-[0.4375rem] before:w-px before:bg-brand-foreground/18 md:grid-cols-5 md:gap-6 md:before:inset-x-0 md:before:bottom-auto md:before:left-0 md:before:top-[2.125rem] md:before:h-px md:before:w-auto">
+        <div className="relative mt-[clamp(3.5rem,6vw,5.5rem)] grid gap-4 md:grid-cols-2 xl:grid-cols-5">
           {processSteps.map((step, index) => (
             <article
               key={step.number}
-              className="relative grid grid-cols-[0.875rem_minmax(0,1fr)] gap-x-6 pb-10 last:pb-0 md:block md:pb-0"
+              className={cn(
+                "relative min-h-[17rem] rounded-[1.125rem] border p-6 sm:p-7",
+                index === 2
+                  ? "border-primary bg-primary text-dark-section-text"
+                  : index === 4
+                    ? "border-accent bg-accent text-foreground"
+                    : "border-line bg-surface text-foreground",
+                index % 2 === 1 && "xl:translate-y-8",
+              )}
             >
-              <span
-                aria-hidden="true"
+              <p
                 className={cn(
-                  "relative z-10 size-3.5 rounded-full border border-brand-foreground/40 bg-brand-background md:mt-[1.6875rem]",
-                  index === 0 && "border-brand-foreground bg-brand-accent",
+                  "font-sans text-[clamp(2.75rem,4vw,4rem)] font-bold leading-none tracking-[-0.06em]",
+                  index === 2 ? "text-accent" : "text-primary/25",
                 )}
-              />
-              <div className="md:mt-[1.875rem]">
-                <p
-                  className={cn(
-                    "font-display text-[clamp(3rem,4.58vw,4.125rem)] font-semibold leading-none tracking-[-0.03em]",
-                    index === 0 ? "text-brand-foreground" : "text-[#c3c0b8]",
-                  )}
-                >
-                  {step.number}
-                </p>
-                <h3 className="mt-4 font-display text-xl font-semibold leading-[1.2] tracking-[-0.02em]">
-                  {step.title}
-                </h3>
-                <p className="mt-2.5 max-w-[14rem] pr-2 font-sans text-[0.84375rem] leading-[1.6] text-brand-muted">
-                  {step.description}
-                </p>
-              </div>
+              >
+                {step.number}
+              </p>
+              <h3 className="mt-10 font-sans text-xl font-semibold tracking-[-0.025em]">
+                {step.title}
+              </h3>
+              <p
+                className={cn(
+                  "mt-3 font-sans text-sm leading-[1.65]",
+                  index === 2 ? "text-dark-section-muted" : "text-muted",
+                )}
+              >
+                {step.description}
+              </p>
             </article>
           ))}
         </div>

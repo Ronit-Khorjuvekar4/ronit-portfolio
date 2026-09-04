@@ -1,6 +1,6 @@
 import { Container } from "@/components/ui/Container";
 import { Section } from "@/components/ui/Section";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import { SectionLabel } from "@/components/ui/SectionLabel";
 import { cn } from "@/lib/utils";
 
 const reasons = [
@@ -8,24 +8,25 @@ const reasons = [
     number: "01",
     title: "Built Around You",
     description:
-      "Requirements first, layout second. The structure follows what you actually sell.",
+      "Your requirements and customer journey shape the website—not a recycled template.",
   },
   {
     number: "02",
     title: "Responsive By Default",
     description:
-      "Most of your visitors are on a phone. That is where the design starts.",
+      "Every layout is considered across phones, tablets, laptops, and larger screens.",
   },
   {
     number: "03",
     title: "Direct Communication",
-    description: "No account manager relaying messages. Ask, decide, ship.",
+    description:
+      "You speak to the person doing the work, so context stays clear and decisions move faster.",
   },
   {
     number: "04",
     title: "Creative With Purpose",
     description:
-      "Every effect on the page has a reason. Nothing is there to look busy.",
+      "Design choices support clarity, trust, and action instead of adding decoration for its own sake.",
   },
 ] as const;
 
@@ -33,51 +34,51 @@ export function WhyWorkWithMe() {
   return (
     <Section
       id="why-work-with-me"
-      background="dark"
-      spacing="none"
+      background="accent"
       className="scroll-mt-28"
     >
-      <Container className="py-[var(--section-space)]">
-        <SectionHeader
-          dark
-          number="05"
-          label="Why work with me"
-          meta="One developer, start to finish"
-        />
-        <div className="mb-[clamp(4rem,6.25vw,5.625rem)] mt-[2.875rem] grid gap-8 lg:grid-cols-[minmax(0,1fr)_21.25rem] lg:gap-[clamp(4rem,8.33vw,7.5rem)]">
-          <h2 className="text-balance font-display text-heading-2 font-semibold leading-heading-2 tracking-heading-2 text-brand-on-dark">
-            No unnecessary middlemen.
-            <br />
-            No unnecessary features.
+      <Container className="grid gap-12 lg:grid-cols-[minmax(18rem,0.7fr)_minmax(0,1.3fr)] lg:gap-[clamp(4rem,8vw,8rem)]">
+        <div className="lg:sticky lg:top-32 lg:self-start">
+          <SectionLabel className="text-primary">05 / Why Work With Me</SectionLabel>
+          <h2 className="mt-5 max-w-[10ch] text-balance font-sans text-heading-2 font-semibold leading-heading-2 tracking-heading-2">
+            Less friction. More useful{" "}
+            <span className="font-accent text-primary">work.</span>
           </h2>
-          <p className="pt-1.5 font-sans text-[0.9375rem] leading-[1.7] text-brand-on-dark/60">
-            You talk to the person building the website. That is the whole
-            arrangement.
+          <p className="mt-7 max-w-[28rem] font-sans text-base leading-[1.7] text-muted">
+            A direct, thoughtful way to build the website your business
+            genuinely needs.
           </p>
         </div>
 
-        <div className="grid border-t border-brand-line-dark md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           {reasons.map((reason, index) => (
             <article
               key={reason.number}
               className={cn(
-                "border-b border-brand-line-dark py-8 md:px-8 lg:border-b-0 lg:pb-0 lg:pt-[2.375rem]",
-                index % 2 === 0 ? "md:pl-0 md:pr-8" : "md:pr-0",
-                index < 2 && "md:border-b",
-                index < reasons.length - 1 && "lg:border-r",
-                index === 0 && "lg:pl-0 lg:pr-[2.125rem]",
-                index > 0 && index < reasons.length - 1 && "lg:px-[2.125rem]",
-                index === reasons.length - 1 &&
-                  "border-b-0 lg:pl-[2.125rem] lg:pr-0",
+                "flex min-h-[18rem] flex-col rounded-[1.125rem] border p-7 sm:p-8",
+                index === 0
+                  ? "border-primary bg-primary text-dark-section-text"
+                  : "border-primary/15 bg-surface text-foreground",
+                index % 2 === 1 && "sm:translate-y-8",
               )}
             >
-              <p className="font-display text-xs font-medium leading-none text-brand-accent">
+              <p
+                className={cn(
+                  "font-sans text-xs font-bold uppercase tracking-[0.14em]",
+                  index === 0 ? "text-accent" : "text-primary",
+                )}
+              >
                 {reason.number}
               </p>
-              <h3 className="mt-5 font-display text-2xl font-semibold leading-[1.2] tracking-[-0.02em] text-brand-on-dark">
+              <h3 className="mt-auto pt-12 font-sans text-[clamp(1.5rem,2.5vw,2rem)] font-semibold leading-[1.08] tracking-[-0.03em]">
                 {reason.title}
               </h3>
-              <p className="mt-3 font-sans text-sm leading-[1.65] text-brand-on-dark/60">
+              <p
+                className={cn(
+                  "mt-4 font-sans text-sm leading-[1.7]",
+                  index === 0 ? "text-dark-section-muted" : "text-muted",
+                )}
+              >
                 {reason.description}
               </p>
             </article>

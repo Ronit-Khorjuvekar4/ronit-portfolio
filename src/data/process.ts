@@ -5,30 +5,30 @@ export const processSteps = [
     number: "01",
     title: "Discover",
     description:
-      "What the business does, who it sells to, what the site must achieve.",
+      "We clarify what your business does, who it serves, and what the website must achieve.",
   },
   {
     number: "02",
     title: "Plan",
     description:
-      "Sitemap, section order and the enquiry path, agreed before design.",
+      "I map the pages, content hierarchy, and clearest route from visit to enquiry.",
   },
   {
     number: "03",
     title: "Build",
     description:
-      "Responsive front-end, built mobile up, reviewed on a live link.",
+      "The responsive website takes shape in code, with regular previews as it develops.",
   },
   {
     number: "04",
     title: "Refine",
     description:
-      "Copy, spacing and speed passes. Two rounds of changes included.",
+      "We review the details, tighten the experience, and test it across real screen sizes.",
   },
   {
     number: "05",
     title: "Launch",
     description:
-      "Domain, hosting, analytics, and a handover you can actually use.",
+      "Once everything is ready, I help move the approved website live and hand it over clearly.",
   },
 ] satisfies readonly ProcessStep[];

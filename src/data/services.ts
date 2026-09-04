@@ -6,13 +6,14 @@ export const services = [
     number: "01",
     title: "Website Development",
     description:
-      "Custom responsive websites built around your requirements — structure, copy, layout and speed, handled end to end.",
+      "Responsive business websites planned, designed, and built around what your customers need to do next.",
     featured: true,
     tags: [
       "Responsive build",
+      "Business websites",
       "Landing pages",
       "Enquiry flows",
-      "Speed & SEO basics",
+      "Speed and SEO basics",
     ],
   },
   {
@@ -20,7 +21,7 @@ export const services = [
     number: "02",
     title: "Digital Marketing",
     description:
-      "Helping businesses grow online — the paid and organic side of getting found.",
+      "Practical campaigns and content direction designed to bring the right audience to your business.",
     featured: false,
   },
   {
@@ -28,14 +29,15 @@ export const services = [
     number: "03",
     title: "Graphic Design",
     description:
-      "Brand and campaign assets that stay consistent with the website.",
+      "Clear, consistent brand and campaign assets that work across your website and marketing.",
     featured: false,
   },
   {
     id: "video-editing-and-shooting",
     number: "04",
     title: "Video Editing & Shooting",
-    description: "Short-form content for social, shot and cut in-house.",
+    description:
+      "Purposeful short-form content for social and campaigns, from the shoot through the final edit.",
     featured: false,
   },
 ] satisfies readonly Service[];
