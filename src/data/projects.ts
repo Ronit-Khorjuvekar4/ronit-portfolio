@@ -11,6 +11,7 @@ export const projects = [
     image: "/images/projects/practice-architects-placeholder.svg",
     tag: "Responsive build",
     year: "2025",
+    href: "https://practicearchitects.in/",
   },
   {
     id: "onlyeducation",
@@ -22,6 +23,7 @@ export const projects = [
     image: "/images/projects/onlyeducation-placeholder.svg",
     tag: "Enquiry flow",
     year: "2025",
+    href: "https://onlyeducation.in/",
   },
   {
     id: "the-kerala-table",
@@ -33,6 +35,7 @@ export const projects = [
     image: "/images/projects/the-kerala-table-placeholder.svg",
     tag: "Menu & brand",
     year: "2025",
+    href: "https://thekeralatable.com/",
   },
   {
     id: "yesitspawsible",

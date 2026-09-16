@@ -33,7 +33,7 @@ export function About() {
             />
           </div>
           <div className="absolute -bottom-5 right-4 rounded-full border border-primary bg-accent px-5 py-3 font-sans text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-foreground sm:right-8">
-            Goa, India
+            Mumbai, Maharashatra, India
           </div>
         </div>
 

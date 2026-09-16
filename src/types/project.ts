@@ -7,6 +7,6 @@ export interface Project {
   image: string;
   tag: string;
   year: string;
-  href?: string;
+  href?: `https://${string}`;
   featured?: boolean;
 }

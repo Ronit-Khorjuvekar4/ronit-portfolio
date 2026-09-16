@@ -50,8 +50,14 @@ export function ProjectCard({ className, project }: ProjectCardProps) {
             {project.tag}
           </span>
           {project.href ? (
-            <Link href={project.href} className={callToActionClasses}>
-              View Project <span aria-hidden="true">↗</span>
+            <Link
+              href={project.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={callToActionClasses}
+              aria-label={`Visit the ${project.title} website (opens in a new tab)`}
+            >
+              Visit Website <span aria-hidden="true">↗</span>
             </Link>
           ) : (
             <span
@@ -59,7 +65,7 @@ export function ProjectCard({ className, project }: ProjectCardProps) {
               title="Project URL to be added"
               className={cn(callToActionClasses, "cursor-not-allowed opacity-55")}
             >
-              View Project <span aria-hidden="true">↗</span>
+              Website Coming Soon <span aria-hidden="true">↗</span>
             </span>
           )}
         </div>

@@ -21,7 +21,7 @@ export function Projects() {
             </h2>
           </div>
           <p className="font-sans text-base leading-[1.7] text-muted lg:justify-self-end">
-            Four concept previews showing how different businesses can be
+            Explore live websites showing how different businesses can be
             translated into clear, distinctive digital experiences.
           </p>
         </div>
