@@ -21,7 +21,7 @@ export function ProjectCard({ className, project }: ProjectCardProps) {
         className,
       )}
     >
-      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-background">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-background shimmer-hover">
         <Image
           src={project.image}
           alt={`Concept preview for the ${project.title} website`}
