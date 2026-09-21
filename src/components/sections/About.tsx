@@ -22,10 +22,10 @@ export function About() {
     >
       <Container className="grid gap-14 py-[var(--section-space)] lg:grid-cols-[minmax(20rem,0.86fr)_minmax(0,1fr)] lg:items-center lg:gap-[clamp(4rem,8vw,8rem)]">
         <div className="relative mx-auto w-full max-w-[31rem]">
-          <div className="absolute -left-8 -top-8 size-40 rounded-full bg-accent sm:size-52" />
+          <div className="animate-ambient-pulse absolute -left-8 -top-8 size-40 rounded-full bg-accent sm:size-52" />
           <div className="relative aspect-[4/5] overflow-hidden rounded-[1.125rem] border border-dark-section-text/15 bg-primary-soft">
             <Image
-              src="/images/ronit/portrait-placeholder.svg"
+              src="/images/ronit/rk.png"
               alt="Abstract editorial placeholder for Ronit's portrait"
               fill
               sizes="(min-width: 1024px) 42vw, 90vw"

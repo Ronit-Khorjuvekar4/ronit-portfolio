@@ -43,7 +43,7 @@ export function Hero() {
         <div className="relative mx-auto h-[clamp(27rem,105vw,38rem)] w-full max-w-[44rem] sm:h-[38rem] lg:h-[35rem] lg:max-w-none">
           <div
             aria-hidden="true"
-            className="absolute right-[3%] top-[11%] size-[72%] rounded-full bg-accent sm:right-0 sm:top-[7%] sm:size-[76%]"
+            className="animate-ambient-pulse absolute right-[3%] top-[11%] size-[72%] rounded-full bg-accent sm:right-0 sm:top-[7%] sm:size-[76%]"
           />
 
           <div className="hero-floating absolute left-0 top-[1%] z-20 rounded-xl border border-primary/20 bg-surface px-3.5 py-2.5 shadow-[0_12px_30px_var(--shadow-color-soft)] sm:left-[2%] sm:top-[4%] sm:px-4">
