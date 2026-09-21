@@ -190,6 +190,29 @@ a {
   }
 }
 
+@keyframes ambient-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.05);
+    opacity: 0.88;
+  }
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-150%) skewX(-15deg);
+  }
+
+  100% {
+    transform: translateX(250%) skewX(-15deg);
+  }
+}
+
 .hero-asset-desktop {
   animation: hero-reveal 650ms cubic-bezier(0.2, 0.7, 0.2, 1) 80ms both;
 }
@@ -200,6 +223,50 @@ a {
 
 .hero-floating {
   animation: hero-float 5s ease-in-out 1s infinite;
+}
+
+.animate-ambient-pulse {
+  animation: ambient-pulse 8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.shimmer-hover {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer-hover::before {
+  content: "";
+  position: absolute;
+  inset: -50% 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-15deg);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.shimmer-hover:hover::before {
+  animation: shimmer-sweep 800ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition:
+    opacity 650ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal[data-revealed="true"] {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 @keyframes buddy-launch {
@@ -375,6 +442,20 @@ textarea {
   .marquee-track {
     animation: none;
     transform: translateX(0);
+  }
+
+  .animate-ambient-pulse {
+    animation: none;
+  }
+
+  .shimmer-hover::before {
+    display: none;
+  }
+
+  .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
 
