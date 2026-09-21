@@ -21,18 +21,20 @@ export function About() {
       className="scroll-mt-28 overflow-hidden"
     >
       <Container className="grid gap-14 py-[var(--section-space)] lg:grid-cols-[minmax(20rem,0.86fr)_minmax(0,1fr)] lg:items-center lg:gap-[clamp(4rem,8vw,8rem)]">
-        <div className="relative mx-auto w-full max-w-[31rem]">
-          <div className="absolute -left-8 -top-8 size-40 rounded-full bg-accent sm:size-52" />
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[1.125rem] border border-dark-section-text/15 bg-primary-soft">
+        <div className="relative mx-auto w-full max-w-[18rem] sm:max-w-[22rem] lg:max-w-[24rem]">
+          <div className="animate-ambient-pulse absolute -left-6 -top-6 size-36 rounded-full bg-accent sm:-left-8 sm:-top-8 sm:size-52" />
+          <div className="relative overflow-hidden rounded-[1.125rem] border border-dark-section-text/15 bg-primary-soft">
             <Image
-              src="/images/ronit/portrait-placeholder.svg"
-              alt="Abstract editorial placeholder for Ronit's portrait"
-              fill
-              sizes="(min-width: 1024px) 42vw, 90vw"
-              className="object-cover"
+              src="/images/ronit/rk.png"
+              alt="Portrait of Ronit Khorjuvekar"
+              width={314}
+              height={795}
+              priority
+              sizes="(min-width: 1024px) 24rem, (min-width: 640px) 22rem, 18rem"
+              className="h-auto w-full object-contain"
             />
           </div>
-          <div className="absolute -bottom-5 right-4 rounded-full border border-primary bg-accent px-5 py-3 font-sans text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-foreground sm:right-8">
+          <div className="absolute -bottom-5 right-2 rounded-full border border-primary bg-accent px-4 py-2.5 font-sans text-[0.6875rem] font-bold uppercase tracking-[0.12em] text-foreground sm:right-8 sm:px-5 sm:py-3">
             Mumbai, Maharashatra, India
           </div>
         </div>
