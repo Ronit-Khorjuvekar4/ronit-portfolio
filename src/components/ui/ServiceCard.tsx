@@ -49,7 +49,7 @@ export function ServiceCard({ className, service }: ServiceCardProps) {
           </Button>
         </div>
 
-        <div className="relative min-h-[20rem] overflow-hidden bg-accent p-7 sm:min-h-[25rem] sm:p-10 lg:min-h-full">
+        <div className="relative shimmer-hover min-h-[20rem] overflow-hidden bg-accent p-7 sm:min-h-[25rem] sm:p-10 lg:min-h-full">
           <div className="absolute -right-16 -top-16 size-48 rounded-full border-[2rem] border-primary/10" />
           <div className="relative mx-auto mt-5 max-w-[25rem] rotate-[2deg] overflow-hidden rounded-xl border border-foreground/20 bg-surface p-2 shadow-[0_24px_55px_rgb(28_33_28_/_0.22)] lg:mt-16">
             <div className="flex h-7 items-center gap-1.5 px-1">
@@ -81,7 +81,7 @@ export function ServiceCard({ className, service }: ServiceCardProps) {
   return (
     <article
       className={cn(
-        "group flex min-h-[17rem] flex-col rounded-[1.125rem] border border-line bg-surface p-7 transition-[border-color,transform] duration-200 hover:-translate-y-1 hover:border-primary/35 sm:p-8",
+        "group shimmer-hover flex min-h-[17rem] flex-col rounded-[1.125rem] border border-line bg-surface p-7 transition-[border-color,transform] duration-200 hover:-translate-y-1 hover:border-primary/35 sm:p-8",
         className,
       )}
     >

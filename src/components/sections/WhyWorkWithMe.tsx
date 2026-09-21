@@ -1,4 +1,5 @@
 import { Container } from "@/components/ui/Container";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { Section } from "@/components/ui/Section";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { cn } from "@/lib/utils";
@@ -38,7 +39,7 @@ export function WhyWorkWithMe() {
       className="scroll-mt-28"
     >
       <Container className="grid gap-12 lg:grid-cols-[minmax(18rem,0.7fr)_minmax(0,1.3fr)] lg:gap-[clamp(4rem,8vw,8rem)]">
-        <div className="lg:sticky lg:top-32 lg:self-start">
+        <ScrollReveal className="lg:sticky lg:top-32 lg:self-start">
           <SectionLabel className="text-primary">05 / Why Work With Me</SectionLabel>
           <h2 className="mt-5 max-w-[10ch] text-balance font-sans text-heading-2 font-semibold leading-heading-2 tracking-heading-2">
             Less friction. More useful{" "}
@@ -48,40 +49,44 @@ export function WhyWorkWithMe() {
             A direct, thoughtful way to build the website your business
             genuinely needs.
           </p>
-        </div>
+        </ScrollReveal>
 
         <div className="grid gap-4 sm:grid-cols-2">
           {reasons.map((reason, index) => (
-            <article
+            <ScrollReveal
               key={reason.number}
-              className={cn(
-                "flex min-h-[18rem] flex-col rounded-[1.125rem] border p-7 sm:p-8",
-                index === 0
-                  ? "border-primary bg-primary text-dark-section-text"
-                  : "border-primary/15 bg-surface text-foreground",
-                index % 2 === 1 && "sm:translate-y-8",
-              )}
+              delay={index * 100}
+              className={cn(index % 2 === 1 && "sm:translate-y-8")}
             >
-              <p
+              <article
                 className={cn(
-                  "font-sans text-xs font-bold uppercase tracking-[0.14em]",
-                  index === 0 ? "text-accent" : "text-primary",
+                  "flex min-h-[18rem] flex-col rounded-[1.125rem] border p-7 sm:p-8 h-full",
+                  index === 0
+                    ? "border-primary bg-primary text-dark-section-text"
+                    : "border-primary/15 bg-surface text-foreground",
                 )}
               >
-                {reason.number}
-              </p>
-              <h3 className="mt-auto pt-12 font-sans text-[clamp(1.5rem,2.5vw,2rem)] font-semibold leading-[1.08] tracking-[-0.03em]">
-                {reason.title}
-              </h3>
-              <p
-                className={cn(
-                  "mt-4 font-sans text-sm leading-[1.7]",
-                  index === 0 ? "text-dark-section-muted" : "text-muted",
-                )}
-              >
-                {reason.description}
-              </p>
-            </article>
+                <p
+                  className={cn(
+                    "font-sans text-xs font-bold uppercase tracking-[0.14em]",
+                    index === 0 ? "text-accent" : "text-primary",
+                  )}
+                >
+                  {reason.number}
+                </p>
+                <h3 className="mt-auto pt-12 font-sans text-[clamp(1.5rem,2.5vw,2rem)] font-semibold leading-[1.08] tracking-[-0.03em]">
+                  {reason.title}
+                </h3>
+                <p
+                  className={cn(
+                    "mt-4 font-sans text-sm leading-[1.7]",
+                    index === 0 ? "text-dark-section-muted" : "text-muted",
+                  )}
+                >
+                  {reason.description}
+                </p>
+              </article>
+            </ScrollReveal>
           ))}
         </div>
       </Container>
