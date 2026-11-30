@@ -61,6 +61,11 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const paused = manualPaused ?? reduced;
+
+  useEffect(() => {
+    document.getElementById('d-root')?.classList.toggle('is-paused', paused);
+  }, [paused]);
+
   const value = useMemo<MotionState>(
     () => ({ reduced, paused, setPaused: setManualPaused }),
     [reduced, paused],

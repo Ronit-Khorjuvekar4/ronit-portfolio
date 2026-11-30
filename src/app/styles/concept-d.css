@@ -817,6 +817,13 @@ body {
   color: var(--on-ivory-muted);
 }
 
+.portrait__frame--photo {
+  position: relative;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+
 .cm {
   position: absolute;
   width: 22px;
@@ -1065,6 +1072,7 @@ body {
 }
 
 .tool__name i {
+  flex: none;
   width: 8px;
   height: 8px;
   background: var(--lime);
@@ -2000,6 +2008,22 @@ body {
       animation-name: dFillY;
     }
   }
+}
+
+/* ---------- global motion pause (scoped to Concept D About & Services) ---------- */
+#d-root.is-paused .about .rv,
+#d-root.is-paused .about .mline > span,
+#d-root.is-paused .svc .mline > span {
+  animation: none !important;
+}
+
+#d-root.is-paused .svc__body .srow__n,
+#d-root.is-paused .svc__body .srow__t,
+#d-root.is-paused .svc__body .tool,
+#d-root.is-paused .svc__body .tool__name,
+#d-root.is-paused .svc__body .tool__name i {
+  transition-duration: .01ms !important;
+  transition-delay: 0s !important;
 }
 
 /* ---------- reduced motion ---------- */

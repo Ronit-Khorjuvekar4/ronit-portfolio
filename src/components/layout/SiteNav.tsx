@@ -47,12 +47,13 @@ export function SiteNav() {
     let lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
+      const prevY = lastY;
+      lastY = y;
       setHidden((prev) => {
-        if (y > 520 && y > lastY + 6 && !prev && !openRef.current) return true;
-        if ((y < lastY - 6 || y < 520) && prev) return false;
+        if (y > 520 && y > prevY + 6 && !prev && !openRef.current) return true;
+        if ((y < prevY - 6 || y < 520) && prev) return false;
         return prev;
       });
-      lastY = y;
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
