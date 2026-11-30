@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ronit Khorjuvekar — Creative Full-Stack Developer · Concept D prototype</title>
+<meta name="description" content="Approved Concept D (Digital Craftsmanship) — interactive reference prototype for the Next.js build.">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/concept-d.css">
+<link rel="stylesheet" href="css/concept-d-work.css">
+</head>
+<body>
+<!--
+  RONIT — Concept D · Digital Craftsmanship (approved 30 Nov 2026)
+  Standalone reference prototype. Open this file directly in a browser — no build step, no server needed.
+  Markup and CSS are identical to the approved canvas version; behaviour lives in js/*.js (plain scripts).
+-->
+<div id="d-root" class="d" style="font-family: Manrope, 'Helvetica Neue', Arial, sans-serif; color: #F3F3EC">
+<a class="skip" href="#work">Skip to selected work</a>
+
+<header class="nav" data-nav>
+<div class="wrap nav__in">
+<a href="#top" class="brand" aria-label="ronit — back to top">ronit<i>.</i></a>
+<nav aria-label="Primary" class="nav__bar">
+<a href="#work" class="nav__link" data-nav-link="work"><span class="dot" aria-hidden="true"></span><span class="roll"><span>Work</span><span aria-hidden="true">Work</span></span></a>
+<a href="#about" class="nav__link" data-nav-link="about"><span class="dot" aria-hidden="true"></span><span class="roll"><span>About</span><span aria-hidden="true">About</span></span></a>
+<a href="#services" class="nav__link" data-nav-link="services"><span class="dot" aria-hidden="true"></span><span class="roll"><span>Services</span><span aria-hidden="true">Services</span></span></a>
+<a href="#contact" class="btn btn--lime nav__cta mag">Let's Talk <span class="arr" aria-hidden="true">→</span></a>
+<button type="button" class="nav__menu" aria-expanded="false" aria-controls="d-menu" data-menu-open><span class="burger" aria-hidden="true"><i></i><i></i></span>Menu</button>
+</nav>
+</div>
+</header>
+
+<div id="d-menu" class="menu" role="dialog" aria-modal="true" aria-label="Site menu">
+<div class="menu__top">
+<span class="brand">ronit<i>.</i></span>
+<button type="button" class="menu__close" data-menu-close>Close <span aria-hidden="true">✕</span></button>
+</div>
+<ul class="menu__list">
+<li><a href="#work" class="menu__item" data-menu-link><span class="label">01</span><span class="roll"><span>Work</span><span aria-hidden="true">Work</span></span></a></li>
+<li><a href="#about" class="menu__item" data-menu-link><span class="label">02</span><span class="roll"><span>About</span><span aria-hidden="true">About</span></span></a></li>
+<li><a href="#services" class="menu__item" data-menu-link><span class="label">03</span><span class="roll"><span>Services</span><span aria-hidden="true">Services</span></span></a></li>
+<li><a href="#contact" class="menu__item" data-menu-link><span class="label">04</span><span class="roll"><span>Let's Talk</span><span aria-hidden="true">Let's Talk</span></span></a></li>
+</ul>
+<div class="menu__foot">
+<span class="label subtle">Start a project</span>
+<a href="mailto:ronit.khorjuvekar04@gmail.com">ronit.khorjuvekar04@gmail.com</a>
+<span class="label subtle">Mumbai, India · <span data-clock>--:--</span> IST</span>
+</div>
+</div>
+
+<main>
+<section id="top" class="hero" aria-label="Introduction" data-hero>
+<canvas class="hero__sculpt" aria-hidden="true" data-hero-canvas></canvas>
+<div class="wrap hero__body">
+<div class="hero__id" data-knock="1">
+<p class="hero__name">Ronit Khorjuvekar</p>
+<p class="hero__role">Creative Full-Stack Developer</p>
+<div class="hero__facts label">
+<span>4+ years of software development</span>
+<span>Mumbai, India · <span data-clock>--:--</span> IST</span>
+<span><span class="on">●</span> Available for freelance projects</span>
+</div>
+</div>
+<div class="hero__fig label" data-knock="1">
+<span>Fig. 01 — <span data-hero-form>Trefoil</span> ribbon</span>
+<span>Generated live in code</span>
+<button type="button" class="pause" aria-pressed="false" data-pause>Pause motion</button>
+</div>
+<h1 class="hero__title">
+<span class="ln"><span data-knock="1" style="animation-delay: .15s">I build</span></span>
+<span class="ln ln--r"><span data-knock="1" style="animation-delay: .28s">websites</span></span>
+<span class="ln"><span data-knock="1" style="animation-delay: .41s">with <span class="hl">character</span>.</span></span>
+</h1>
+<div class="hero__foot">
+<p class="hero__lead">Creative full-stack developer building distinctive websites, powerful web applications and intelligent automations for ambitious businesses.</p>
+<div class="hero__ctas">
+<a href="#work" class="btn btn--lime mag">Explore My Work <span class="arr" aria-hidden="true">↓</span></a>
+<a href="#contact" class="btn btn--ghost mag">Start a Project</a>
+</div>
+</div>
+</div>
+</section>
+
+<section id="work" class="work" aria-labelledby="work-h">
+<div class="wrap sec-head">
+<h2 id="work-h" class="sec-head__title"><span class="mline"><span>Less talking.</span></span><span class="mline"><span class="dim">More building.</span></span></h2>
+<div class="sec-head__aside">
+<span class="label lime-t">(01) Selected work</span>
+<p>Five projects, one at a time. Keep scrolling to move through them — hover a screenshot to scroll the real site.</p>
+</div>
+</div>
+
+<div class="wrap">
+<div class="stack" data-stack>
+<div class="stack__rail" aria-hidden="true">
+<div class="stack__rail-in"><span class="stack__now" data-stack-now>01</span><span class="stack__track"><span class="stack__fill" data-stack-fill></span></span><span>05</span></div>
+</div>
+<ol class="stack__list" aria-label="Selected projects" data-stack-list>
+
+<li class="stack__slot">
+<article class="scard scard--kerala" aria-labelledby="w1-t">
+<div class="scard__shade" aria-hidden="true"></div>
+<header class="scard__top">
+<div class="scard__meta"><span class="scard__count"><b>01</b> / 05</span><span class="scard__cat">Hospitality / Brand Website</span></div>
+<span class="scard__domain">thekeralatable.com</span>
+</header>
+<div class="scard__text">
+<div class="scard__intro"><h3 id="w1-t" class="scard__title">The Kerala Table</h3><p class="scard__desc">Brand website for an authentic Kerala restaurant in Vashi, Navi Mumbai.</p></div>
+<div class="scard__foot">
+<div><span class="scard__label">Inside the site</span><ul class="chips"><li class="chip">Brand website</li><li class="chip">Menu</li><li class="chip">Table reservations</li><li class="chip">Story &amp; gallery</li></ul></div>
+<div class="scard__ctas"><a class="sbtn sbtn--solid" href="#">View Case Study <span class="arr" aria-hidden="true">→</span></a><a class="sbtn sbtn--line" href="https://thekeralatable.com" target="_blank" rel="noopener">Visit Live Website <span class="arr" aria-hidden="true">↗</span></a></div>
+</div>
+</div>
+<div class="scard__media">
+<div class="scard__browser"><div class="scard__bar"><span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="scard__url">thekeralatable.com</span></div><div class="scard__view"><img class="scrolls" src="assets/work/kerala-scroll.webp" alt="The Kerala Table website on desktop: homepage with the restaurant interior" loading="lazy"></div></div>
+<div class="scard__phone"><img src="assets/work/kerala-mobile.webp" alt="The Kerala Table website on a phone" loading="lazy"></div>
+<span class="scard__hint" aria-hidden="true">Hover to scroll the live capture</span>
+</div>
+</article>
+</li>
+
+<li class="stack__slot">
+<article class="scard scard--practice" aria-labelledby="w2-t">
+<div class="scard__shade" aria-hidden="true"></div>
+<header class="scard__top">
+<div class="scard__meta"><span class="scard__count"><b>02</b> / 05</span><span class="scard__cat">Architecture / Portfolio Website</span></div>
+<span class="scard__domain">practicearchitects.in</span>
+</header>
+<div class="scard__text">
+<div class="scard__intro"><h3 id="w2-t" class="scard__title">Practice Architects</h3><p class="scard__desc">Portfolio for a multidisciplinary studio working across architecture, interiors, planning and landscape.</p></div>
+<div class="scard__foot">
+<div><span class="scard__label">Inside the site</span><ul class="chips"><li class="chip">Portfolio website</li><li class="chip">Four disciplines</li><li class="chip">Project gallery</li><li class="chip">Competitions</li></ul></div>
+<div class="scard__ctas"><a class="sbtn sbtn--solid" href="#">View Case Study <span class="arr" aria-hidden="true">→</span></a><a class="sbtn sbtn--line" href="https://practicearchitects.in" target="_blank" rel="noopener">Visit Live Website <span class="arr" aria-hidden="true">↗</span></a></div>
+</div>
+</div>
+<div class="scard__media">
+<div class="scard__browser"><div class="scard__bar"><span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="scard__url">practicearchitects.in</span></div><div class="scard__view"><img class="scrolls" src="assets/work/practice-scroll.webp" alt="Practice Architects website on desktop: studio introduction" loading="lazy"></div></div>
+<div class="scard__phone"><img src="assets/work/practice-mobile.webp" alt="Practice Architects website on a phone" loading="lazy"></div>
+<span class="scard__hint" aria-hidden="true">Hover to scroll the live capture</span>
+</div>
+</article>
+</li>
+
+<li class="stack__slot">
+<article class="scard scard--ots" aria-labelledby="w3-t">
+<div class="scard__shade" aria-hidden="true"></div>
+<header class="scard__top">
+<div class="scard__meta"><span class="scard__count"><b>03</b> / 05</span><span class="scard__cat">EdTech / Web Application</span></div>
+<span class="scard__domain">onlytestseries.com</span>
+</header>
+<div class="scard__text">
+<div class="scard__intro"><h3 id="w3-t" class="scard__title">Only Test Series</h3><p class="scard__desc">Practice-test platform for students preparing for NEET UG, JEE Main and MHT CET.</p></div>
+<div class="scard__foot">
+<div><span class="scard__label">Inside the site</span><ul class="chips"><li class="chip">Web application</li><li class="chip">Chapter &amp; mock tests</li><li class="chip">Previous-year papers</li><li class="chip">Result reports</li></ul></div>
+<div class="scard__ctas"><a class="sbtn sbtn--solid" href="#">View Case Study <span class="arr" aria-hidden="true">→</span></a><a class="sbtn sbtn--line" href="https://onlytestseries.com" target="_blank" rel="noopener">Visit Live Website <span class="arr" aria-hidden="true">↗</span></a></div>
+</div>
+</div>
+<div class="scard__media">
+<div class="scard__browser"><div class="scard__bar"><span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="scard__url">onlytestseries.com</span></div><div class="scard__view"><img class="scrolls" src="assets/work/ots-scroll.webp" alt="Only Test Series website on desktop: practice tests for NEET UG, JEE Main and MHT CET" loading="lazy"></div></div>
+<div class="scard__phone"><img src="assets/work/ots-mobile.webp" alt="Only Test Series on a phone" loading="lazy"></div>
+<span class="scard__hint" aria-hidden="true">Hover to scroll the live capture</span>
+</div>
+</article>
+</li>
+
+<li class="stack__slot">
+<article class="scard scard--oe" aria-labelledby="w4-t">
+<div class="scard__shade" aria-hidden="true"></div>
+<header class="scard__top">
+<div class="scard__meta"><span class="scard__count"><b>04</b> / 05</span><span class="scard__cat">Education / Dynamic Website</span></div>
+<span class="scard__domain">onlyeducation.in</span>
+</header>
+<div class="scard__text">
+<div class="scard__intro"><h3 id="w4-t" class="scard__title">Only Education</h3><p class="scard__desc">Education platform covering colleges, exams, admissions and study abroad — across engineering, medical, dental, MBA, design, law and media.</p></div>
+<div class="scard__foot">
+<div><span class="scard__label">Inside the site</span><ul class="chips"><li class="chip">Dynamic website</li><li class="chip">College rankings</li><li class="chip">Exam test series</li><li class="chip">Study abroad</li><li class="chip">News</li></ul></div>
+<div class="scard__ctas"><a class="sbtn sbtn--solid" href="#">View Case Study <span class="arr" aria-hidden="true">→</span></a><a class="sbtn sbtn--line" href="https://onlyeducation.in" target="_blank" rel="noopener">Visit Live Website <span class="arr" aria-hidden="true">↗</span></a></div>
+</div>
+</div>
+<div class="scard__media">
+<div class="scard__browser"><div class="scard__bar"><span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="scard__url">onlyeducation.in</span></div><div class="scard__view"><img class="scrolls" src="assets/work/oe-scroll.webp" alt="Only Education website on desktop: college search, test series and rankings" loading="lazy"></div></div>
+<div class="scard__phone"><img src="assets/work/oe-mobile.webp" alt="Only Education on a phone" loading="lazy"></div>
+<span class="scard__hint" aria-hidden="true">Hover to scroll the live capture</span>
+</div>
+</article>
+</li>
+
+<li class="stack__slot">
+<article class="scard scard--paws" aria-labelledby="w5-t">
+<div class="scard__shade" aria-hidden="true"></div>
+<header class="scard__top">
+<div class="scard__meta"><span class="scard__count"><b>05</b> / 05</span><span class="scard__cat">Service Business Website</span></div>
+<span class="scard__domain">URL pending confirmation</span>
+</header>
+<div class="scard__text">
+<div class="scard__intro"><h3 id="w5-t" class="scard__title">Yes It's Pawsible</h3><p class="scard__desc">Website for a pet-services brand. Launching soon — real screenshots appear here once the URL is confirmed.</p></div>
+<div class="scard__foot">
+<div><span class="scard__label">Project type</span><ul class="chips"><li class="chip">Service business website</li><li class="chip">Pet services</li></ul></div>
+<div class="scard__ctas"><a class="sbtn sbtn--solid" href="#">View Case Study <span class="arr" aria-hidden="true">→</span></a><span class="sbtn sbtn--line" aria-disabled="true">Live website — URL pending</span></div>
+</div>
+</div>
+<div class="scard__media">
+<div class="scard__browser"><div class="scard__bar"><span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="scard__url">URL pending confirmation</span></div><div class="scard__view"><div class="ph"><span class="label">Screenshot pending</span><strong>Yes It's Pawsible</strong><span class="label">Desktop capture · 1440 × 900</span></div></div></div>
+<div class="scard__phone"><div class="ph"><span class="label">Pending</span><span class="label">390 × 844</span></div></div>
+</div>
+</article>
+</li>
+</ol>
+</div>
+</div>
+
+<div class="wrap">
+<div class="work__cta">
+<p>Have a project like these in mind?</p>
+<a href="#contact" class="btn btn--lime mag">Start a Project <span class="arr" aria-hidden="true">→</span></a>
+</div>
+</div>
+</section>
+
+<section id="about" class="about light" aria-labelledby="about-h">
+<div class="wrap">
+<div class="rail-head">
+<span class="label">(02) About</span>
+<h2 id="about-h"><span class="mline"><span>Curious by nature.</span></span><span class="mline"><span><b>Creative by choice.</b></span></span></h2>
+</div>
+<div class="about__body">
+<figure class="portrait rv">
+<span class="cm cm--tl" aria-hidden="true"></span><span class="cm cm--tr" aria-hidden="true"></span><span class="cm cm--bl" aria-hidden="true"></span><span class="cm cm--br" aria-hidden="true"></span>
+<div class="portrait__frame"><span class="label">Portrait placeholder</span><span class="label">4 : 5 · natural light · off-camera gaze</span></div>
+<figcaption class="label">Ronit Khorjuvekar — Mumbai</figcaption>
+</figure>
+<div class="about__text">
+<p class="about__lead">Hey, I'm Ronit Khorjuvekar, a creative full-stack developer with over four years of experience building websites, digital platforms and intelligent solutions.</p>
+<p class="about__p">I bring together thoughtful design, modern development and creative technology to build experiences that look distinctive and work beautifully.</p>
+<ol class="principles" aria-label="How I work">
+<li><span class="label">i — Listen</span><h3>Business first</h3><p>Every build starts with your goals, your customers and your content.</p></li>
+<li><span class="label">ii — Shape</span><h3>A point of view</h3><p>A look that belongs to your brand, not to a template.</p></li>
+<li><span class="label">iii — Build</span><h3>Made to last</h3><p>Clean, fast and accessible, so the site keeps growing with you.</p></li>
+</ol>
+</div>
+<div class="statement">
+<p><span class="mline"><span>Beautiful on the outside.</span></span><span class="mline"><span><b>Powerful under the hood.</b></span></span></p>
+<div class="exp"><p class="exp__n">4+</p><p class="label exp__l">Years of software<br>development</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="services" class="svc" aria-labelledby="svc-h">
+<div class="wrap">
+<div class="sec-head">
+<h2 id="svc-h" class="sec-head__title"><span class="mline"><span>Good ideas deserve</span></span><span class="mline"><span class="dim">great websites.</span></span></h2>
+<div class="sec-head__aside">
+<span class="label lime-t">(03) Services</span>
+<p>Six ways to work together. Select a service to see the tools it usually involves — explained in plain words.</p>
+</div>
+</div>
+<div class="svc__body" data-svc-box>
+<canvas class="svc__map" aria-hidden="true" data-svc-canvas></canvas>
+<div class="svc__list" role="group" aria-label="Services">
+<button type="button" class="srow is-on" data-svc="0" aria-pressed="true"><span class="label srow__n">01</span><span class="srow__t">Custom Website Development</span><span class="srow__d">A website designed around your brand, content and customers — not a template.</span><span class="label srow__tools">Typical tools: Next.js · Node.js · Technical SEO</span></button>
+<button type="button" class="srow" data-svc="1" aria-pressed="false"><span class="label srow__n">02</span><span class="srow__t">E-commerce Development</span><span class="srow__d">An online store with clear product pages, a smooth checkout and room to grow.</span><span class="label srow__tools">Typical tools: Next.js · Node.js · MySQL · Technical SEO</span></button>
+<button type="button" class="srow" data-svc="2" aria-pressed="false"><span class="label srow__n">03</span><span class="srow__t">Landing Pages</span><span class="srow__d">One focused page for a launch, campaign or offer, built around a single action.</span><span class="label srow__tools">Typical tools: Next.js · Technical SEO</span></button>
+<button type="button" class="srow" data-svc="3" aria-pressed="false"><span class="label srow__n">04</span><span class="srow__t">Premium Portfolio Websites</span><span class="srow__d">A distinctive showcase for studios, creatives and professionals.</span><span class="label srow__tools">Typical tools: Next.js · Technical SEO</span></button>
+<button type="button" class="srow" data-svc="4" aria-pressed="false"><span class="label srow__n">05</span><span class="srow__t">Full-Stack Web Applications</span><span class="srow__d">Custom tools such as dashboards, portals and booking systems, from database to screen.</span><span class="label srow__tools">Typical tools: Next.js · Node.js · Python · MySQL</span></button>
+<button type="button" class="srow" data-svc="5" aria-pressed="false"><span class="label srow__n">06</span><span class="srow__t">AI Integration &amp; Automation</span><span class="srow__d">Practical AI that answers, sorts or drafts for you, connected to tools you already use.</span><span class="label srow__tools">Typical tools: Python · Node.js · AI Integration &amp; Automation</span></button>
+</div>
+<aside class="tools" aria-labelledby="tools-h">
+<div class="tools__head"><span id="tools-h" class="label subtle">Typical tools for</span><strong aria-live="polite" data-svc-active>Custom Website Development</strong></div>
+<ul>
+<li class="tool is-on" data-tool="0"><span class="tool__name"><i aria-hidden="true"></i>Next.js</span><span class="tool__desc">Fast, search-friendly pages — what your visitors see.</span></li>
+<li class="tool is-on" data-tool="1"><span class="tool__name"><i aria-hidden="true"></i>Node.js</span><span class="tool__desc">The engine behind forms, logins, payments and integrations.</span></li>
+<li class="tool" data-tool="2"><span class="tool__name"><i aria-hidden="true"></i>Python</span><span class="tool__desc">Data processing and the logic behind AI features.</span></li>
+<li class="tool" data-tool="3"><span class="tool__name"><i aria-hidden="true"></i>MySQL</span><span class="tool__desc">Where products, bookings or customer records are stored.</span></li>
+<li class="tool" data-tool="4"><span class="tool__name"><i aria-hidden="true"></i>AI Integration &amp; Automation</span><span class="tool__desc">Connecting AI to your tools to cut repetitive work.</span></li>
+<li class="tool is-on" data-tool="5"><span class="tool__name"><i aria-hidden="true"></i>Technical SEO</span><span class="tool__desc">Helping Google find, read and rank your site.</span></li>
+</ul>
+<p class="tools__note">Illustrative only — every project gets the tools that fit it.</p>
+</aside>
+</div>
+</div>
+</section>
+
+<section id="lab" class="lab" aria-labelledby="lab-h">
+<div class="wrap">
+<div class="sec-head">
+<h2 id="lab-h" class="sec-head__title"><span class="mline"><span>Because the web should</span></span><span class="mline"><span class="dim">never be boring.</span></span></h2>
+<div class="sec-head__aside">
+<span class="label lime-t">(04) Playground</span>
+<p>Two small experiments, both written from scratch in code. They're here to be played with.</p>
+</div>
+</div>
+<div class="lab__grid">
+<div class="xp xp--geo">
+<div class="xp__stage" data-geo-stage>
+<canvas role="img" aria-label="Interactive ribbon sculpture in Cinquefoil form, twist 4. Use the controls below to change it." data-geo-canvas></canvas>
+<span class="label xp__tag">Experiment 01</span>
+<span class="label xp__hint" data-geo-readout>Cinquefoil (2,5) · twist 4</span>
+</div>
+<div class="xp__meta"><h3 class="xp__title">Geometry Lab</h3><p class="xp__desc">The hero sculpture, opened up. Change its form, twist and width, then push it around with your cursor or finger.</p></div>
+<div class="controls">
+<div class="ctl"><span id="geo-form" class="label">Form</span><div class="seg" role="group" aria-labelledby="geo-form"><button type="button" aria-pressed="false" data-geo-form="Trefoil">Trefoil</button><button type="button" aria-pressed="true" data-geo-form="Cinquefoil">Cinquefoil</button><button type="button" aria-pressed="false" data-geo-form="Lattice">Lattice</button></div></div>
+<div class="ctl ctl--range"><label for="geo-tw" class="label"><span>Twist</span><span data-geo-twist-val>4</span></label><input id="geo-tw" type="range" min="0" max="8" step="1" value="4" data-geo-twist></div>
+<div class="ctl ctl--range"><label for="geo-wd" class="label"><span>Width</span><span data-geo-width-val>45</span></label><input id="geo-wd" type="range" min="10" max="90" step="5" value="45" data-geo-width></div>
+<button type="button" class="ghost-sm" data-geo-reset>Reset</button>
+</div>
+</div>
+<div class="xp xp--type">
+<div class="xp__stage" data-type-stage>
+<canvas role="img" aria-label="Particle typography spelling Built different. Move the pointer through it to disturb the particles." data-type-canvas></canvas>
+<span class="label xp__tag">Experiment 02</span>
+<span class="label xp__hint"><span data-type-count>—</span> particles</span>
+</div>
+<div class="xp__meta"><h3 class="xp__title">Kinetic Type</h3><p class="xp__desc">Your words, rebuilt from particles. Type something, choose a force, then move through it.</p></div>
+<div class="controls">
+<div class="ctl" style="flex: 1 1 200px"><label for="kt-text" class="label"><span>Your words</span><span><span data-type-len>15</span>/18</span></label><input id="kt-text" type="text" maxlength="18" value="Built different" data-type-text></div>
+<div class="ctl"><span id="kt-force" class="label">Force</span><div class="seg" role="group" aria-labelledby="kt-force"><button type="button" aria-pressed="true" data-type-mode="Repel">Repel</button><button type="button" aria-pressed="false" data-type-mode="Attract">Attract</button><button type="button" aria-pressed="false" data-type-mode="Swirl">Swirl</button></div></div>
+<button type="button" class="ghost-sm" data-type-scatter>Scatter</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="proc light" aria-labelledby="proc-h">
+<div class="wrap">
+<div class="rail-head">
+<span class="label">(05) Process</span>
+<h2 id="proc-h"><span class="mline"><span>From idea</span></span><span class="mline"><span><b>to experience.</b></span></span></h2>
+</div>
+<div class="steps" role="list">
+<div class="steps__track" aria-hidden="true"><span class="steps__fill"></span></div>
+<div class="step" role="listitem"><span class="step__node" aria-hidden="true"></span><span class="label step__n">01</span><h3>Discover</h3><p>Goals, audience and content, mapped before anything is drawn.</p></div>
+<div class="step" role="listitem"><span class="step__node" aria-hidden="true"></span><span class="label step__n">02</span><h3>Design</h3><p>Structure and visual direction, shared as a clickable prototype.</p></div>
+<div class="step" role="listitem"><span class="step__node" aria-hidden="true"></span><span class="label step__n">03</span><h3>Develop</h3><p>Built, connected and tested on real devices and real content.</p></div>
+<div class="step" role="listitem"><span class="step__node" aria-hidden="true"></span><span class="label step__n">04</span><h3>Launch</h3><p>Deployed, checked and refined once real visitors arrive.</p></div>
+</div>
+</div>
+</section>
+
+<section id="contact" class="contact lime" aria-labelledby="contact-h">
+<div class="wrap contact__grid">
+<div class="contact__left">
+<p class="label contact__k">(06) Contact — Let's talk</p>
+<h2 id="contact-h" class="contact__title"><span class="s1">Let's make</span><span class="s2">something</span><span class="s3">great.</span></h2>
+<p class="contact__lead">Have an idea, a business or a website that needs a fresh perspective? I'd love to hear about it.</p>
+<div class="direct">
+<a href="mailto:ronit.khorjuvekar04@gmail.com"><span class="label">Email</span><span class="v">ronit.khorjuvekar04@gmail.com</span></a>
+<a href="https://wa.me/919820697345" target="_blank" rel="noopener"><span class="label">WhatsApp</span><span class="v">+91 98206 97345</span></a>
+</div>
+</div>
+<form class="form" novalidate aria-labelledby="form-h" data-form>
+<h3 id="form-h" class="sr">Project enquiry</h3>
+<div class="form__done" role="status" hidden data-form-done><strong>Thanks, <span data-form-name></span> — that looks great.</strong>In the live site this goes straight to Ronit. This prototype isn't connected yet, so please email or WhatsApp for now.</div>
+<div class="fld"><label for="f-name" class="label"><span>Name</span><span>Required</span></label><input id="f-name" name="name" type="text" autocomplete="name" aria-invalid="false" aria-describedby="f-name-e"><span id="f-name-e" class="err" hidden></span></div>
+<div class="fld"><label for="f-email" class="label"><span>Email</span><span>Required</span></label><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" aria-invalid="false" aria-describedby="f-email-e"><span id="f-email-e" class="err" hidden></span></div>
+<div class="fld"><label for="f-type" class="label"><span>Project type</span></label><div class="sel"><select id="f-type" name="type">
+<option value="">Choose one</option>
+<option>Custom Website Development</option>
+<option>E-commerce Development</option>
+<option>Landing Page</option>
+<option>Premium Portfolio Website</option>
+<option>Full-Stack Web Application</option>
+<option>AI Integration &amp; Automation</option>
+<option>Not sure yet</option>
+</select><span aria-hidden="true">↓</span></div></div>
+<div class="fld"><label for="f-budget" class="label"><span>Approximate budget</span><span>Optional</span></label><input id="f-budget" name="budget" type="text" placeholder="A rough range is fine"></div>
+<div class="fld"><label for="f-desc" class="label"><span>Project description</span><span>Required</span></label><textarea id="f-desc" name="desc" rows="4" placeholder="What are you building, and by when?" aria-invalid="false" aria-describedby="f-desc-e"></textarea><span id="f-desc-e" class="err" hidden></span></div>
+<button type="submit" class="btn btn--ink form__submit mag">Start a Project <span class="arr" aria-hidden="true">→</span></button>
+<p class="form__note"><b>Prototype</b><span>This form isn't connected yet — sending will be wired up during development.</span></p>
+</form>
+</div>
+</section>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<div class="foot__grid">
+<div class="foot__intro">
+<span class="label subtle">Ronit Khorjuvekar — Creative Full-Stack Developer</span>
+<p>Beautiful on the outside.<br>Powerful under the hood.</p>
+<a href="#contact" class="link" style="width: fit-content">Start a Project →</a>
+</div>
+<nav class="foot__col" aria-label="Footer">
+<h3 class="label">Index</h3>
+<a href="#work">Work</a>
+<a href="#about">About</a>
+<a href="#services">Services</a>
+<a href="#contact">Let's Talk</a>
+</nav>
+<div class="foot__col">
+<h3 class="label">Contact</h3>
+<a href="mailto:ronit.khorjuvekar04@gmail.com">Email</a>
+<a href="https://wa.me/919820697345" target="_blank" rel="noopener">WhatsApp</a>
+<span>Mumbai, India</span>
+</div>
+<div class="foot__col">
+<h3 class="label">Social — links pending</h3>
+<span>[LinkedIn]</span>
+<span>[GitHub]</span>
+<span>[Instagram]</span>
+</div>
+</div>
+<div class="foot__bar label">
+<span>© 2026 Ronit Khorjuvekar</span>
+<span>RONIT — Built different</span>
+<a href="#top" class="link">Back to top ↑</a>
+</div>
+</div>
+<div class="foot__mark" aria-hidden="true">ronit<i>.</i></div>
+</footer>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/ribbon.js"></script>
+<script src="js/particles.js"></script>
+<script src="js/project-stack.js"></script>
+<script src="js/services.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/form.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
