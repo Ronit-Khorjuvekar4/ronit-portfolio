@@ -13,19 +13,19 @@
 
 - **Framework & Tooling**: Next.js `16.3.4` (App Router, Turbopack), React `19.2.8`, TypeScript `^5`, Tailwind CSS `^4`.
 - **Source Layout**: Adapted under `src/` (`src/app/`, `src/components/`, `src/content/`, `src/lib/`).
-- **CSS Layering**: `src/app/globals.css` defines Tailwind v4 `@theme` tokens and imports `src/app/styles/concept-d.css`, `src/app/styles/concept-d-work.css`, and `src/app/styles/legacy-sections.css` inside `@layer components`.
-- **V1 Isolation**: Remaining unmigrated sections (`Process`, `FAQ`, `Contact`, `Footer`) stay isolated inside `.legacy-v1` in `src/app/page.tsx`. Superseded V1 `Projects`, `About`, `Services`, `CapabilityMarquee`, and `WhyWorkWithMe` sections/files were removed during Tasks 04–05.
+- **CSS Layering**: `src/app/globals.css` defines Tailwind v4 `@theme` tokens and imports `src/app/styles/concept-d.css` and `src/app/styles/concept-d-work.css` inside `@layer components`.
+- **Legacy Cleanup**: All V1 sections (`Projects`, `About`, `Services`, `CapabilityMarquee`, `WhyWorkWithMe`, `Process`, `FAQ`, `Contact`, `Footer`), `.legacy-v1`, `legacy-sections.css`, `src/data/*`, `src/types/*`, and obsolete V1 UI primitives have been removed (`src/lib/utils.ts` and `public/images/` retained).
 - **Config Exclusions**: `docs/new/**` is excluded in `tsconfig.json` and `eslint.config.mjs`.
 - **Server / Client Split**:
-  - Server Components handle markup and content (`Hero`, `SelectedWork`, `ProjectCard`, `DeviceFrame`, `About`, `Services`, `Playground`).
-  - Client Components (`"use client"`) isolate browser-dependent interactions (`SiteNav`, `HeroSculpture`, `HeroSculptureLazy`, `HeroPauseButton`, `ProjectStack`, `ServicesExplorer` + `TechnologyExplorer`, `GeometryLab`, `KineticType`, `MagneticLink`, `IstClock`, `MotionProvider`).
+  - Server Components handle markup and content (`Hero`, `SelectedWork`, `ProjectCard`, `DeviceFrame`, `About`, `Services`, `Playground`, `Process`, `Contact`, `SiteFooter`).
+  - Client Components (`"use client"`) isolate browser-dependent interactions (`SiteNav`, `BackToTopLink`, `HeroSculpture`, `HeroSculptureLazy`, `HeroPauseButton`, `ProjectStack`, `ServicesExplorer` + `TechnologyExplorer`, `GeometryLab`, `KineticType`, `ProcessTrack`, `ContactForm`, `MagneticLink`, `IstClock`, `MotionProvider`).
 
 ## 3. Documentation Map
 
 - `docs/DESIGN.md` — Concept D tokens, typography, card brand colours, breakpoints, and frozen UI specs.
 - `docs/ARCHITECTURE.md` — Directory layout, CSS layers, GSAP + sticky scroll model, and server/client boundaries.
-- `docs/CONTENT.md` — Featured Work data schema, 18 verified `.webp` assets in `public/work/`, and missing/pending content gaps.
-- `docs/ROADMAP.md` — Completed milestones (`Task 03`, `Task 04`) and upcoming `Task 05+` work.
+- `docs/CONTENT.md` — Profile, Services, Process, Contact, Featured Work data schema, 18 verified `.webp` assets in `public/work/`, and missing/pending content gaps.
+- `docs/ROADMAP.md` — Completed milestones (`Task 03`–`Task 07`) and upcoming post-homepage work.
 
 ## 4. Motion Implementation Strategy
 
@@ -33,8 +33,9 @@
 - **Selected Work Scroll Stack (`src/components/work/ProjectStack.tsx`)**: Uses native CSS `position: sticky` inside card slots paired with GSAP `ScrollTrigger` (`scrub`) + `@gsap/react` (`useGSAP`) + `gsap.matchMedia()` to animate buried card scale (`1` → `0.95` desktop / `0.97` phone, `-0.016` deeper) and overlay shading (`0` → `0.42` desktop / `0.32` phone, `+0.08` deeper, max `0.6`). Do **not** introduce Lenis, Framer Motion, or GSAP `pin`.
 - **Services Explorer (`src/components/services/ServicesExplorer.tsx`)**: Viewport-culled Canvas 2D (`useAnimationLoop` + `prepCanvas`) paints dashed lime cubic béziers from the active service row to each highlighted tool in `TechnologyExplorer`. Supports hover, focus, click/tap, and `ArrowUp`/`ArrowDown`; hides canvas/aside on mobile (`<=699px`) in favour of inline tool lists.
 - **Creative Playground (`src/components/playground/GeometryLab.tsx`, `KineticType.tsx`, `src/lib/particles.ts`)**: Uses `useAnimationLoop(..., { stopWhenPaused: true, wakeKey })` + `ResizeObserver` + `IntersectionObserver` + `visibilitychange`. Continuous rAF halts completely when off-screen, in hidden tabs, or paused, while sliders/inputs redraw updated settled static frames on demand. `KineticType` reads `getComputedStyle(canvas).fontFamily` to resolve hashed `next/font/local` `Space Grotesk` for offscreen glyph sampling.
-- **Global Motion Control**: `MotionProvider` (`src/lib/motion.tsx`) tracks both `prefers-reduced-motion` and the Hero Pause toggle, syncing `#d-root.is-paused`. `ProjectStack` switches to `.stack.is-paused`, `.about`/`.svc`/`.lab` CSS scroll/transition rules halt cleanly, and Playground canvases freeze at idle.
-- **Accessibility & Responsive Fallbacks**: `measureStackFits` disables mobile sticky stacking (`.is-mstick`) on shorter viewports (`390x844`, `360x740`, `320x640`); `max-height: 620px` switches to `.is-flat`; `focusin` scrolls to uncover obscured cards on keyboard navigation.
+- **Process Track (`src/components/process/ProcessTrack.tsx`)**: Uses GSAP `ScrollTrigger` (`scrub`) + `gsap.matchMedia()` to drive `.steps__fill` (`scaleX` on desktop `>=1100px`, `scaleY` on mobile `<=699px`; hidden track on `700–1099px` tablet). Sets `data-gsap-track="true"` on client mount so CSS `@supports (animation-timeline: view())` remains intact only without JS, and resets to a static completed bar when `paused || reduced`.
+- **Global Motion Control**: `MotionProvider` (`src/lib/motion.tsx`) tracks both `prefers-reduced-motion` and the Hero Pause toggle, syncing `#d-root.is-paused`. `ProjectStack` switches to `.stack.is-paused`, `.about`/`.svc`/`.lab`/`.proc` CSS scroll/transition rules halt cleanly, Playground canvases freeze at idle, `ProcessTrack` renders a static full line, and `BackToTopLink` jumps without smooth scrolling.
+- **Accessibility & Responsive Fallbacks**: `measureStackFits` disables mobile sticky stacking (`.is-mstick`) on shorter viewports (`390x844`, `360x740`, `320x640`); `max-height: 620px` switches to `.is-flat`; `focusin` scrolls to uncover obscured cards on keyboard navigation. `ContactForm` pairs typed client-side validation with `aria-invalid`, `aria-describedby`, first-invalid focus, `method="post"` + `<noscript>` safe fallback, and honest preview disclosure.
 
 ## 5. Dependencies
 
@@ -48,7 +49,7 @@
 - **Task 04 (Complete)**: Scroll-driven Selected Work (`#work`) section (`SelectedWork`, `ProjectStack`, `ProjectCard`, `DeviceFrame`, `src/content/projects.ts`, `src/app/styles/concept-d-work.css`) immediately following `<Hero />`, legacy Projects removed, verified via `typecheck`, `lint`, `next build`, and headless Chromium playback.
 - **Task 05 (Complete)**: Concept D `About` (`src/content/profile.ts`, configurable `4:5` placeholder) and interactive `Services` + `TechnologyExplorer` (`src/content/services.ts`, `ServicesExplorer`, Canvas 2D lime bézier connectors) integrated outside `.legacy-v1`; superseded V1 `About`, `Services`, `CapabilityMarquee`, and `WhyWorkWithMe` removed.
 - **Task 06 (Complete)**: Creative Playground (`#lab` — `GeometryLab` reusing `src/lib/ribbon.ts`, `KineticType` + `src/lib/particles.ts`, `stopWhenPaused` offscreen/visibility culling, `<noscript>` fallback) integrated outside `.legacy-v1`.
-- **Task 07+ (Next)**: Process, Contact form, Concept D Footer, and complete removal of `.legacy-v1` isolation.
+- **Task 07 (Complete)**: Concept D `Process` (`#process` + `ProcessTrack`), `Contact` (`#contact` + `ContactForm` + `FormField`), and `SiteFooter` (`BackToTopLink`) integrated; `.legacy-v1` and obsolete V1 files removed.
 
 ## 7. Known Limitations & Pending Assets
 
@@ -56,4 +57,4 @@
 2. **Only Education (`oe-*.webp`) missing navbar logo**: Top-left navbar logo corner is blank in the original captures (`oe-desktop.webp`, `oe-mobile.webp`, `oe-scroll.webp`). Must be recaptured from `https://onlyeducation.in` rather than fabricated.
 3. **Yes It's Pawsible (`05`)**: URL, real desktop/mobile/scroll screenshots, and confirmed brand colours are pending; rendered with explicit `.ph` placeholders (`liveUrl: null`, `scroll: null`, `mobile: null`).
 4. **Case Study Pages (`caseStudyUrl: null`)**: All 5 projects currently omit the Case Study CTA until dedicated `/work/[slug]` pages and verified copy/outcomes exist.
-5. **Future Task 06+ Assets**: Verified social links and contact endpoint remain pending confirmation.
+5. **Post-Homepage Backend & Social Links**: Contact form backend email delivery endpoint, verified social URLs (`[LinkedIn]`, `[GitHub]`, `[Instagram]` remain non-link placeholders), and production OG/SEO metadata remain pending.

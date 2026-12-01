@@ -19,26 +19,28 @@ src/
 ├── app/
 │   ├── fonts/                   # Self-hosted .woff2 fonts + OFL licenses
 │   ├── styles/
-│   │   ├── concept-d.css        # Base Concept D nav, hero, about, services & motion rules
-│   │   ├── concept-d-work.css   # Selected Work sticky stack, rail & card themes
-│   │   └── legacy-sections.css  # Temporary scoped isolation for remaining V1 sections
+│   │   ├── concept-d.css        # Complete Concept D nav, hero, about, services, lab, process, contact & footer rules
+│   │   └── concept-d-work.css   # Selected Work sticky stack, rail & card themes
 │   ├── favicon.ico
 │   ├── globals.css              # Tailwind v4 @theme tokens + @layer components imports
 │   ├── layout.tsx               # next/font/local setup, metadata, .d wrapper, MotionProvider
-│   └── page.tsx                 # SiteNav, Hero, SelectedWork, About, Services, isolated .legacy-v1
+│   └── page.tsx                 # SiteNav, Hero, SelectedWork, About, Services, Playground, Process, Contact, SiteFooter
 ├── components/
+│   ├── contact/                 # ContactForm (Client), FormField
 │   ├── hero/                    # Hero (Server), HeroSculptureLazy, HeroSculpture, HeroPauseButton
-│   ├── layout/                  # SiteNav (Client), Footer (temporary V1)
+│   ├── layout/                  # SiteNav (Client), SiteFooter (Server), BackToTopLink (Client)
 │   ├── playground/              # GeometryLab, KineticType, ExperimentControls (Client)
+│   ├── process/                 # ProcessTrack (Client · GSAP ScrollTrigger)
 │   ├── work/                    # SelectedWork, ProjectStack, ProjectCard, DeviceFrame
 │   ├── services/                # ServicesExplorer (Client), TechnologyExplorer
-│   ├── sections/                # Concept D About, Services, Playground; V1 Process, FAQ, Contact
-│   └── ui/                      # Concept D primitives (IstClock, MagneticLink) + V1 primitives
+│   ├── sections/                # Concept D About, Services, Playground, Process, Contact
+│   └── ui/                      # Concept D primitives (IstClock, MagneticLink)
 ├── content/
+│   ├── contact.ts               # Verified direct links, form validation & prototype status copy
+│   ├── process.ts               # Concept D Process section copy & 4 stages (01–04)
 │   ├── profile.ts               # Centralized Concept D profile, portrait & About copy
 │   ├── projects.ts              # Concept D Featured Work data (projects 01–05)
 │   └── services.ts              # Concept D Services (01–06) & capability mapping
-├── data/                        # Retained V1 data for remaining Process, FAQ, Footer
 ├── lib/
 │   ├── canvas.ts                # DPR-capped canvas helper & viewport culling
 │   ├── motion.tsx               # MotionProvider, useReducedMotion, useAnimationLoop (stopWhenPaused)
@@ -46,7 +48,6 @@ src/
 │   ├── ribbon.ts                # Canvas 2D torus-knot ribbon renderer & text knock-out
 │   ├── useMagnetic.ts           # Pointer-follow magnetic button/link hook
 │   └── utils.ts                 # Shared `cn` helper
-└── types/                       # Retained V1 TypeScript interfaces
 ```
 
 ## 3. Server vs. Client Boundaries
@@ -59,11 +60,16 @@ Content and static markup remain server-rendered; `"use client"` is limited to c
   - `src/components/sections/About.tsx` — `#about` section fed from `src/content/profile.ts` (renders configurable `next/image` or approved 4:5 placeholder).
   - `src/components/sections/Services.tsx` — `#services` editorial header wrapping interactive `<ServicesExplorer />`.
   - `src/components/sections/Playground.tsx` — `#lab` header, intro copy, and `<noscript>` fallback styles hosting `<GeometryLab />` & `<KineticType />`.
+  - `src/components/sections/Process.tsx` — `#process` editorial header wrapping `<ProcessTrack />`.
+  - `src/components/sections/Contact.tsx` — `#contact` editorial headline, verified direct links, and `<ContactForm />`.
+  - `src/components/layout/SiteFooter.tsx` — Concept D dark footer with verified links, non-link social placeholders, and `<BackToTopLink />`.
 - **Client Components (`"use client"`)**:
   - `src/components/playground/GeometryLab.tsx` & `KineticType.tsx` (+ `ExperimentControls.tsx`) — manage Canvas 2D simulation, `ResizeObserver`, resolved `next/font/local` canvas typography (`getComputedStyle(canvas).fontFamily`), pointer/touch handlers, and demand-driven pause redraws (`stopWhenPaused` + `wakeKey`).
   - `src/components/services/ServicesExplorer.tsx` (+ `TechnologyExplorer.tsx` helper) — manages selected service (`01`–`06`), pointer/focus/click/keyboard navigation (`ArrowUp`/`ArrowDown` + `aria-pressed` + `aria-controls`), and `useAnimationLoop`-driven Canvas 2D bézier connectors (culled when off-screen or hidden on mobile, frozen under global pause / reduced motion).
   - `src/components/work/ProjectStack.tsx` — CSS `position: sticky` + GSAP `ScrollTrigger` depth/counter scrub + `focusin` uncover + `MotionProvider` pause fallback.
-  - `src/lib/motion.tsx` (`MotionProvider`), `SiteNav.tsx`, `HeroSculptureLazy.tsx`, `HeroSculpture.tsx`, `HeroPauseButton.tsx`, `MagneticLink.tsx`, `IstClock.tsx`.
+  - `src/components/process/ProcessTrack.tsx` — GSAP `ScrollTrigger` + `gsap.matchMedia()` progress fill (`scaleX` desktop / `scaleY` mobile) integrated with `MotionProvider`.
+  - `src/components/contact/ContactForm.tsx` — Validated prototype enquiry form (`useMagnetic` submit CTA, accessible inline errors, focus management, `<noscript>` protection, zero persistence/network submission).
+  - `src/lib/motion.tsx` (`MotionProvider`), `SiteNav.tsx`, `BackToTopLink.tsx`, `HeroSculptureLazy.tsx`, `HeroSculpture.tsx`, `HeroPauseButton.tsx`, `MagneticLink.tsx`, `IstClock.tsx`.
 
 ## 4. Service-to-Technology Explorer Mechanics
 
@@ -79,9 +85,9 @@ Both experiments share `useAnimationLoop(canvas, frame, !paused, { stopWhenPause
 - **Demand-Driven Paused Rendering (`stopWhenPaused`)**: When `MotionProvider` `paused` is `true`, continuous rAF loops stop completely (`0` idle frames). Changing sliders, form, text, resizing via `ResizeObserver`, or moving the pointer (`GeometryLab`) wakes a single `requestAnimationFrame` tick via `wakeKey` / `wake()` to update the settled static frame.
 - **Typography & Bounded Particle Field (`ParticleText`)**: `KineticType` reads `getComputedStyle(canvas).fontFamily` (resolving hashed `next/font/local` `Space Grotesk`) and awaits `document.fonts.load('700 100px ...')`. Text is capped at `18` characters and sampled with step `Math.max(3, Math.round(fs / 30))`, morphing existing particles on edits (`!settle`) or spawning directly at home coordinates when paused/reduced (`settle`).
 
-## 5. V1 Section Cleanup & Isolation
+## 6. V1 Section Cleanup & Isolation
 
 - Task 04 replaced V1 `Projects` (deleting `sections/Projects.tsx` and `ui/ProjectCard.tsx`).
 - Task 05 replaced V1 `About` and `Services`, and removed redundant V1 `CapabilityMarquee` and `WhyWorkWithMe` sections along with unreferenced `sections/CapabilityMarquee.tsx`, `sections/WhyWorkWithMe.tsx`, `ui/ServiceCard.tsx`, `data/services.ts`, and `types/service.ts`.
-- Only `Process`, `FAQ`, `Contact`, and `Footer` remain inside `.legacy-v1` on `src/app/page.tsx`.
+- Task 07 replaced V1 `Process`, `Contact`, and `Footer`, removed V1 `FAQ`, removed `.legacy-v1` and `src/app/styles/legacy-sections.css`, and deleted unreferenced V1 primitives/data/types (`ui/Button.tsx`, `ui/Container.tsx`, `ui/ScrollReveal.tsx`, `ui/ScrollToTop.tsx`, `ui/Section.tsx`, `ui/SectionHeading.tsx`, `ui/SectionLabel.tsx`, `data/*`, `types/*`).
 - `docs/new/**` remains excluded in `tsconfig.json` and `eslint.config.mjs`.

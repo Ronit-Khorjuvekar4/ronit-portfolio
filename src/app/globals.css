@@ -1,13 +1,11 @@
 /* RONIT — Concept D · src/app/globals.css (Tailwind CSS v4, CSS-first config)
    Strategy that preserves the approved design exactly:
    1. Approved Concept D CSS lives in src/app/styles/concept-d.css and is imported into @layer components.
-   2. Temporarily retained V1 sections are isolated under .legacy-v1 via src/app/styles/legacy-sections.css.
-   3. Approved tokens from design/tailwind-theme.css & design/tokens.json are exposed via @theme. */
+   2. Approved tokens from design/tailwind-theme.css & design/tokens.json are exposed via @theme. */
 
 @import "tailwindcss";
 @import "./styles/concept-d.css" layer(components);
 @import "./styles/concept-d-work.css" layer(components);
-@import "./styles/legacy-sections.css" layer(components);
 
 @theme {
   /* colour */

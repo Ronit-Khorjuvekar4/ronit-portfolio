@@ -53,8 +53,8 @@ npm run typecheck  # Run the TypeScript compiler without emitting files
 ├── docs/
 │   ├── DESIGN.md                    # Concept D design tokens, colours, typography, breakpoints
 │   ├── ARCHITECTURE.md              # Next.js App Router, CSS layers, GSAP stack & canvas architecture
-│   ├── CONTENT.md                   # Profile, Services, Featured Work & public/work specs
-│   ├── ROADMAP.md                   # Completed milestones (Tasks 03–06) and Task 07+ plan
+│   ├── CONTENT.md                   # Profile, Services, Process, Contact, Featured Work & public/work specs
+│   ├── ROADMAP.md                   # Completed milestones (Tasks 03–07) and upcoming follow-ups
 │   ├── home-page/                   # Earlier reference documentation
 │   ├── new/                         # Frozen Claude Design Concept D handoff (reference only)
 │   └── reference/                   # Earlier reference documentation
@@ -65,26 +65,28 @@ src/
 ├── app/
 │   ├── fonts/                   # Self-hosted woff2 fonts + OFL licenses
 │   ├── styles/
-│   │   ├── concept-d.css        # Approved Concept D base stylesheet (nav, hero, about, services, lab)
-│   │   ├── concept-d-work.css   # Selected Work sticky stack, rail & project brand themes
-│   │   └── legacy-sections.css  # Temporary scoped isolation for remaining V1 sections
+│   │   ├── concept-d.css        # Complete Concept D stylesheet across all sections & breakpoints
+│   │   └── concept-d-work.css   # Selected Work sticky stack, rail & project brand themes
 │   ├── favicon.ico
 │   ├── globals.css              # Tailwind v4 + @theme Concept D tokens + stylesheet imports
 │   ├── layout.tsx               # next/font/local variables, metadata, .d wrapper, MotionProvider
-│   └── page.tsx                 # Skip link, SiteNav, Hero, SelectedWork, About, Services, Playground, .legacy-v1
+│   └── page.tsx                 # Skip link, SiteNav, Hero, SelectedWork, About, Services, Playground, Process, Contact, SiteFooter
 ├── components/
+│   ├── contact/                 # ContactForm & FormField (validated prototype form)
 │   ├── hero/                    # Hero (server), HeroSculptureLazy, HeroSculpture + HeroPauseButton
-│   ├── layout/                  # SiteNav (Concept D nav + mobile dialog), Footer (V1 temporary)
+│   ├── layout/                  # SiteNav, SiteFooter, BackToTopLink
 │   ├── playground/              # GeometryLab, KineticType & ExperimentControls (Canvas 2D)
+│   ├── process/                 # ProcessTrack (GSAP ScrollTrigger progress bar)
 │   ├── services/                # ServicesExplorer (Client) & TechnologyExplorer
 │   ├── work/                    # SelectedWork, ProjectStack (GSAP), ProjectCard, DeviceFrame
-│   ├── sections/                # Concept D About, Services, Playground; V1 Process, FAQ, Contact
-│   └── ui/                      # Concept D primitives (IstClock, MagneticLink) + V1 primitives
+│   ├── sections/                # Concept D About, Services, Playground, Process, Contact
+│   └── ui/                      # Concept D primitives (IstClock, MagneticLink)
 ├── content/
+│   ├── contact.ts               # Direct links, prototype form copy & field validation
+│   ├── process.ts               # Concept D Process section copy & stages (01–04)
 │   ├── profile.ts               # Centralized Concept D profile, portrait config & About copy
 │   ├── projects.ts              # Concept D Featured Work data (projects 01–05)
 │   └── services.ts              # Concept D Services (01–06) & capability mapping
-├── data/                        # Retained V1 content modules for Process, FAQ, Footer
 ├── lib/
 │   ├── canvas.ts                # DPR-capped canvas prep & viewport culling
 │   ├── motion.tsx               # useReducedMotion, MotionProvider, useAnimationLoop
@@ -92,7 +94,6 @@ src/
 │   ├── ribbon.ts                # Canvas 2D torus-knot ribbon renderer & text knock-out
 │   ├── useMagnetic.ts           # Pointer-follow magnetic transform hook
 │   └── utils.ts                 # Shared `cn` helper
-└── types/                       # Existing TypeScript interfaces
 ```
 
 ## Milestone status
@@ -101,4 +102,5 @@ src/
 - **Completed (Task 04)**: Selected Work (`#work` — *"Less talking. More building."*) with `gsap` + `@gsap/react` (`ScrollTrigger` scrub + CSS `position: sticky`), right-margin progress rail, `DeviceFrame` / `ProjectCard`, verified `src/content/projects.ts` (`01`–`05`), hover-scroll, keyboard uncover, responsive/reduced-motion/`MotionProvider` pause fallbacks, and removal of superseded V1 `Projects` section.
 - **Completed (Task 05)**: Ivory Concept D `About` (`#about` — `src/content/profile.ts`, configurable 4:5 portrait placeholder, principles, `4+` statement), dark `Services` & `TechnologyExplorer` (`#services` — `src/content/services.ts`, `ServicesExplorer` Canvas 2D animated lime bézier connectors, mobile inline tools, `#d-root.is-paused` sync), and removal of superseded V1 `About`, `Services`, `CapabilityMarquee`, and `WhyWorkWithMe` sections.
 - **Completed (Task 06)**: Interactive Creative Playground (`#lab` — `GeometryLab` reusing `ribbon.ts`, `KineticType` reusing `ParticleText` with resolved `next/font` typography, shared `stopWhenPaused` offscreen/tab-visibility culling, responsive touch support, and `<noscript>` fallback).
-- **Remaining (Task 07+)**: Process, Contact form, Concept D Footer (removing `.legacy-v1` isolation), and `/work/[slug]` case studies once content is finalized.
+- **Completed (Task 07)**: Concept D `Process` (`#process` — GSAP `ScrollTrigger` desktop `scaleX` / mobile `scaleY` timeline), `Contact` (`#contact` — verified direct links + validated prototype enquiry form), `SiteFooter` (`BackToTopLink`, non-link social placeholders, `ronit.` `.foot__mark`), and complete removal of `.legacy-v1` and obsolete V1 files.
+- **Remaining (Next)**: Connect backend form delivery, add `/work/[slug]` case studies once approved copy arrives, and supply pending portrait / social URLs / SEO OG assets.

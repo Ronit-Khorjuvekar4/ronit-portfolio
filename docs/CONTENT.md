@@ -54,10 +54,24 @@ All 18 WebP captures in `public/work/`:
 | **03 Only Test Series** | `ots-desktop.webp`, `ots-mobile.webp`, `ots-scroll.webp` | `1920x1200`, `780x1688`, `1600x4000` | `ots-scroll.webp` + `ots-mobile.webp` |
 | **04 Only Education** | `oe-desktop.webp`, `oe-mobile.webp`, `oe-scroll.webp`, `oe-screen-1..6.webp` | `1920x1200`, `780x1688`, `1600x4000`, `1280x800` | `oe-scroll.webp` + `oe-mobile.webp`; `oe-screen-1..6` retained for case study |
 
-## 5. Missing Assets & Pending Content Requirements
+## 5. Process (`#process`, `src/content/process.ts`) & Contact (`#contact`, `src/content/contact.ts`)
+
+- **Process Stages (`01`–`04`)**:
+  - `01` **Discover** — *"Goals, audience and content, mapped before anything is drawn."*
+  - `02` **Design** — *"Structure and visual direction, shared as a clickable prototype."*
+  - `03` **Develop** — *"Built, connected and tested on real devices and real content."*
+  - `04` **Launch** — *"Deployed, checked and refined once real visitors arrive."*
+- **Verified Contact Channels**:
+  - Email: `ronit.khorjuvekar04@gmail.com` (`mailto:ronit.khorjuvekar04@gmail.com`)
+  - WhatsApp: `+91 98206 97345` (`https://wa.me/919820697345`)
+  - Location: `Mumbai, India`
+- **Prototype Form Behaviour**: Validates `name`, `email`, optional `type` (from `PROJECT_TYPES`), optional `budget`, and `desc` (`>= 10` trimmed chars) locally in React state with honest preview status (`"Your form has been validated. Message delivery is not connected in this preview."`), preserving form inputs and transmitting or storing nothing.
+- **Footer Social Links**: Rendered as non-link `[LinkedIn]`, `[GitHub]`, `[Instagram]` spans under `Social — links pending` until verified URLs are provided.
+
+## 6. Missing Assets & Pending Content Requirements
 
 1. **About Section Portrait (`profile.portrait.src`)**: High-resolution `4:5` natural-light photograph still pending from owner (`portrait.src` remains `null` using approved `.portrait__frame` placeholder).
 2. **Only Education Navbar Logo (`public/work/oe-*.webp`)**: Top-left logo corner is blank in existing captures; requires recapture from `https://onlyeducation.in` without fabrication.
 3. **Yes It's Pawsible Real Assets**: Live domain URL, WebP captures, and confirmed brand palette.
 4. **Case Studies (`/work/[slug]`)**: Omitted until verified project outcomes, roles, and architecture notes are supplied.
-5. **Task 07+ Assets**: Verified social links (`LinkedIn`, `GitHub`, `Instagram`), live contact form backend delivery endpoint, and final metadata/OG image.
+5. **Post-Homepage Polish**: Verified social URLs (`LinkedIn`, `GitHub`, `Instagram`), production form email delivery endpoint, and final SEO / Open Graph metadata & images.

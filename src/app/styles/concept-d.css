@@ -1569,6 +1569,12 @@ body {
   color: var(--lime);
 }
 
+.form__done a {
+  color: var(--lime);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ---------- footer ---------- */
 .foot {
   padding-top: 96px;
@@ -2020,11 +2026,17 @@ body {
   }
 }
 
-/* ---------- global motion pause (scoped to Concept D About, Services & Playground) ---------- */
+/* Disable CSS view-timeline animation once client GSAP ScrollTrigger drives .steps__fill */
+.steps[data-gsap-track="true"] .steps__fill {
+  animation: none !important;
+}
+
+/* ---------- global motion pause (scoped to Concept D About, Services, Playground & Process) ---------- */
 #d-root.is-paused .about .rv,
 #d-root.is-paused .about .mline > span,
 #d-root.is-paused .svc .mline > span,
-#d-root.is-paused .lab .mline > span {
+#d-root.is-paused .lab .mline > span,
+#d-root.is-paused .proc .mline > span {
   animation: none !important;
 }
 
@@ -2034,7 +2046,8 @@ body {
 #d-root.is-paused .svc__body .tool__name,
 #d-root.is-paused .svc__body .tool__name i,
 #d-root.is-paused .lab .seg button,
-#d-root.is-paused .lab .ghost-sm {
+#d-root.is-paused .lab .ghost-sm,
+#d-root.is-paused .proc .step__node {
   transition-duration: .01ms !important;
   transition-delay: 0s !important;
 }

@@ -30,9 +30,17 @@ Branch: `new-design` (work isolated from `main`; no commits, merges, or deployme
 - Placed `<Playground />` directly after `<Services />` outside `.legacy-v1` on `src/app/page.tsx`.
 - Validated via `typecheck`, `lint`, `next build`, `git diff --check`, and headless Chromium QA across `1440×900`, `1280×800`, `1024×768`, `1440×600`, `768×1024`, `390×844` (with touch emulation & scroll-over-stage verification), `360×740`, `320×640`, off-screen/hidden-tab culling, global pause, reduced motion, no-JS fallback, and Hero/Work/About/Services regressions.
 
+### Task 07 — Process, Contact, Footer & Final V1 Cleanup
+- Implemented `src/content/process.ts`, Client `src/components/process/ProcessTrack.tsx` (GSAP `ScrollTrigger` + `gsap.matchMedia()` progress bar for desktop `scaleX`, mobile `scaleY`, tablet 2×2 track hidden, `MotionProvider` static full fallback, and non-JS CSS view-timeline support), and Server `src/components/sections/Process.tsx` (`#process`).
+- Implemented `src/content/contact.ts`, `src/components/contact/FormField.tsx`, Client `src/components/contact/ContactForm.tsx` (strict typed validation, inline `aria-invalid` / `aria-describedby` errors, first-invalid focus, preserved user values, honest prototype preview disclosure, zero network/storage leaks, and safe `method="post"` + `<noscript>` direct-contact fallback), and Server `src/components/sections/Contact.tsx` (`#contact`).
+- Implemented `src/components/layout/SiteFooter.tsx` and Client `src/components/layout/BackToTopLink.tsx` (motion-aware smooth/instant top scroll, verified `#work`/`#about`/`#services`/`#contact`/Email/WhatsApp links, non-link social placeholders, oversized `ronit.` `.foot__mark` without overflow).
+- Removed both `.legacy-v1` wrappers in `src/app/page.tsx`, dropped `legacy-sections.css` from `src/app/globals.css`, and deleted obsolete V1 files (`legacy-sections.css`, `Footer.tsx`, `FAQ.tsx`, legacy `ui/*`, `data/*`, `types/*`) while preserving reusable utilities and assets.
+- Note on local milestone history on `new-design`: Task 04 and Task 05 share commit `042106f` (`next few sections`) rather than having separate commits.
+- Validated via `typecheck`, `lint`, `next build`, `git diff --check`, and Playwright headless Chromium QA against `next start` across all 9 responsive viewports (`1440×900`, `1280×800`, `1024×768`, `768×1024`, `430×932`, `390×844`, `360×740`, `320×640`, `1440×600`), reduced motion, global pause, no-JS, and full homepage regression.
+
 ## Upcoming Milestones (Not Started)
 
-### Task 07+ — Process, Contact, Footer & Final V1 Cleanup
-- Integrate **Process** timeline/methodology section (replacing V1 `Process` & removing V1 `FAQ`).
-- Integrate **Contact** section (with live backend endpoint once confirmed) and **Concept D Footer**, then remove `.legacy-v1`, `src/app/styles/legacy-sections.css`, and remaining V1 data/components.
-- Complete pending assets (`4:5` About portrait, `Yes It's Pawsible` URL & captures, `Only Education` navbar logo recapture, social links, `/work/[slug]` case studies).
+### Post-V2 Integrations & Content Finalization
+- Connect a live contact form delivery endpoint (server action / API route / transactional email provider).
+- Build `/work/[slug]` case study routes once verified outcomes, roles, and architecture notes are supplied.
+- Replace pending visual assets & links (`4:5` About portrait, `Yes It's Pawsible` URL & captures, `Only Education` navbar logo recapture, verified `LinkedIn` / `GitHub` / `Instagram` URLs, and Open Graph / SEO metadata).
