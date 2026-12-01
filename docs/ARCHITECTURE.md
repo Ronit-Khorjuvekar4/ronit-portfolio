@@ -9,6 +9,8 @@
 - **Scroll & Motion**: `gsap` (`^3.15.1`) + `@gsap/react` (`^2.1.2`), custom Canvas 2D renderers (`src/lib/ribbon.ts`, `ServicesExplorer.tsx`), CSS `animation-timeline: view()`, and `MotionProvider` (`src/lib/motion.tsx`)
   - *Excluded by design*: No Three.js / React Three Fiber, no Lenis or extra smooth-scroll libraries, no Framer Motion.
 
+- **Backend & Security Modules**: `zod` (`^4.6.7`), `resend` (`^6.41.0`), `@upstash/ratelimit` (`^2.2.4`), `@upstash/redis` (`^1.41.1`), `server-only` (`^0.0.1`), and `tsx` (`^4.23.15` dev test runner) powering `POST /api/contact`.
+
 ## 2. Directory Structure
 
 ```text
@@ -17,6 +19,9 @@ public/
 └── work/                        # 18 curated project screenshots (.webp)
 src/
 ├── app/
+│   ├── api/
+│   │   └── contact/
+│   │       └── route.ts         # Next.js Node Route Handler (`POST /api/contact`, `force-dynamic`)
 │   ├── fonts/                   # Self-hosted .woff2 fonts + OFL licenses
 │   ├── styles/
 │   │   ├── concept-d.css        # Complete Concept D nav, hero, about, services, lab, process, contact & footer rules
@@ -33,7 +38,7 @@ src/
 │   └── page.tsx                 # SiteNav, Hero, SelectedWork, About, Services, Playground, Process, Contact, SiteFooter
 ├── components/
 │   ├── case-study/              # CaseStudyHero, Overview, Capabilities, Experience, Outcomes, CTA, Next, Motion
-│   ├── contact/                 # ContactForm (Client), FormField
+│   ├── contact/                 # ContactForm (Client), TurnstileWidget (Client), FormField
 │   ├── hero/                    # Hero (Server), HeroSculptureLazy, HeroSculpture, HeroPauseButton
 │   ├── layout/                  # SiteNav (Client, pathname-aware), SiteFooter (Server), BackToTopLink (Client)
 │   ├── playground/              # GeometryLab, KineticType, ExperimentControls (Client)
@@ -44,19 +49,30 @@ src/
 │   └── ui/                      # Concept D primitives (IstClock, MagneticLink)
 ├── content/
 │   ├── case-studies.ts          # Typed /work/[slug] dataset synchronized from `projects.ts`
-│   ├── contact.ts               # Verified direct links, form validation & prototype status copy
+│   ├── contact.ts               # Verified direct links, status copy & validation re-exports
 │   ├── process.ts               # Concept D Process section copy & 4 stages (01–04)
 │   ├── profile.ts               # Centralized Concept D profile, portrait & About copy
 │   ├── projects.ts              # Single source of truth for Featured Work & publish status (01–05)
 │   └── services.ts              # Concept D Services (01–06) & capability mapping
 ├── lib/
+│   ├── server/
+│   │   ├── contact-handler.ts   # Dependency-injectable `handleContactSubmission` pipeline (`server-only`)
+│   │   ├── email-utils.ts       # CRLF stripping, HTML entity escaping & Concept D email template (`server-only`)
+│   │   ├── email.ts             # Resend transactional notification sender + idempotencyKey (`server-only`)
+│   │   ├── env.ts               # Fail-closed operating mode resolver: disabled / mock / live (`server-only`)
+│   │   ├── rate-limit.ts        # Upstash Redis sliding-window rate limiter, SHA-256 IP hashing & dedup lock (`server-only`)
+│   │   ├── request-guard.ts     # JSON Content-Type, 16 KB byte limit, Origin check & non-PII structured logging (`server-only`)
+│   │   └── turnstile.ts         # Cloudflare Turnstile siteverify verifier (`server-only`)
+│   ├── validation/
+│   │   └── contact.ts           # Shared Zod v4 schema, bounds, API contract types & client/server error extractor
 │   ├── canvas.ts                # DPR-capped canvas helper & viewport culling
 │   ├── motion.tsx               # MotionProvider, useReducedMotion, useAnimationLoop (stopWhenPaused)
 │   ├── particles.ts             # KineticType ParticleText offscreen sampler & physics engine
 │   ├── ribbon.ts                # Canvas 2D torus-knot ribbon renderer & text knock-out
 │   ├── useMagnetic.ts           # Pointer-follow magnetic button/link hook
 │   └── utils.ts                 # Shared `cn` helper
-```
+tests/
+└── contact.test.ts              # Automated Node + tsx unit and Route Handler integration suite
 
 ## 3. Server vs. Client Boundaries
 
@@ -79,7 +95,8 @@ Content and static markup remain server-rendered; `"use client"` is limited to c
   - `src/components/services/ServicesExplorer.tsx` (+ `TechnologyExplorer.tsx` helper) — manages selected service (`01`–`06`), pointer/focus/click/keyboard navigation (`ArrowUp`/`ArrowDown` + `aria-pressed` + `aria-controls`), and `useAnimationLoop`-driven Canvas 2D bézier connectors (culled when off-screen or hidden on mobile, frozen under global pause / reduced motion).
   - `src/components/work/ProjectStack.tsx` — CSS `position: sticky` + GSAP `ScrollTrigger` depth/counter scrub + `focusin` uncover + `MotionProvider` pause fallback.
   - `src/components/process/ProcessTrack.tsx` — GSAP `ScrollTrigger` + `gsap.matchMedia()` progress fill (`scaleX` desktop / `scaleY` mobile) integrated with `MotionProvider`.
-  - `src/components/contact/ContactForm.tsx` — Validated prototype enquiry form (`useMagnetic` submit CTA, accessible inline errors, focus management, `<noscript>` protection, zero persistence/network submission).
+  - `src/components/contact/ContactForm.tsx` & `TurnstileWidget.tsx` — Production project enquiry form (`useMagnetic` submit CTA, shared Zod validation, lazy Cloudflare Turnstile widget, duplicate-submit locking, input preservation across errors, `<noscript>` direct-contact fallback, and zero client storage/query leaks).
+  - `src/app/api/contact/route.ts` & `src/lib/server/` (`server-only`) — Node.js `POST /api/contact` pipeline enforcing `application/json`, `16 KB` ceiling, strict `Origin` / `Sec-Fetch-Site`, fail-closed config resolution, Upstash Redis sliding-window rate limit + submission dedup lock, Cloudflare Turnstile `siteverify`, escaped HTML/plain-text Resend delivery, `Cache-Control: no-store`, and non-PII structured logs.
   - `src/lib/motion.tsx` (`MotionProvider`), `SiteNav.tsx` (`usePathname` cross-route links + `.nav--case`), `BackToTopLink.tsx`, `HeroSculptureLazy.tsx`, `HeroSculpture.tsx`, `HeroPauseButton.tsx`, `MagneticLink.tsx` (Next.js `<Link>` for internal routes), `IstClock.tsx`.
 
 ## 4. Service-to-Technology Explorer Mechanics

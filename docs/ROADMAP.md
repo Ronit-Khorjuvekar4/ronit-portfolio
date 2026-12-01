@@ -46,9 +46,15 @@ Branch: `new-design` (work isolated from `main`; no commits, merges, or deployme
 - Updated `SiteNav.tsx`, `SiteFooter.tsx` (`homePrefix`), and `MagneticLink.tsx` for seamless cross-route navigation (`/#work`, `/#about`, `/#services`, `/#contact`) and enabled homepage `"View Case Study →"` CTAs on published cards `01`–`04`.
 - Validated via `typecheck`, `lint`, `next build`, `git diff --check`, and Playwright QA against `next start` across all 4 published `/work/[slug]` routes, HTTP 404 checks (`/work/yes-its-pawsible`, unknown slug), all 9 responsive widths (`1920` down to `320px`), reduced motion, no-JS, keyboard nav, and full homepage regression.
 
+### Task 09 — Functional Contact Backend & Lead Generation (`POST /api/contact`)
+- Implemented shared Zod v4 validation schema, strict object parsing, payload bounds, and API contract types (`src/lib/validation/contact.ts`), synced cleanly with `src/content/contact.ts`.
+- Implemented `server-only` backend modules (`src/lib/server/`) and `src/app/api/contact/route.ts` (`runtime = 'nodejs'`, `force-dynamic`, `Cache-Control: no-store`): strict `application/json` (`415`) and `16 KB` body ceiling (`413`), `Sec-Fetch-Site` / `Origin` checks (`403`), fail-closed `disabled`/`mock`/`live` mode resolution (`mock` strictly blocked under `NODE_ENV === 'production'`), SHA-256 IP-hashed Upstash Redis sliding-window rate limiting (`429` + `Retry-After`) & submission deduplication lock (`409`), Cloudflare Turnstile `siteverify`, CRLF/HTML-escaped Resend owner notification with `idempotencyKey` and zero auto-replies (`503` on failure/outage), and non-PII structured logging.
+- Updated `src/components/contact/ContactForm.tsx` with `src/components/contact/TurnstileWidget.tsx`, non-intrusive honeypot field, duplicate-submit lock, accessible `success`/`error`/`unavailable`/`rate-limited` state banners preserving inputs on failures and clearing only on `200`, updated `src/app/styles/concept-d.css`, preserved `<noscript>` fallback, and added `.env.example` (`!.env.example` in `.gitignore`).
+- Added automated unit & Route Handler suite (`tests/contact.test.ts` runnable via `npm test`) and setup documentation (`docs/CONTACT-SETUP.md`). Live credentials and live inbox verification remain pending owner provisioning.
+
 ## Upcoming Milestones (Not Started)
 
-### Task 09+ — Contact Backend, Asset Confirmation & Technical SEO
-- Connect a live contact form delivery endpoint (server action / Route Handler + spam protection / email service).
+### Task 10 & Owner Setup — Credentials, Asset Confirmation & Technical SEO
+- Provision Resend domain/API key, Cloudflare Turnstile keys, and Upstash Redis credentials per `docs/CONTACT-SETUP.md` and verify one live inbox delivery.
 - Confirm granular per-project role splits, outcomes, `Yes It's Pawsible` live URL/captures, `4:5` About portrait, and verified social URLs.
 - Task 10: Comprehensive technical SEO, canonical domain configuration, structured data, sitemap, robots, and Open Graph images.

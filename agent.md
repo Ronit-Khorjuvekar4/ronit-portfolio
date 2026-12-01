@@ -17,15 +17,16 @@
 - **Legacy Cleanup**: All V1 sections (`Projects`, `About`, `Services`, `CapabilityMarquee`, `WhyWorkWithMe`, `Process`, `FAQ`, `Contact`, `Footer`), `.legacy-v1`, `legacy-sections.css`, `src/data/*`, `src/types/*`, and obsolete V1 UI primitives have been removed (`src/lib/utils.ts` and `public/images/` retained).
 - **Config Exclusions**: `docs/new/**` is excluded in `tsconfig.json` and `eslint.config.mjs`.
 - **Server / Client Split**:
-  - Server Components handle markup and content (`Hero`, `SelectedWork`, `ProjectCard`, `DeviceFrame`, `About`, `Services`, `Playground`, `Process`, `Contact`, `SiteFooter`, `work/[slug]/page.tsx`, and `components/case-study/` except `CaseStudyMotion`).
-  - Client Components (`"use client"`) isolate browser-dependent interactions (`SiteNav` with `usePathname` + `.nav--case`, `BackToTopLink`, `HeroSculpture`, `HeroSculptureLazy`, `HeroPauseButton`, `ProjectStack`, `ServicesExplorer` + `TechnologyExplorer`, `GeometryLab`, `KineticType`, `ProcessTrack`, `CaseStudyMotion`, `ContactForm`, `MagneticLink`, `IstClock`, `MotionProvider`).
+  - Server Components handle markup and content (`Hero`, `SelectedWork`, `ProjectCard`, `DeviceFrame`, `About`, `Services`, `Playground`, `Process`, `Contact`, `SiteFooter`, `work/[slug]/page.tsx`, and `components/case-study/` except `CaseStudyMotion`); backend delivery modules live under `src/lib/server/` (`import 'server-only'`) and `src/app/api/contact/route.ts`.
+  - Client Components (`"use client"`) isolate browser-dependent interactions (`SiteNav` with `usePathname` + `.nav--case`, `BackToTopLink`, `HeroSculpture`, `HeroSculptureLazy`, `HeroPauseButton`, `ProjectStack`, `ServicesExplorer` + `TechnologyExplorer`, `GeometryLab`, `KineticType`, `ProcessTrack`, `CaseStudyMotion`, `ContactForm` + `TurnstileWidget`, `MagneticLink`, `IstClock`, `MotionProvider`).
 
 ## 3. Documentation Map
 
 - `docs/DESIGN.md` — Concept D tokens, typography, card brand colours, breakpoints, and frozen UI + case study specs.
-- `docs/ARCHITECTURE.md` — Directory layout, CSS layers, GSAP + sticky scroll model, `/work/[slug]` SSG routing, and server/client boundaries.
+- `docs/ARCHITECTURE.md` — Directory layout, CSS layers, GSAP + sticky scroll model, `/work/[slug]` SSG routing, `/api/contact` security pipeline, and server/client boundaries.
 - `docs/CONTENT.md` — Profile, Services, Process, Contact, Featured Work & Case Study verification schema, and 18 verified `.webp` assets in `public/work/`.
-- `docs/ROADMAP.md` — Completed milestones (`Task 03`–`Task 08`) and upcoming follow-ups.
+- `docs/CONTACT-SETUP.md` — Resend, Cloudflare Turnstile, Upstash Redis, `.env.example`, Vercel deployment variables, and launch verification checklist.
+- `docs/ROADMAP.md` — Completed milestones (`Task 03`–`Task 09`) and upcoming follow-ups.
 
 ## 4. Motion Implementation Strategy
 
@@ -36,12 +37,12 @@
 - **Process Track (`src/components/process/ProcessTrack.tsx`)**: Uses GSAP `ScrollTrigger` (`scrub`) + `gsap.matchMedia()` to drive `.steps__fill` (`scaleX` on desktop `>=1100px`, `scaleY` on mobile `<=699px`; hidden track on `700–1099px` tablet). Sets `data-gsap-track="true"` on client mount so CSS `@supports (animation-timeline: view())` remains intact only without JS, and resets to a static completed bar when `paused || reduced`.
 - **Case Study Reveals (`src/components/case-study/CaseStudyMotion.tsx`)**: Keeps all content `opacity: 1` immediately and applies a subtle `y: 18 -> 0` `ScrollTrigger` glide (`once: true`) unless `paused || reduced`.
 - **Global Motion Control**: `MotionProvider` (`src/lib/motion.tsx`) tracks both `prefers-reduced-motion` and the Hero Pause toggle, syncing `#d-root.is-paused`. `ProjectStack` switches to `.stack.is-paused`, `.about`/`.svc`/`.lab`/`.proc` CSS scroll/transition rules halt cleanly, Playground canvases freeze at idle, `ProcessTrack` renders a static full line, and `BackToTopLink` jumps without smooth scrolling.
-- **Accessibility & Responsive Fallbacks**: `measureStackFits` disables mobile sticky stacking (`.is-mstick`) on shorter viewports (`390x844`, `360x740`, `320x640`); `max-height: 620px` switches to `.is-flat`; `focusin` scrolls to uncover obscured cards on keyboard navigation. `ContactForm` pairs typed client-side validation with `aria-invalid`, `aria-describedby`, first-invalid focus, `method="post"` + `<noscript>` safe fallback, and honest preview disclosure.
+- **Accessibility & Responsive Fallbacks**: `measureStackFits` disables mobile sticky stacking (`.is-mstick`) on shorter viewports (`390x844`, `360x740`, `320x640`); `max-height: 620px` switches to `.is-flat`; `focusin` scrolls to uncover obscured cards on keyboard navigation. `ContactForm` pairs shared Zod v4 validation (`src/lib/validation/contact.ts`) with `aria-invalid`, `aria-describedby`, first-invalid focus, `TurnstileWidget` lazy explicit rendering, duplicate-submit locking, `POST /api/contact`, `method="post"` + `<noscript>` safe direct-contact fallback, and zero client storage/URL/console leaks.
 
 ## 5. Dependencies
 
-- Installed production stack: `next` (`16.3.4`), `react` (`19.2.8`), `react-dom` (`19.2.8`), `gsap` (`^3.15.1`), `@gsap/react` (`^2.1.2`).
-- Excluded libraries (per frozen architecture): Three.js, React Three Fiber, Lenis, Framer Motion.
+- Installed production stack: `next` (`16.3.4`), `react` (`19.2.8`), `react-dom` (`19.2.8`), `gsap` (`^3.15.1`), `@gsap/react` (`^2.1.2`), `zod` (`^4.6.7`), `resend` (`^6.41.0`), `@upstash/ratelimit` (`^2.2.4`), `@upstash/redis` (`^1.41.1`), `server-only` (`^0.0.1`), plus dev test runner `tsx` (`^4.23.15`).
+- Excluded libraries (per frozen architecture): Three.js, React Three Fiber, Lenis, Framer Motion, Express.
 - Note for Windows environments: invoke npm via `npm.cmd` in PowerShell.
 
 ## 6. Milestone Status
@@ -52,10 +53,11 @@
 - **Task 06 (Complete)**: Creative Playground (`#lab` — `GeometryLab` reusing `src/lib/ribbon.ts`, `KineticType` + `src/lib/particles.ts`, `stopWhenPaused` offscreen/visibility culling, `<noscript>` fallback) integrated outside `.legacy-v1`.
 - **Task 07 (Complete)**: Concept D `Process` (`#process` + `ProcessTrack`), `Contact` (`#contact` + `ContactForm` + `FormField`), and `SiteFooter` (`BackToTopLink`) integrated; `.legacy-v1` and obsolete V1 files removed.
 - **Task 08 (Complete)**: Reusable `/work/[slug]` SSG case study template (`the-kerala-table`, `practice-architects`, `only-test-series`, `only-education`; `yes-its-pawsible` kept unpublished at 404), horizontal side-by-side device banner refinement, cross-route nav & `.nav--case` pill, recaptured Only Education logo screenshots, and homepage `View Case Study →` CTAs enabled.
+- **Task 09 (Complete — Code & Mocked Tests Verified)**: Shared Zod v4 schema (`src/lib/validation/contact.ts`), fail-closed Node.js Route Handler (`POST /api/contact`), Resend HTML/plain-text delivery (`src/lib/server/email.ts`), Cloudflare Turnstile integration (`TurnstileWidget.tsx` + `src/lib/server/turnstile.ts`), Upstash Redis sliding-window rate limiter & replay deduplication (`src/lib/server/rate-limit.ts`), non-intrusive honeypot, `.env.example`, `tests/contact.test.ts`, and `docs/CONTACT-SETUP.md`. Live credential configuration and real inbox delivery check remain pending owner setup.
 
 ## 7. Known Limitations & Pending Assets
 
 1. **About Section Portrait (`src/content/profile.ts`)**: `profile.portrait.src` remains `null` (using approved `4:5` placeholder) until Ronit supplies a high-resolution `4:5` natural-light photograph (legacy `314×795` cutout `rk.png` was rejected).
 2. **Per-Project Attribution, Tech & Outcomes (`src/content/case-studies.ts`)**: Case study pages display verified portfolio attribution and live-inspected observable functionality; detailed responsibility splits (`confirmedRole`), stack specifics (`confirmedTechnologies`), and measured results (`verifiedOutcomes`) remain pending owner confirmation.
 3. **Yes It's Pawsible (`05`)**: URL, real desktop/mobile/scroll screenshots, and confirmed brand colours are pending; remains unpublished (`published: false`, HTTP 404 on `/work/yes-its-pawsible`, `.ph` placeholders and no case study button on homepage).
-4. **Post-Homepage Backend & Social Links**: Contact form backend email delivery endpoint, verified social URLs (`[LinkedIn]`, `[GitHub]`, `[Instagram]` remain non-link placeholders), and Task 10 canonical/OG/structured-data SEO remain pending.
+4. **Live Contact Credentials, Social Links & SEO**: Live Resend / Cloudflare Turnstile / Upstash Redis environment variables (`docs/CONTACT-SETUP.md`) and real inbox testing remain pending owner setup (default fails closed at `503`); verified social URLs (`[LinkedIn]`, `[GitHub]`, `[Instagram]`) and Task 10 canonical/OG/structured-data SEO remain pending.

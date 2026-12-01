@@ -65,7 +65,7 @@ All 18 WebP captures in `public/work/`:
   - Email: `ronit.khorjuvekar04@gmail.com` (`mailto:ronit.khorjuvekar04@gmail.com`)
   - WhatsApp: `+91 98206 97345` (`https://wa.me/919820697345`)
   - Location: `Mumbai, India`
-- **Prototype Form Behaviour**: Validates `name`, `email`, optional `type` (from `PROJECT_TYPES`), optional `budget`, and `desc` (`>= 10` trimmed chars) locally in React state with honest preview status (`"Your form has been validated. Message delivery is not connected in this preview."`), preserving form inputs and transmitting or storing nothing.
+- **Contact Enquiry Pipeline (`POST /api/contact`)**: Validates `name`, `email`, optional `type` (from `PROJECT_TYPES`), optional `budget`, and `desc` (`10–2000` normalized chars) with shared Zod v4 rules (`src/lib/validation/contact.ts`). Dispatches JSON over `fetch` to `POST /api/contact` protected by an off-screen `website` honeypot, Cloudflare Turnstile (`TurnstileWidget.tsx` + `siteverify`), Upstash Redis sliding-window rate limiting, and owner-only Resend delivery (`New Portfolio Enquiry — [Project Type]`). Preserves user inputs on all failures (`400`, `429`, `503`), clears fields only on accepted submission (`200`), and never uses client storage or visitor auto-replies.
 - **Footer Social Links**: Rendered as non-link `[LinkedIn]`, `[GitHub]`, `[Instagram]` spans under `Social — links pending` until verified URLs are provided.
 
 ## 6. Case Study Content Verification Checklist & Pending Items
@@ -76,4 +76,4 @@ Publicly observable functionality is verified directly on live routes (`https://
 2. **Verified Outcomes & Client Testimonials (`verifiedOutcomes`)**: Quantitative results (traffic, conversions, revenue, Lighthouse scores) and client quotes are intentionally omitted until verified evidence is provided.
 3. **Yes It's Pawsible (`05`) Assets & Publication (`published: false`)**: Live URL, desktop/mobile/scroll screenshots, confirmed brand palette, and verified scope before enabling `/work/yes-its-pawsible`.
 4. **About Section Portrait (`profile.portrait.src`)**: High-resolution `4:5` natural-light photograph still pending from owner (`portrait.src` remains `null` using approved `.portrait__frame` placeholder).
-5. **Post-V2 Technical Integrations**: Verified social URLs (`LinkedIn`, `GitHub`, `Instagram`), contact form backend delivery endpoint, and Task 10 comprehensive SEO / canonical / Open Graph image generation.
+5. **Post-V2 Technical Integrations**: Verified social URLs (`LinkedIn`, `GitHub`, `Instagram`), provisioning live Resend / Cloudflare Turnstile / Upstash Redis environment credentials per `docs/CONTACT-SETUP.md`, and Task 10 comprehensive SEO / canonical / Open Graph image generation.

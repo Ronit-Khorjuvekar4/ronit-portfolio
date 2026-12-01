@@ -1,14 +1,19 @@
 'use client';
-// RONIT — Concept D · Validated prototype enquiry form (#contact).
-// Performs strict client-side validation with accessible field errors and focus management.
-// Preserves user-entered values on both errors and validation confirmation; never dispatches network requests or persists data.
-import { useRef, useState, type FormEvent } from 'react';
+// RONIT — Concept D · Production project enquiry form (#contact).
+// Shares Zod validation with POST /api/contact, integrates Cloudflare Turnstile when configured,
+// preserves visitor inputs across failures, blocks duplicate submissions, and stores zero client PII.
+import { useCallback, useRef, useState, type FormEvent } from 'react';
 import { FormField } from '@/components/contact/FormField';
+import {
+  TurnstileWidget,
+  type TurnstileWidgetHandle,
+} from '@/components/contact/TurnstileWidget';
 import {
   CONTACT_LIMITS,
   PROJECT_TYPES,
   contactContent,
   validateContactForm,
+  type ContactApiResponse,
   type ContactFormErrors,
   type ContactFormField,
   type ContactFormValues,
@@ -23,10 +28,35 @@ const INITIAL_VALUES: ContactFormValues = {
   desc: '',
 };
 
+const PUBLIC_TURNSTILE_SITE_KEY =
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? '';
+
+type FormStatusKind = 'success' | 'error' | 'unavailable' | 'rate-limited';
+
+interface FormStatusBanner {
+  kind: FormStatusKind;
+  title: string;
+  message: string;
+}
+
+function createSubmissionId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return `sub_${crypto.randomUUID().replace(/-/g, '')}`;
+  }
+  return `sub_${Date.now().toString(36)}`;
+}
+
 export function ContactForm() {
   const [values, setValues] = useState<ContactFormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<ContactFormErrors>({});
-  const [validatedName, setValidatedName] = useState<string | null>(null);
+  const [honeypot, setHoneypot] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [statusBanner, setStatusBanner] = useState<FormStatusBanner | null>(null);
+
+  const submittingLockRef = useRef(false);
+  const submissionIdRef = useRef<string>('');
+  const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
   const submitRef = useMagnetic<HTMLButtonElement>();
   const nameRef = useRef<HTMLInputElement>(null);
@@ -35,20 +65,7 @@ export function ContactForm() {
   const budgetRef = useRef<HTMLInputElement>(null);
   const descRef = useRef<HTMLTextAreaElement>(null);
 
-  const updateField = (field: ContactFormField, value: string) => {
-    const nextValues = { ...values, [field]: value };
-    setValues(nextValues);
-    if (validatedName !== null) {
-      setValidatedName(null);
-    }
-    if (errors[field]) {
-      const nextValidation = validateContactForm(nextValues);
-      setErrors((prev) => ({
-        ...prev,
-        [field]: nextValidation[field],
-      }));
-    }
-  };
+  const hasTurnstileSiteKey = PUBLIC_TURNSTILE_SITE_KEY.length > 0;
 
   const focusFirstInvalid = (nextErrors: ContactFormErrors) => {
     if (nextErrors.name) nameRef.current?.focus();
@@ -58,20 +75,169 @@ export function ContactForm() {
     else if (nextErrors.desc) descRef.current?.focus();
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const nextErrors = validateContactForm(values);
+  const updateField = (field: ContactFormField, value: string) => {
+    const nextValues = { ...values, [field]: value };
+    setValues(nextValues);
+    submissionIdRef.current = '';
 
+    if (statusBanner) {
+      setStatusBanner(null);
+    }
+
+    if (errors[field]) {
+      const nextValidation = validateContactForm(nextValues);
+      setErrors((prev) => ({
+        ...prev,
+        [field]: nextValidation[field],
+      }));
+    }
+  };
+
+  const handleTurnstileToken = useCallback((token: string) => {
+    setTurnstileToken(token);
+    if (token) {
+      setStatusBanner((prev) => (prev?.kind === 'error' ? null : prev));
+    }
+  }, []);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (submittingLockRef.current || isSubmitting) {
+      return;
+    }
+
+    const nextErrors = validateContactForm(values);
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
-      setValidatedName(null);
+      setStatusBanner(null);
       focusFirstInvalid(nextErrors);
       return;
     }
 
+    if (hasTurnstileSiteKey && !turnstileToken) {
+      setErrors({});
+      setStatusBanner({
+        kind: 'error',
+        title: contactContent.form.errorTitle,
+        message: contactContent.form.turnstileRequiredMessage,
+      });
+      return;
+    }
+
+    submittingLockRef.current = true;
+    setIsSubmitting(true);
     setErrors({});
-    setValidatedName(values.name.trim());
+    setStatusBanner(null);
+
+    if (!submissionIdRef.current) {
+      submissionIdRef.current = createSubmissionId();
+    }
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: values.name,
+          email: values.email,
+          type: values.type,
+          budget: values.budget,
+          desc: values.desc,
+          turnstileToken,
+          website: honeypot,
+          submissionId: submissionIdRef.current,
+        }),
+      });
+
+      const body = (await response.json().catch(() => null)) as ContactApiResponse | null;
+
+      if (response.ok && body?.ok) {
+        const senderName = values.name.trim();
+        setValues(INITIAL_VALUES);
+        setErrors({});
+        setHoneypot('');
+        setTurnstileToken('');
+        submissionIdRef.current = '';
+        turnstileRef.current?.reset();
+
+        setStatusBanner({
+          kind: 'success',
+          title: `Thanks, ${senderName}.`,
+          message: `Ronit ${contactContent.form.successSuffix}`,
+        });
+        return;
+      }
+
+      const errorBody = body && !body.ok ? body : null;
+
+      turnstileRef.current?.reset();
+      setTurnstileToken('');
+
+      if (response.status === 429 || errorBody?.code === 'RATE_LIMITED') {
+        const waitHint = errorBody?.retryAfterSeconds
+          ? ` Please wait about ${errorBody.retryAfterSeconds} seconds before sending another enquiry.`
+          : '';
+        setStatusBanner({
+          kind: 'rate-limited',
+          title: contactContent.form.rateLimitedTitle,
+          message:
+            errorBody?.message ||
+            `Too many attempts from this network.${waitHint}`,
+        });
+        return;
+      }
+
+      if (
+        response.status === 503 ||
+        errorBody?.code === 'UNAVAILABLE' ||
+        errorBody?.code === 'DELIVERY_FAILED'
+      ) {
+        setStatusBanner({
+          kind: 'unavailable',
+          title: contactContent.form.unavailableTitle,
+          message:
+            errorBody?.message ||
+            'Form delivery is currently offline. Please email or message Ronit directly.',
+        });
+        return;
+      }
+
+      if (errorBody?.fieldErrors && Object.keys(errorBody.fieldErrors).length > 0) {
+        setErrors(errorBody.fieldErrors);
+        focusFirstInvalid(errorBody.fieldErrors);
+      }
+
+      if (errorBody?.code === 'DUPLICATE_SUBMISSION') {
+        submissionIdRef.current = '';
+      }
+
+      setStatusBanner({
+        kind: 'error',
+        title: contactContent.form.errorTitle,
+        message:
+          errorBody?.message ||
+          'Something prevented your enquiry from going through. Please review your details or contact Ronit directly.',
+      });
+    } catch {
+      turnstileRef.current?.reset();
+      setTurnstileToken('');
+      setStatusBanner({
+        kind: 'error',
+        title: contactContent.form.errorTitle,
+        message: contactContent.form.networkErrorMessage,
+      });
+    } finally {
+      submittingLockRef.current = false;
+      setIsSubmitting(false);
+    }
   };
+
+  const bannerClassName = statusBanner
+    ? `form__done form__done--${statusBanner.kind}`
+    : 'form__done';
 
   return (
     <form
@@ -79,6 +245,7 @@ export function ContactForm() {
       method="post"
       noValidate
       aria-labelledby="form-h"
+      aria-busy={isSubmitting}
       onSubmit={handleSubmit}
     >
       <h3 id="form-h" className="sr">
@@ -86,11 +253,18 @@ export function ContactForm() {
       </h3>
 
       <noscript>
-        <style>{'.contact .form__submit,.contact .form__note{display:none;}'}</style>
+        <style>
+          {
+            '.contact .form__submit,.contact .form__note,.contact .form__turnstile{display:none;}'
+          }
+        </style>
         <div className="form__done" role="note">
           <strong>JavaScript required for form validation</strong>
           Please contact Ronit directly via{' '}
-          <a href={contactContent.directLinks.emailHref}>{contactContent.directLinks.email}</a> or{' '}
+          <a href={contactContent.directLinks.emailHref}>
+            {contactContent.directLinks.email}
+          </a>{' '}
+          or{' '}
           <a
             href={contactContent.directLinks.whatsappHref}
             target="_blank"
@@ -102,11 +276,16 @@ export function ContactForm() {
         </div>
       </noscript>
 
-      <div className="form__done" role="status" aria-live="polite" hidden={!validatedName}>
-        {validatedName ? (
+      <div
+        className={bannerClassName}
+        role={statusBanner?.kind === 'error' ? 'alert' : 'status'}
+        aria-live="polite"
+        hidden={!statusBanner}
+      >
+        {statusBanner ? (
           <>
-            <strong>Thanks, {validatedName}.</strong>
-            {contactContent.form.validatedMessage} Please reach out directly by{' '}
+            <strong>{statusBanner.title}</strong>
+            {statusBanner.message} You can also reach out directly via{' '}
             <a href={contactContent.directLinks.emailHref}>Email</a> or{' '}
             <a
               href={contactContent.directLinks.whatsappHref}
@@ -118,6 +297,19 @@ export function ContactForm() {
             .
           </>
         ) : null}
+      </div>
+
+      <div className="fld--hp" aria-hidden="true">
+        <label htmlFor="f-website">Leave this field empty</label>
+        <input
+          id="f-website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+        />
       </div>
 
       <FormField id="f-name" label="Name" hint="Required" error={errors.name} errorId="f-name-e">
@@ -221,16 +413,34 @@ export function ContactForm() {
         />
       </FormField>
 
-      <button ref={submitRef} type="submit" className="btn btn--ink form__submit mag">
-        {contactContent.form.submitLabel}{' '}
+      <TurnstileWidget
+        ref={turnstileRef}
+        siteKey={PUBLIC_TURNSTILE_SITE_KEY}
+        action="contact_enquiry"
+        onTokenChange={handleTurnstileToken}
+      />
+
+      <button
+        ref={submitRef}
+        type="submit"
+        className="btn btn--ink form__submit mag"
+        disabled={isSubmitting}
+      >
+        <span>
+          {isSubmitting ? contactContent.form.submittingLabel : contactContent.form.submitLabel}
+        </span>
         <span className="arr" aria-hidden="true">
-          →
+          {isSubmitting ? '...' : '→'}
         </span>
       </button>
 
       <p className="form__note">
-        <b>{contactContent.form.prototypeBadge}</b>
-        <span>{contactContent.form.prototypeNote}</span>
+        <b>{contactContent.form.privacyBadge}</b>
+        <span>
+          {hasTurnstileSiteKey
+            ? contactContent.form.turnstileNote
+            : contactContent.form.privacyNote}
+        </span>
       </p>
     </form>
   );

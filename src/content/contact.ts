@@ -1,35 +1,19 @@
-// RONIT — Concept D · Contact section copy, verified direct links, and form validation.
-
-export const PROJECT_TYPES = [
-  'Custom Website Development',
-  'E-commerce Development',
-  'Landing Page',
-  'Premium Portfolio Website',
-  'Full-Stack Web Application',
-  'AI Integration & Automation',
-  'Not sure yet',
-] as const;
-
-export type ProjectTypeOption = (typeof PROJECT_TYPES)[number];
-
-export interface ContactFormValues {
-  name: string;
-  email: string;
-  type: string;
-  budget: string;
-  desc: string;
-}
-
-export type ContactFormField = keyof ContactFormValues;
-export type ContactFormErrors = Partial<Record<ContactFormField, string>>;
-
-export const CONTACT_LIMITS = {
-  nameMax: 100,
-  emailMax: 254,
-  budgetMax: 80,
-  descMin: 10,
-  descMax: 2000,
-} as const;
+// RONIT — Concept D · Contact section copy, verified direct links, and shared validation re-exports.
+export {
+  CONTACT_LIMITS,
+  PROJECT_TYPES,
+  contactFieldsSchema,
+  validateContactForm,
+  type ContactApiError,
+  type ContactApiResponse,
+  type ContactApiSuccess,
+  type ContactEnquiryData,
+  type ContactErrorCode,
+  type ContactFormErrors,
+  type ContactFormField,
+  type ContactFormValues,
+  type ProjectTypeOption,
+} from '@/lib/validation/contact';
 
 export const contactContent = {
   sectionLabel: "(06) Contact — Let's talk",
@@ -49,51 +33,22 @@ export const contactContent = {
   form: {
     heading: 'Project enquiry',
     submitLabel: 'Start a Project',
-    prototypeBadge: 'Prototype',
-    prototypeNote:
-      "Validation is active in this preview; message delivery isn't connected yet — use Email or WhatsApp directly.",
-    validatedMessage:
-      'Your form has been validated. Message delivery is not connected in this preview.',
+    submittingLabel: 'Sending enquiry...',
+    privacyBadge: 'Direct',
+    privacyNote:
+      'Enquiries are delivered securely to Ronit with no mailing list or third-party tracking.',
+    turnstileNote:
+      'Protected by Cloudflare Turnstile. Your note goes straight to Ronit with zero client-side storage.',
+    successTitle: 'Enquiry received',
+    successSuffix: 'has received your note and will reply personally by email soon.',
+    errorTitle: 'Could not send enquiry',
+    unavailableTitle: 'Form delivery unavailable right now',
+    rateLimitedTitle: 'Please pause before sending again',
+    duplicateMessage:
+      'Your enquiry was already submitted. Wait a moment before sending another note.',
+    turnstileRequiredMessage:
+      'Please complete the verification check above before sending your enquiry.',
+    networkErrorMessage:
+      'Connection interrupted before your enquiry could arrive. Your text is still here — please try again or use Email or WhatsApp directly.',
   },
 } as const;
-
-const EMAIL_PATTERN = /^[^\s@]+@(?:[^\s@.]+\.)+[^\s@.]{2,}$/;
-
-export function validateContactForm(values: ContactFormValues): ContactFormErrors {
-  const errors: ContactFormErrors = {};
-
-  const name = values.name.trim();
-  if (!name) {
-    errors.name = 'Please add your name.';
-  } else if (name.length > CONTACT_LIMITS.nameMax) {
-    errors.name = `Please keep your name under ${CONTACT_LIMITS.nameMax} characters.`;
-  }
-
-  const email = values.email.trim();
-  if (!email) {
-    errors.email = 'Please add an email address Ronit can reply to.';
-  } else if (email.length > CONTACT_LIMITS.emailMax || !EMAIL_PATTERN.test(email)) {
-    errors.email = 'Please check the email format — something looks off.';
-  }
-
-  if (
-    values.type !== '' &&
-    !(PROJECT_TYPES as readonly string[]).includes(values.type)
-  ) {
-    errors.type = 'Please choose a valid project type.';
-  }
-
-  const budget = values.budget.trim();
-  if (budget.length > CONTACT_LIMITS.budgetMax) {
-    errors.budget = `Please keep the budget note under ${CONTACT_LIMITS.budgetMax} characters.`;
-  }
-
-  const desc = values.desc.trim();
-  if (desc.length < CONTACT_LIMITS.descMin) {
-    errors.desc = `Please share at least ${CONTACT_LIMITS.descMin} characters about your project.`;
-  } else if (desc.length > CONTACT_LIMITS.descMax) {
-    errors.desc = `Please keep your project description under ${CONTACT_LIMITS.descMax} characters.`;
-  }
-
-  return errors;
-}

@@ -45,6 +45,7 @@ npm run build      # Create a production build
 npm run start      # Serve the production build
 npm run lint       # Run ESLint
 npm run typecheck  # Run the TypeScript compiler without emitting files
+npm run test       # Run automated unit and backend route tests
 ```
 
 ## Current structure
@@ -52,9 +53,10 @@ npm run typecheck  # Run the TypeScript compiler without emitting files
 ```text
 ├── docs/
 │   ├── DESIGN.md                    # Concept D design tokens, colours, typography, breakpoints
-│   ├── ARCHITECTURE.md              # Next.js App Router, CSS layers, GSAP stack & canvas architecture
+│   ├── ARCHITECTURE.md              # Next.js App Router, CSS layers, GSAP stack, contact API & canvas architecture
 │   ├── CONTENT.md                   # Profile, Services, Process, Contact, Featured Work & public/work specs
-│   ├── ROADMAP.md                   # Completed milestones (Tasks 03–08) and upcoming follow-ups
+│   ├── CONTACT-SETUP.md             # Resend, Cloudflare Turnstile & Upstash Redis setup guide
+│   ├── ROADMAP.md                   # Completed milestones (Tasks 03–09) and upcoming follow-ups
 │   ├── home-page/                   # Earlier reference documentation
 │   ├── new/                         # Frozen Claude Design Concept D handoff (reference only)
 │   └── reference/                   # Earlier reference documentation
@@ -63,6 +65,7 @@ public/
 └── work/                        # 18 curated client project screenshots (.webp)
 src/
 ├── app/
+│   ├── api/contact/route.ts     # Node.js Route Handler (`POST /api/contact`)
 │   ├── fonts/                   # Self-hosted woff2 fonts + OFL licenses
 │   ├── styles/
 │   │   ├── concept-d.css        # Complete Concept D stylesheet across all sections & breakpoints
@@ -76,7 +79,7 @@ src/
 │   └── page.tsx                 # Skip link, SiteNav, Hero, SelectedWork, About, Services, Playground, Process, Contact, SiteFooter
 ├── components/
 │   ├── case-study/              # CaseStudyHero, Overview, Capabilities, Experience, Outcomes, CTA, Next, Motion
-│   ├── contact/                 # ContactForm & FormField (validated prototype form)
+│   ├── contact/                 # ContactForm, TurnstileWidget & FormField
 │   ├── hero/                    # Hero (server), HeroSculptureLazy, HeroSculpture + HeroPauseButton
 │   ├── layout/                  # SiteNav (pathname-aware), SiteFooter, BackToTopLink
 │   ├── playground/              # GeometryLab, KineticType & ExperimentControls (Canvas 2D)
@@ -87,18 +90,22 @@ src/
 │   └── ui/                      # Concept D primitives (IstClock, MagneticLink)
 ├── content/
 │   ├── case-studies.ts          # Typed /work/[slug] metadata & verification-safe copy synced with `projects.ts`
-│   ├── contact.ts               # Direct links, prototype form copy & field validation
+│   ├── contact.ts               # Direct links, status copy & shared validation re-exports
 │   ├── process.ts               # Concept D Process section copy & stages (01–04)
 │   ├── profile.ts               # Centralized Concept D profile, portrait config & About copy
 │   ├── projects.ts              # Concept D Featured Work data & publication gating (projects 01–05)
 │   └── services.ts              # Concept D Services (01–06) & capability mapping
 ├── lib/
+│   ├── server/                  # `server-only` contact handler, Resend email, Turnstile, Upstash rate limiter & env config
+│   ├── validation/contact.ts    # Shared Zod v4 validation schema, payload limits & API contract types
 │   ├── canvas.ts                # DPR-capped canvas prep & viewport culling
 │   ├── motion.tsx               # useReducedMotion, MotionProvider, useAnimationLoop
 │   ├── particles.ts             # Kinetic Type Canvas 2D particle engine
 │   ├── ribbon.ts                # Canvas 2D torus-knot ribbon renderer & text knock-out
 │   ├── useMagnetic.ts           # Pointer-follow magnetic transform hook
 │   └── utils.ts                 # Shared `cn` helper
+tests/
+└── contact.test.ts              # Automated Zod, security, Turnstile, Upstash & Resend backend tests
 ```
 
 ## Milestone status
@@ -109,4 +116,5 @@ src/
 - **Completed (Task 06)**: Interactive Creative Playground (`#lab` — `GeometryLab` reusing `ribbon.ts`, `KineticType` reusing `ParticleText` with resolved `next/font` typography, shared `stopWhenPaused` offscreen/tab-visibility culling, responsive touch support, and `<noscript>` fallback).
 - **Completed (Task 07)**: Concept D `Process` (`#process` — GSAP `ScrollTrigger` desktop `scaleX` / mobile `scaleY` timeline), `Contact` (`#contact` — verified direct links + validated prototype enquiry form), `SiteFooter` (`BackToTopLink`, non-link social placeholders, `ronit.` `.foot__mark`), and complete removal of `.legacy-v1` and obsolete V1 files.
 - **Completed (Task 08)**: Reusable Concept D `/work/[slug]` SSG case study pages (`the-kerala-table`, `practice-architects`, `only-test-series`, `only-education`; `yes-its-pawsible` unpublished at HTTP 404), horizontal side-by-side banner layout, `.nav--case` contrast pill & cross-route links, verified Only Education recaptured assets, and homepage `"View Case Study →"` CTAs.
-- **Remaining (Next)**: Connect backend form delivery, confirm granular project roles/outcomes & missing owner assets (`Yes It's Pawsible`, About portrait, social URLs), and configure Task 10 comprehensive SEO/OG metadata.
+- **Completed (Task 09)**: Functional contact backend pipeline (`POST /api/contact`, shared Zod v4 validation, Cloudflare Turnstile bot protection, Upstash Redis sliding-window rate limiting & dedup lock, Resend server-only email delivery, fail-closed `disabled`/`mock`/`live` modes, non-intrusive honeypot, updated `ContactForm` UX states, automated backend tests, `.env.example`, and `docs/CONTACT-SETUP.md`). Notice live credential provisioning and live Resend email verification remain pending owner setup (see `docs/CONTACT-SETUP.md`).
+- **Remaining (Next)**: Configure live Resend/Turnstile/Upstash credentials for deployment, confirm granular project roles/outcomes & missing owner assets (`Yes It's Pawsible`, About portrait, social URLs), and complete Task 10 comprehensive SEO/OG metadata.
