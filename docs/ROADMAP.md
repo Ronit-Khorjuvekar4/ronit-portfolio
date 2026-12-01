@@ -23,10 +23,16 @@ Branch: `new-design` (work isolated from `main`; no commits, merges, or deployme
 - Placed `<About />` and `<Services />` outside `.legacy-v1` in `src/app/page.tsx` and removed superseded V1 `CapabilityMarquee`, `WhyWorkWithMe`, `ServiceCard`, `data/services.ts`, and `types/service.ts` (leaving `Process`, `FAQ`, `Contact`, and `Footer` in `.legacy-v1`).
 - Validated via `typecheck`, `lint`, `next build`, `git diff --check`, and headless Chromium QA across `1440×900`, `1280×800`, `1024×768`, `768×1024`, `390×844` (with touch emulation), `360×740`, `320×640`, reduced motion, global pause, no-JS, and Hero/Selected Work regressions.
 
+### Task 06 — Interactive Creative Playground (`#lab`)
+- Ported `ParticleText` engine into `src/lib/particles.ts` (`Space Grotesk 700` offscreen canvas sampler with bounded `18`-char input and empty-string handling).
+- Added optional `stopWhenPaused` + `wakeKey` support in `src/lib/motion.tsx` (`useAnimationLoop`) and updated `#d-root.is-paused` CSS rules for `.lab` reveals and buttons.
+- Created `src/components/playground/ExperimentControls.tsx`, `GeometryLab.tsx` (reusing `src/lib/ribbon.ts`, `Trefoil` / `Cinquefoil` / `Lattice`, `Twist 0–8`, `Width 10–90`, `Reset`), `KineticType.tsx` (`Your words` up to 18 chars, `Repel` / `Attract` / `Swirl`, `Scatter`, resolved `next/font/local` stack via `getComputedStyle(canvas).fontFamily`), and Server Component `src/components/sections/Playground.tsx` (with `<noscript>` honest JS-disabled fallback).
+- Placed `<Playground />` directly after `<Services />` outside `.legacy-v1` on `src/app/page.tsx`.
+- Validated via `typecheck`, `lint`, `next build`, `git diff --check`, and headless Chromium QA across `1440×900`, `1280×800`, `1024×768`, `1440×600`, `768×1024`, `390×844` (with touch emulation & scroll-over-stage verification), `360×740`, `320×640`, off-screen/hidden-tab culling, global pause, reduced motion, no-JS fallback, and Hero/Work/About/Services regressions.
+
 ## Upcoming Milestones (Not Started)
 
-### Task 06+ — Playground, Process, Contact, Footer & Final V1 Cleanup
-- Integrate **Playground** (`GeometryLab` + `KineticType` interactive canvases).
+### Task 07+ — Process, Contact, Footer & Final V1 Cleanup
 - Integrate **Process** timeline/methodology section (replacing V1 `Process` & removing V1 `FAQ`).
 - Integrate **Contact** section (with live backend endpoint once confirmed) and **Concept D Footer**, then remove `.legacy-v1`, `src/app/styles/legacy-sections.css`, and remaining V1 data/components.
 - Complete pending assets (`4:5` About portrait, `Yes It's Pawsible` URL & captures, `Only Education` navbar logo recapture, social links, `/work/[slug]` case studies).

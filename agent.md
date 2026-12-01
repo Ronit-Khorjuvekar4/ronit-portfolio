@@ -17,8 +17,8 @@
 - **V1 Isolation**: Remaining unmigrated sections (`Process`, `FAQ`, `Contact`, `Footer`) stay isolated inside `.legacy-v1` in `src/app/page.tsx`. Superseded V1 `Projects`, `About`, `Services`, `CapabilityMarquee`, and `WhyWorkWithMe` sections/files were removed during Tasks 04–05.
 - **Config Exclusions**: `docs/new/**` is excluded in `tsconfig.json` and `eslint.config.mjs`.
 - **Server / Client Split**:
-  - Server Components handle markup and content (`Hero`, `SelectedWork`, `ProjectCard`, `DeviceFrame`, `About`, `Services`).
-  - Client Components (`"use client"`) isolate browser-dependent interactions (`SiteNav`, `HeroSculpture`, `HeroSculptureLazy`, `HeroPauseButton`, `ProjectStack`, `ServicesExplorer` + `TechnologyExplorer`, `MagneticLink`, `IstClock`, `MotionProvider`).
+  - Server Components handle markup and content (`Hero`, `SelectedWork`, `ProjectCard`, `DeviceFrame`, `About`, `Services`, `Playground`).
+  - Client Components (`"use client"`) isolate browser-dependent interactions (`SiteNav`, `HeroSculpture`, `HeroSculptureLazy`, `HeroPauseButton`, `ProjectStack`, `ServicesExplorer` + `TechnologyExplorer`, `GeometryLab`, `KineticType`, `MagneticLink`, `IstClock`, `MotionProvider`).
 
 ## 3. Documentation Map
 
@@ -32,7 +32,8 @@
 - **Hero Sculpture**: Canvas 2D torus-knot ribbon renderer (`src/lib/ribbon.ts`, `src/lib/canvas.ts`) with viewport culling and text knock-out compositing (no Three.js / WebGL).
 - **Selected Work Scroll Stack (`src/components/work/ProjectStack.tsx`)**: Uses native CSS `position: sticky` inside card slots paired with GSAP `ScrollTrigger` (`scrub`) + `@gsap/react` (`useGSAP`) + `gsap.matchMedia()` to animate buried card scale (`1` → `0.95` desktop / `0.97` phone, `-0.016` deeper) and overlay shading (`0` → `0.42` desktop / `0.32` phone, `+0.08` deeper, max `0.6`). Do **not** introduce Lenis, Framer Motion, or GSAP `pin`.
 - **Services Explorer (`src/components/services/ServicesExplorer.tsx`)**: Viewport-culled Canvas 2D (`useAnimationLoop` + `prepCanvas`) paints dashed lime cubic béziers from the active service row to each highlighted tool in `TechnologyExplorer`. Supports hover, focus, click/tap, and `ArrowUp`/`ArrowDown`; hides canvas/aside on mobile (`<=699px`) in favour of inline tool lists.
-- **Global Motion Control**: `MotionProvider` (`src/lib/motion.tsx`) tracks both `prefers-reduced-motion` and the Hero Pause toggle, syncing `#d-root.is-paused`. `ProjectStack` switches to `.stack.is-paused`, `.about`/`.svc` CSS scroll/transition rules halt cleanly, and `ServicesExplorer` freezes dashed curve flow while keeping clicks updating static connectors.
+- **Creative Playground (`src/components/playground/GeometryLab.tsx`, `KineticType.tsx`, `src/lib/particles.ts`)**: Uses `useAnimationLoop(..., { stopWhenPaused: true, wakeKey })` + `ResizeObserver` + `IntersectionObserver` + `visibilitychange`. Continuous rAF halts completely when off-screen, in hidden tabs, or paused, while sliders/inputs redraw updated settled static frames on demand. `KineticType` reads `getComputedStyle(canvas).fontFamily` to resolve hashed `next/font/local` `Space Grotesk` for offscreen glyph sampling.
+- **Global Motion Control**: `MotionProvider` (`src/lib/motion.tsx`) tracks both `prefers-reduced-motion` and the Hero Pause toggle, syncing `#d-root.is-paused`. `ProjectStack` switches to `.stack.is-paused`, `.about`/`.svc`/`.lab` CSS scroll/transition rules halt cleanly, and Playground canvases freeze at idle.
 - **Accessibility & Responsive Fallbacks**: `measureStackFits` disables mobile sticky stacking (`.is-mstick`) on shorter viewports (`390x844`, `360x740`, `320x640`); `max-height: 620px` switches to `.is-flat`; `focusin` scrolls to uncover obscured cards on keyboard navigation.
 
 ## 5. Dependencies
@@ -46,7 +47,8 @@
 - **Task 03 (Complete)**: Design tokens, self-hosted fonts (`next/font/local`), `SiteNav` + mobile dialog, `MotionProvider`, `MagneticLink`, `IstClock`, Hero + Canvas 2D sculpture, and `.legacy-v1` isolation.
 - **Task 04 (Complete)**: Scroll-driven Selected Work (`#work`) section (`SelectedWork`, `ProjectStack`, `ProjectCard`, `DeviceFrame`, `src/content/projects.ts`, `src/app/styles/concept-d-work.css`) immediately following `<Hero />`, legacy Projects removed, verified via `typecheck`, `lint`, `next build`, and headless Chromium playback.
 - **Task 05 (Complete)**: Concept D `About` (`src/content/profile.ts`, configurable `4:5` placeholder) and interactive `Services` + `TechnologyExplorer` (`src/content/services.ts`, `ServicesExplorer`, Canvas 2D lime bézier connectors) integrated outside `.legacy-v1`; superseded V1 `About`, `Services`, `CapabilityMarquee`, and `WhyWorkWithMe` removed.
-- **Task 06+ (Next)**: Playground (`GeometryLab` + `KineticType`), Process, Contact form, Concept D Footer, and complete removal of `.legacy-v1` isolation.
+- **Task 06 (Complete)**: Creative Playground (`#lab` — `GeometryLab` reusing `src/lib/ribbon.ts`, `KineticType` + `src/lib/particles.ts`, `stopWhenPaused` offscreen/visibility culling, `<noscript>` fallback) integrated outside `.legacy-v1`.
+- **Task 07+ (Next)**: Process, Contact form, Concept D Footer, and complete removal of `.legacy-v1` isolation.
 
 ## 7. Known Limitations & Pending Assets
 

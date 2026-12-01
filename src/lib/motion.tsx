@@ -2,6 +2,7 @@
 // RONIT — Concept D · motion preferences + shared pause state + animation loop hook.
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -76,22 +77,37 @@ export function MotionProvider({ children }: { children: ReactNode }) {
 
 export const useMotion = () => useContext(MotionContext);
 
+export interface AnimationLoopOptions {
+  /** Stop the continuous rAF loop when `running` is false, drawing once on mount or when `wakeKey` changes / `wake()` is called. */
+  stopWhenPaused?: boolean;
+  /** Any primitive/serializable token whose change should render a fresh static frame while paused. */
+  wakeKey?: unknown;
+}
+
 /**
  * requestAnimationFrame loop that runs only while `target` is on screen and the tab is visible.
  * `frame(dt, t, running)` gets the frame delta (s, capped at 50ms) and the animation time `t`,
  * which only advances while `running` is true (so pausing freezes time without stopping pointer reactions).
+ * Returns a stable `wake` trigger for demand-driven single-frame redraws when `stopWhenPaused` is set.
  */
 export function useAnimationLoop(
   target: RefObject<Element | null>,
   frame: (dt: number, t: number, running: boolean) => void,
   running: boolean,
-) {
+  options?: AnimationLoopOptions,
+): () => void {
+  const stopWhenPaused = options?.stopWhenPaused ?? false;
+  const wakeKey = options?.wakeKey;
+
   const frameRef = useRef(frame);
   const runningRef = useRef(running);
+  const stopWhenPausedRef = useRef(stopWhenPaused);
+  const wakeImplRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     frameRef.current = frame;
     runningRef.current = running;
+    stopWhenPausedRef.current = stopWhenPaused;
   });
 
   useEffect(() => {
@@ -103,14 +119,19 @@ export function useAnimationLoop(
     let inView = false;
 
     const loop = (now: number) => {
+      raf = 0;
+      if (!inView || document.hidden) return;
+      const isRunning = runningRef.current;
       const dt = Math.min(now - last, 50) / 1000;
       last = now;
-      if (runningRef.current) t += dt;
-      frameRef.current(dt, t, runningRef.current);
-      raf = requestAnimationFrame(loop);
+      if (isRunning) t += dt;
+      frameRef.current(dt, t, isRunning);
+      if (isRunning || !stopWhenPausedRef.current) {
+        raf = requestAnimationFrame(loop);
+      }
     };
 
-    const start = () => {
+    const schedule = () => {
       if (!raf && inView && !document.hidden) {
         last = performance.now();
         raf = requestAnimationFrame(loop);
@@ -122,23 +143,35 @@ export function useAnimationLoop(
       raf = 0;
     };
 
+    wakeImplRef.current = schedule;
+
     const io = new IntersectionObserver(
       ([entry]) => {
         inView = entry.isIntersecting;
-        if (inView) start();
+        if (inView) schedule();
         else stop();
       },
       { rootMargin: '100px' },
     );
     io.observe(el);
 
-    const vis = () => (document.hidden ? stop() : start());
+    const vis = () => (document.hidden ? stop() : schedule());
     document.addEventListener('visibilitychange', vis);
 
     return () => {
+      wakeImplRef.current = () => {};
       stop();
       io.disconnect();
       document.removeEventListener('visibilitychange', vis);
     };
   }, [target]);
+
+  // Wake immediately when `running` flips or `wakeKey` updates so both resumed loops and paused static frames stay current.
+  useEffect(() => {
+    wakeImplRef.current();
+  }, [running, stopWhenPaused, wakeKey]);
+
+  return useCallback(() => {
+    wakeImplRef.current();
+  }, []);
 }

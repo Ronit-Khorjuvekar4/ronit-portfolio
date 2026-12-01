@@ -1270,6 +1270,16 @@ body {
   color: var(--ink);
 }
 
+.ghost-sm[aria-disabled="true"] {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.ghost-sm[aria-disabled="true"]:hover {
+  background: transparent;
+  color: var(--ivory);
+}
+
 /* ---------- process (ivory) ---------- */
 .proc {
   padding: var(--section) 0;
@@ -2010,10 +2020,11 @@ body {
   }
 }
 
-/* ---------- global motion pause (scoped to Concept D About & Services) ---------- */
+/* ---------- global motion pause (scoped to Concept D About, Services & Playground) ---------- */
 #d-root.is-paused .about .rv,
 #d-root.is-paused .about .mline > span,
-#d-root.is-paused .svc .mline > span {
+#d-root.is-paused .svc .mline > span,
+#d-root.is-paused .lab .mline > span {
   animation: none !important;
 }
 
@@ -2021,9 +2032,22 @@ body {
 #d-root.is-paused .svc__body .srow__t,
 #d-root.is-paused .svc__body .tool,
 #d-root.is-paused .svc__body .tool__name,
-#d-root.is-paused .svc__body .tool__name i {
+#d-root.is-paused .svc__body .tool__name i,
+#d-root.is-paused .lab .seg button,
+#d-root.is-paused .lab .ghost-sm {
   transition-duration: .01ms !important;
   transition-delay: 0s !important;
+}
+
+.xp__fallback {
+  position: absolute;
+  inset: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--on-ink-subtle);
+  z-index: 3;
 }
 
 /* ---------- reduced motion ---------- */

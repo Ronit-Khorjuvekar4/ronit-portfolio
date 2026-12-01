@@ -57,11 +57,19 @@ Fonts are self-hosted in `src/app/fonts/` (`.woff2` with bundled OFL licenses) a
   - **Canvas Overlay (`.svc__map`)**: Animated dashed lime cubic bézier curves (`dash [6, 8]`, `lineDashOffset = -t * 40`, `6px` square anchors) connecting the active service row to each mapped tool on every frame.
 - **Mobile (`<=699px`)**: Hides `.svc__map` and `aside.tools`, displaying client-friendly `TYPICAL TOOLS: ...` inline inside each full-width tap row and disabling horizontal title translation so content never wraps unexpectedly or overflows.
 
+### Creative Playground (`#lab`, Raised Surface `#222420`)
+- **Label & Headline**: `(04) PLAYGROUND` — `Because the web should` / `never be boring.` (`dim` second line) inside `.sec-head`.
+- **Two-Column Asymmetric Layout (`.lab__grid`, desktop `7` / `5` cols)**:
+  - **Experiment 01 — Geometry Lab (`GeometryLab.tsx`)**: Shares `src/lib/ribbon.ts` (`Trefoil (2,3)`, `Cinquefoil (2,5)`, `Lattice (3,5)`), defaults `Cinquefoil · twist 4 · width 45`, `Experiment 01` tag + live readout, range sliders (`Twist 0–8`, `Width 10–90` step `5`), segmented Form selector, and `Reset`. Pointer/touch tilt and push displace nearby segments in lime (`#D2FA75`).
+  - **Experiment 02 — Kinetic Type (`KineticType.tsx`)**: Canvas 2D particle field sampled from `Space Grotesk 700` via `src/lib/particles.ts` (`"Built different"` default = `2,388` particles at `1440×900`), `Your words` input capped at `18` characters (`{len}/18`), `Force` segmented modes (`Repel`, `Attract`, `Swirl`), `Scatter` button, and spring-return physics with lime highlight above `1.4 px/frame`.
+- **Stage Touch & Responsive Rules**: Desktop `clamp(340px, 35vw, 500px)` height; Tablet full-width stack; Mobile square `1:1` (`GeometryLab`) and `4:3.4` (`KineticType`), full-width segmented controls, `touch-action: pan-y` on `.xp__stage` so vertical scrolling is never trapped.
+
 ## 4. Responsive, Accessibility & Motion Summary
 
 - **Breakpoints**: Desktop `>=1100px`, Tablet `700–1099px`, Mobile `<=699px`, plus short-viewport `max-height: 620px` stack fallback (`.is-flat`) and viewport-fit mobile sticky toggle (`.is-mstick`).
 - **Scroll Reveals**: `#about` portrait (`.rv`) and section `.mline > span` headings use CSS `animation-timeline: view()` inside `@supports`; elsewhere content stays immediately visible.
 - **Global Pause (`#d-root.is-paused`) & Reduced Motion (`prefers-reduced-motion: reduce`)**:
-  - Hero Pause button syncs `.is-paused` on `#d-root` via `MotionProvider` (`src/lib/motion.tsx`): freezes hero sculpture time `t`, switches Selected Work to `.stack.is-paused` static list, disables `.about` / `.svc` CSS scroll/transition durations (`0.01ms`), and freezes Services dashed bézier flow while keeping static curves updating on row selection.
-  - Under `prefers-reduced-motion: reduce`, `MotionProvider` starts paused (`"Resume motion"`) and global CSS disables animations/transitions inside `.d`.
-- **No-JS Fallback**: `About`, `Services`, `Hero`, and `SelectedWork` markup/content render server-side (`SelectedWork` uses CSS sticky; all six service rows remain readable).
+  - Hero Pause button syncs `.is-paused` on `#d-root` via `MotionProvider` (`src/lib/motion.tsx`): freezes hero sculpture time `t`, switches Selected Work to `.stack.is-paused` static list, disables `.about` / `.svc` / `.lab` CSS reveal & transition durations (`0.01ms`), freezes Services dashed curves, and halts idle rAF loops (`stopWhenPaused`) on both Playground canvases while allowing sliders/inputs to redraw updated static frames on demand.
+  - Under `prefers-reduced-motion: reduce`, `MotionProvider` starts paused (`"Resume motion"`), Kinetic Type spawns settled at home without fly-in, and global CSS disables animations/transitions inside `.d`.
+- **Off-Screen & Background Tab Culling**: `useAnimationLoop` stops continuous `requestAnimationFrame` via `IntersectionObserver` (`100px` rootMargin) + `visibilitychange` whenever a canvas scrolls off-screen or its tab is hidden, resuming without elapsed-time accumulation.
+- **No-JS Fallback**: `About`, `Services`, `Playground` headings/descriptions, `Hero`, and `SelectedWork` markup/content render server-side. Inside `#lab`, `<noscript>` hides non-functional `.controls` and displays honest JavaScript-disabled messages inside the canvas boxes.

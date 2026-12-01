@@ -60,4 +60,4 @@ All 18 WebP captures in `public/work/`:
 2. **Only Education Navbar Logo (`public/work/oe-*.webp`)**: Top-left logo corner is blank in existing captures; requires recapture from `https://onlyeducation.in` without fabrication.
 3. **Yes It's Pawsible Real Assets**: Live domain URL, WebP captures, and confirmed brand palette.
 4. **Case Studies (`/work/[slug]`)**: Omitted until verified project outcomes, roles, and architecture notes are supplied.
-5. **Task 06+ Assets**: Verified social links (`LinkedIn`, `GitHub`, `Instagram`), contact form backend delivery endpoint, and final metadata/OG image.
+5. **Task 07+ Assets**: Verified social links (`LinkedIn`, `GitHub`, `Instagram`), live contact form backend delivery endpoint, and final metadata/OG image.

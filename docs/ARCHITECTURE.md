@@ -29,9 +29,10 @@ src/
 ├── components/
 │   ├── hero/                    # Hero (Server), HeroSculptureLazy, HeroSculpture, HeroPauseButton
 │   ├── layout/                  # SiteNav (Client), Footer (temporary V1)
+│   ├── playground/              # GeometryLab, KineticType, ExperimentControls (Client)
 │   ├── work/                    # SelectedWork, ProjectStack, ProjectCard, DeviceFrame
 │   ├── services/                # ServicesExplorer (Client), TechnologyExplorer
-│   ├── sections/                # Concept D About & Services; remaining V1 Process, FAQ, Contact
+│   ├── sections/                # Concept D About, Services, Playground; V1 Process, FAQ, Contact
 │   └── ui/                      # Concept D primitives (IstClock, MagneticLink) + V1 primitives
 ├── content/
 │   ├── profile.ts               # Centralized Concept D profile, portrait & About copy
@@ -40,7 +41,8 @@ src/
 ├── data/                        # Retained V1 data for remaining Process, FAQ, Footer
 ├── lib/
 │   ├── canvas.ts                # DPR-capped canvas helper & viewport culling
-│   ├── motion.tsx               # MotionProvider (#d-root.is-paused sync), useReducedMotion, useAnimationLoop
+│   ├── motion.tsx               # MotionProvider, useReducedMotion, useAnimationLoop (stopWhenPaused)
+│   ├── particles.ts             # KineticType ParticleText offscreen sampler & physics engine
 │   ├── ribbon.ts                # Canvas 2D torus-knot ribbon renderer & text knock-out
 │   ├── useMagnetic.ts           # Pointer-follow magnetic button/link hook
 │   └── utils.ts                 # Shared `cn` helper
@@ -56,7 +58,9 @@ Content and static markup remain server-rendered; `"use client"` is limited to c
   - `src/components/work/SelectedWork.tsx`, `ProjectCard.tsx`, `DeviceFrame.tsx` — Featured Work cards and screenshots.
   - `src/components/sections/About.tsx` — `#about` section fed from `src/content/profile.ts` (renders configurable `next/image` or approved 4:5 placeholder).
   - `src/components/sections/Services.tsx` — `#services` editorial header wrapping interactive `<ServicesExplorer />`.
+  - `src/components/sections/Playground.tsx` — `#lab` header, intro copy, and `<noscript>` fallback styles hosting `<GeometryLab />` & `<KineticType />`.
 - **Client Components (`"use client"`)**:
+  - `src/components/playground/GeometryLab.tsx` & `KineticType.tsx` (+ `ExperimentControls.tsx`) — manage Canvas 2D simulation, `ResizeObserver`, resolved `next/font/local` canvas typography (`getComputedStyle(canvas).fontFamily`), pointer/touch handlers, and demand-driven pause redraws (`stopWhenPaused` + `wakeKey`).
   - `src/components/services/ServicesExplorer.tsx` (+ `TechnologyExplorer.tsx` helper) — manages selected service (`01`–`06`), pointer/focus/click/keyboard navigation (`ArrowUp`/`ArrowDown` + `aria-pressed` + `aria-controls`), and `useAnimationLoop`-driven Canvas 2D bézier connectors (culled when off-screen or hidden on mobile, frozen under global pause / reduced motion).
   - `src/components/work/ProjectStack.tsx` — CSS `position: sticky` + GSAP `ScrollTrigger` depth/counter scrub + `focusin` uncover + `MotionProvider` pause fallback.
   - `src/lib/motion.tsx` (`MotionProvider`), `SiteNav.tsx`, `HeroSculptureLazy.tsx`, `HeroSculpture.tsx`, `HeroPauseButton.tsx`, `MagneticLink.tsx`, `IstClock.tsx`.
@@ -67,6 +71,13 @@ Content and static markup remain server-rendered; `"use client"` is limited to c
 1. All six service buttons and six tool rows stay statically laid out in CSS Grid (`svc__body`), with `tools` sticky at `top: 104px`.
 2. Selecting a row updates React state (`sel`), triggering `.is-on` classes, `aria-pressed`, and `aria-live="polite"` without changing geometry.
 3. On each viewport-visible animation frame (`useAnimationLoop` + `prepCanvas`), `ServicesExplorer` reads live bounding boxes of the selected row and each mapped `<li>` in `TechnologyExplorer` and paints dashed lime cubic bézier curves (`[6, 8]` dash, `-t * 40` offset, `6px` end squares). When `paused` is true, `t` freezes while frame redraws keep curves synced to sticky scroll and newly clicked rows.
+
+## 5. Creative Playground Canvas Lifecycle (`src/lib/motion.tsx`, `src/lib/particles.ts`, `src/lib/ribbon.ts`)
+
+Both experiments share `useAnimationLoop(canvas, frame, !paused, { stopWhenPaused: true, wakeKey })` plus `prepCanvas`:
+- **Viewport & Visibility Culling**: `IntersectionObserver` (`rootMargin: '100px'`) and `document.visibilitychange` halt all continuous `requestAnimationFrame` loops when off-screen or in background tabs, and reset `last = performance.now()` on wake to prevent frame-delta spikes.
+- **Demand-Driven Paused Rendering (`stopWhenPaused`)**: When `MotionProvider` `paused` is `true`, continuous rAF loops stop completely (`0` idle frames). Changing sliders, form, text, resizing via `ResizeObserver`, or moving the pointer (`GeometryLab`) wakes a single `requestAnimationFrame` tick via `wakeKey` / `wake()` to update the settled static frame.
+- **Typography & Bounded Particle Field (`ParticleText`)**: `KineticType` reads `getComputedStyle(canvas).fontFamily` (resolving hashed `next/font/local` `Space Grotesk`) and awaits `document.fonts.load('700 100px ...')`. Text is capped at `18` characters and sampled with step `Math.max(3, Math.round(fs / 30))`, morphing existing particles on edits (`!settle`) or spawning directly at home coordinates when paused/reduced (`settle`).
 
 ## 5. V1 Section Cleanup & Isolation
 
