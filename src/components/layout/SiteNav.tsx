@@ -1,11 +1,14 @@
 'use client';
-// RONIT — Concept D · navigation + mobile menu (prototype: js/nav.js).
+// RONIT — Concept D · navigation + mobile menu (prototype: js/nav.js + multi-route support).
+//  - On `/`: section links target `#work`, `#about`, `#services`, `#contact` and brand targets `#top`.
+//  - On nested routes (`/work/[slug]`): brand targets `/`, links target `/#work`, `/#about`, `/#services`, `/#contact`.
 //  - Hide on scroll: past 520px, a downward scroll of more than 6px adds .is-hidden (.nav__in -> translateY(-150%), .55s ease-out).
 //    Any upward scroll of more than 6px, or y < 520, shows it again. Never hidden while the menu is open.
-//  - Active link: IntersectionObserver, rootMargin "-40% 0px -55% 0px", over #top #work #about #services #lab #contact,
-//    only after the visitor's first scroll. Active link gets .is-active (6px lime square scales in).
+//  - Active link: IntersectionObserver on `/` over #top #work #about #services #lab #contact, or `work` active when viewing `/work/*`.
 //  - Mobile menu (Menu button shows <=699px): dialog with clip-path wipe; focus -> Close after 80ms; Esc/Close -> focus back
 //    to Menu; a link click closes it; page scroll is locked while open.
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { IstClock } from '@/components/ui/IstClock';
 import { MagneticLink } from '@/components/ui/MagneticLink';
@@ -29,8 +32,12 @@ function Roll({ text }: { text: string }) {
 }
 
 export function SiteNav() {
+  const pathname = usePathname();
+  const isHome = pathname === '/';
+  const isWorkRoute = pathname.startsWith('/work');
+
   const [hidden, setHidden] = useState(false);
-  const [active, setActive] = useState<string | null>(null);
+  const [scrollActive, setScrollActive] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const openBtn = useRef<HTMLButtonElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
@@ -59,8 +66,9 @@ export function SiteNav() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Active section indicator (only starts after the visitor's first scroll).
+  // Active section indicator on homepage (only starts after the visitor's first scroll).
   useEffect(() => {
+    if (!isHome) return;
     let scrolled = false;
     const mark = () => {
       scrolled = true;
@@ -70,7 +78,7 @@ export function SiteNav() {
       (entries) => {
         if (!scrolled) return;
         entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id);
+          if (entry.isIntersecting) setScrollActive(entry.target.id);
         });
       },
       { rootMargin: '-40% 0px -55% 0px' },
@@ -83,7 +91,7 @@ export function SiteNav() {
       io.disconnect();
       window.removeEventListener('scroll', mark);
     };
-  }, []);
+  }, [isHome]);
 
   const setMenu = useCallback((next: boolean, restoreFocus = false) => {
     openRef.current = next;
@@ -138,25 +146,32 @@ export function SiteNav() {
     };
   }, []);
 
+  const active = isWorkRoute ? 'work' : isHome ? scrollActive : null;
+  const hrefFor = (id: string) => (isHome ? `#${id}` : `/#${id}`);
+
   return (
     <>
-      <header className={`nav${hidden ? ' is-hidden' : ''}`}>
+      <header className={`nav${hidden ? ' is-hidden' : ''}${!isHome ? ' nav--case' : ''}`}>
         <div className="wrap nav__in">
-          <a href="#top" className="brand" aria-label="ronit — back to top">
+          <Link
+            href={isHome ? '#top' : '/'}
+            className="brand"
+            aria-label={isHome ? 'ronit — back to top' : 'ronit — homepage'}
+          >
             ronit<i>.</i>
-          </a>
+          </Link>
           <nav aria-label="Primary" className="nav__bar">
             {LINKS.map((l) => (
-              <a
+              <Link
                 key={l.id}
-                href={`#${l.id}`}
+                href={hrefFor(l.id)}
                 className={`nav__link${active === l.id ? ' is-active' : ''}`}
               >
                 <span className="dot" aria-hidden="true" />
                 <Roll text={l.label} />
-              </a>
+              </Link>
             ))}
-            <MagneticLink href="#contact" className="btn btn--lime nav__cta">
+            <MagneticLink href={hrefFor('contact')} className="btn btn--lime nav__cta">
               Let&apos;s Talk{' '}
               <span className="arr" aria-hidden="true">
                 →
@@ -205,14 +220,14 @@ export function SiteNav() {
         <ul className="menu__list">
           {MENU.map((l, i) => (
             <li key={l.id}>
-              <a
-                href={`#${l.id}`}
+              <Link
+                href={hrefFor(l.id)}
                 className="menu__item"
                 onClick={() => setMenu(false)}
               >
                 <span className="label">{String(i + 1).padStart(2, '0')}</span>
                 <Roll text={l.label} />
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

@@ -20,15 +20,22 @@ src/
 │   ├── fonts/                   # Self-hosted .woff2 fonts + OFL licenses
 │   ├── styles/
 │   │   ├── concept-d.css        # Complete Concept D nav, hero, about, services, lab, process, contact & footer rules
-│   │   └── concept-d-work.css   # Selected Work sticky stack, rail & card themes
+│   │   ├── concept-d-work.css   # Selected Work sticky stack, rail & card themes
+│   │   └── concept-d-case-study.css # Scoped Concept D /work/[slug] & 404 case study layout styles
+│   ├── work/
+│   │   └── [slug]/
+│   │       ├── not-found.tsx    # Dedicated Concept D 404 page for unknown/unpublished slugs
+│   │       └── page.tsx         # Statically generated case study route (`dynamicParams = false`)
+│   ├── not-found.tsx            # Root fallback re-exporting Concept D styled 404 UI
 │   ├── favicon.ico
 │   ├── globals.css              # Tailwind v4 @theme tokens + @layer components imports
 │   ├── layout.tsx               # next/font/local setup, metadata, .d wrapper, MotionProvider
 │   └── page.tsx                 # SiteNav, Hero, SelectedWork, About, Services, Playground, Process, Contact, SiteFooter
 ├── components/
+│   ├── case-study/              # CaseStudyHero, Overview, Capabilities, Experience, Outcomes, CTA, Next, Motion
 │   ├── contact/                 # ContactForm (Client), FormField
 │   ├── hero/                    # Hero (Server), HeroSculptureLazy, HeroSculpture, HeroPauseButton
-│   ├── layout/                  # SiteNav (Client), SiteFooter (Server), BackToTopLink (Client)
+│   ├── layout/                  # SiteNav (Client, pathname-aware), SiteFooter (Server), BackToTopLink (Client)
 │   ├── playground/              # GeometryLab, KineticType, ExperimentControls (Client)
 │   ├── process/                 # ProcessTrack (Client · GSAP ScrollTrigger)
 │   ├── work/                    # SelectedWork, ProjectStack, ProjectCard, DeviceFrame
@@ -36,10 +43,11 @@ src/
 │   ├── sections/                # Concept D About, Services, Playground, Process, Contact
 │   └── ui/                      # Concept D primitives (IstClock, MagneticLink)
 ├── content/
+│   ├── case-studies.ts          # Typed /work/[slug] dataset synchronized from `projects.ts`
 │   ├── contact.ts               # Verified direct links, form validation & prototype status copy
 │   ├── process.ts               # Concept D Process section copy & 4 stages (01–04)
 │   ├── profile.ts               # Centralized Concept D profile, portrait & About copy
-│   ├── projects.ts              # Concept D Featured Work data (projects 01–05)
+│   ├── projects.ts              # Single source of truth for Featured Work & publish status (01–05)
 │   └── services.ts              # Concept D Services (01–06) & capability mapping
 ├── lib/
 │   ├── canvas.ts                # DPR-capped canvas helper & viewport culling
@@ -55,21 +63,24 @@ src/
 Content and static markup remain server-rendered; `"use client"` is limited to components requiring DOM APIs, GSAP, Canvas 2D, or `MotionProvider`:
 
 - **Server Components**:
+  - `src/app/work/[slug]/page.tsx` & `not-found.tsx` — SSG case study routes (`generateStaticParams` + `dynamicParams = false`, async `params`, route metadata) and 404 boundary.
+  - `src/components/case-study/` (`CaseStudyHero`, `CaseStudyOverview`, `CaseStudyCapabilities`, `CaseStudyExperience`, `CaseStudyOutcomes`, `CaseStudyCTA`, `CaseStudyNext`) — Editorial case study sections and screenshots.
   - `src/components/hero/Hero.tsx` — Hero editorial copy and server layout wrapper.
-  - `src/components/work/SelectedWork.tsx`, `ProjectCard.tsx`, `DeviceFrame.tsx` — Featured Work cards and screenshots.
+  - `src/components/work/SelectedWork.tsx`, `ProjectCard.tsx`, `DeviceFrame.tsx` — Featured Work cards and screenshots (`ProjectCard` enables `<Link>` to `caseStudyUrl` for published projects).
   - `src/components/sections/About.tsx` — `#about` section fed from `src/content/profile.ts` (renders configurable `next/image` or approved 4:5 placeholder).
   - `src/components/sections/Services.tsx` — `#services` editorial header wrapping interactive `<ServicesExplorer />`.
   - `src/components/sections/Playground.tsx` — `#lab` header, intro copy, and `<noscript>` fallback styles hosting `<GeometryLab />` & `<KineticType />`.
   - `src/components/sections/Process.tsx` — `#process` editorial header wrapping `<ProcessTrack />`.
   - `src/components/sections/Contact.tsx` — `#contact` editorial headline, verified direct links, and `<ContactForm />`.
-  - `src/components/layout/SiteFooter.tsx` — Concept D dark footer with verified links, non-link social placeholders, and `<BackToTopLink />`.
+  - `src/components/layout/SiteFooter.tsx` — Concept D dark footer supporting configurable `homePrefix` (`""` on `/` vs `"/"` on `/work/[slug]`).
 - **Client Components (`"use client"`)**:
+  - `src/components/case-study/CaseStudyMotion.tsx` — Non-hiding progressive `y` entrance (`ScrollTrigger`, `once: true`) synchronized with `MotionProvider`.
   - `src/components/playground/GeometryLab.tsx` & `KineticType.tsx` (+ `ExperimentControls.tsx`) — manage Canvas 2D simulation, `ResizeObserver`, resolved `next/font/local` canvas typography (`getComputedStyle(canvas).fontFamily`), pointer/touch handlers, and demand-driven pause redraws (`stopWhenPaused` + `wakeKey`).
   - `src/components/services/ServicesExplorer.tsx` (+ `TechnologyExplorer.tsx` helper) — manages selected service (`01`–`06`), pointer/focus/click/keyboard navigation (`ArrowUp`/`ArrowDown` + `aria-pressed` + `aria-controls`), and `useAnimationLoop`-driven Canvas 2D bézier connectors (culled when off-screen or hidden on mobile, frozen under global pause / reduced motion).
   - `src/components/work/ProjectStack.tsx` — CSS `position: sticky` + GSAP `ScrollTrigger` depth/counter scrub + `focusin` uncover + `MotionProvider` pause fallback.
   - `src/components/process/ProcessTrack.tsx` — GSAP `ScrollTrigger` + `gsap.matchMedia()` progress fill (`scaleX` desktop / `scaleY` mobile) integrated with `MotionProvider`.
   - `src/components/contact/ContactForm.tsx` — Validated prototype enquiry form (`useMagnetic` submit CTA, accessible inline errors, focus management, `<noscript>` protection, zero persistence/network submission).
-  - `src/lib/motion.tsx` (`MotionProvider`), `SiteNav.tsx`, `BackToTopLink.tsx`, `HeroSculptureLazy.tsx`, `HeroSculpture.tsx`, `HeroPauseButton.tsx`, `MagneticLink.tsx`, `IstClock.tsx`.
+  - `src/lib/motion.tsx` (`MotionProvider`), `SiteNav.tsx` (`usePathname` cross-route links + `.nav--case`), `BackToTopLink.tsx`, `HeroSculptureLazy.tsx`, `HeroSculpture.tsx`, `HeroPauseButton.tsx`, `MagneticLink.tsx` (Next.js `<Link>` for internal routes), `IstClock.tsx`.
 
 ## 4. Service-to-Technology Explorer Mechanics
 

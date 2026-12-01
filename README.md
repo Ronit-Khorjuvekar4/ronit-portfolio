@@ -54,7 +54,7 @@ npm run typecheck  # Run the TypeScript compiler without emitting files
 │   ├── DESIGN.md                    # Concept D design tokens, colours, typography, breakpoints
 │   ├── ARCHITECTURE.md              # Next.js App Router, CSS layers, GSAP stack & canvas architecture
 │   ├── CONTENT.md                   # Profile, Services, Process, Contact, Featured Work & public/work specs
-│   ├── ROADMAP.md                   # Completed milestones (Tasks 03–07) and upcoming follow-ups
+│   ├── ROADMAP.md                   # Completed milestones (Tasks 03–08) and upcoming follow-ups
 │   ├── home-page/                   # Earlier reference documentation
 │   ├── new/                         # Frozen Claude Design Concept D handoff (reference only)
 │   └── reference/                   # Earlier reference documentation
@@ -66,15 +66,19 @@ src/
 │   ├── fonts/                   # Self-hosted woff2 fonts + OFL licenses
 │   ├── styles/
 │   │   ├── concept-d.css        # Complete Concept D stylesheet across all sections & breakpoints
-│   │   └── concept-d-work.css   # Selected Work sticky stack, rail & project brand themes
+│   │   ├── concept-d-work.css   # Selected Work sticky stack, rail & project brand themes
+│   │   └── concept-d-case-study.css # Scoped /work/[slug] & 404 case study layout rules
+│   ├── work/[slug]/             # SSG case study dynamic route (`page.tsx`) & 404 page
+│   ├── not-found.tsx            # Root fallback re-exporting Concept D 404 UI
 │   ├── favicon.ico
 │   ├── globals.css              # Tailwind v4 + @theme Concept D tokens + stylesheet imports
 │   ├── layout.tsx               # next/font/local variables, metadata, .d wrapper, MotionProvider
 │   └── page.tsx                 # Skip link, SiteNav, Hero, SelectedWork, About, Services, Playground, Process, Contact, SiteFooter
 ├── components/
+│   ├── case-study/              # CaseStudyHero, Overview, Capabilities, Experience, Outcomes, CTA, Next, Motion
 │   ├── contact/                 # ContactForm & FormField (validated prototype form)
 │   ├── hero/                    # Hero (server), HeroSculptureLazy, HeroSculpture + HeroPauseButton
-│   ├── layout/                  # SiteNav, SiteFooter, BackToTopLink
+│   ├── layout/                  # SiteNav (pathname-aware), SiteFooter, BackToTopLink
 │   ├── playground/              # GeometryLab, KineticType & ExperimentControls (Canvas 2D)
 │   ├── process/                 # ProcessTrack (GSAP ScrollTrigger progress bar)
 │   ├── services/                # ServicesExplorer (Client) & TechnologyExplorer
@@ -82,10 +86,11 @@ src/
 │   ├── sections/                # Concept D About, Services, Playground, Process, Contact
 │   └── ui/                      # Concept D primitives (IstClock, MagneticLink)
 ├── content/
+│   ├── case-studies.ts          # Typed /work/[slug] metadata & verification-safe copy synced with `projects.ts`
 │   ├── contact.ts               # Direct links, prototype form copy & field validation
 │   ├── process.ts               # Concept D Process section copy & stages (01–04)
 │   ├── profile.ts               # Centralized Concept D profile, portrait config & About copy
-│   ├── projects.ts              # Concept D Featured Work data (projects 01–05)
+│   ├── projects.ts              # Concept D Featured Work data & publication gating (projects 01–05)
 │   └── services.ts              # Concept D Services (01–06) & capability mapping
 ├── lib/
 │   ├── canvas.ts                # DPR-capped canvas prep & viewport culling
@@ -103,4 +108,5 @@ src/
 - **Completed (Task 05)**: Ivory Concept D `About` (`#about` — `src/content/profile.ts`, configurable 4:5 portrait placeholder, principles, `4+` statement), dark `Services` & `TechnologyExplorer` (`#services` — `src/content/services.ts`, `ServicesExplorer` Canvas 2D animated lime bézier connectors, mobile inline tools, `#d-root.is-paused` sync), and removal of superseded V1 `About`, `Services`, `CapabilityMarquee`, and `WhyWorkWithMe` sections.
 - **Completed (Task 06)**: Interactive Creative Playground (`#lab` — `GeometryLab` reusing `ribbon.ts`, `KineticType` reusing `ParticleText` with resolved `next/font` typography, shared `stopWhenPaused` offscreen/tab-visibility culling, responsive touch support, and `<noscript>` fallback).
 - **Completed (Task 07)**: Concept D `Process` (`#process` — GSAP `ScrollTrigger` desktop `scaleX` / mobile `scaleY` timeline), `Contact` (`#contact` — verified direct links + validated prototype enquiry form), `SiteFooter` (`BackToTopLink`, non-link social placeholders, `ronit.` `.foot__mark`), and complete removal of `.legacy-v1` and obsolete V1 files.
-- **Remaining (Next)**: Connect backend form delivery, add `/work/[slug]` case studies once approved copy arrives, and supply pending portrait / social URLs / SEO OG assets.
+- **Completed (Task 08)**: Reusable Concept D `/work/[slug]` SSG case study pages (`the-kerala-table`, `practice-architects`, `only-test-series`, `only-education`; `yes-its-pawsible` unpublished at HTTP 404), horizontal side-by-side banner layout, `.nav--case` contrast pill & cross-route links, verified Only Education recaptured assets, and homepage `"View Case Study →"` CTAs.
+- **Remaining (Next)**: Connect backend form delivery, confirm granular project roles/outcomes & missing owner assets (`Yes It's Pawsible`, About portrait, social URLs), and configure Task 10 comprehensive SEO/OG metadata.

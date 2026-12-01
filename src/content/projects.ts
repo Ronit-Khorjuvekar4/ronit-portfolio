@@ -1,6 +1,6 @@
-// RONIT — Concept D · Selected Work content (facts and features observed on the live sites).
-// Chips describe what each site contains — not role or outcome claims.
-// Case-study pages do not exist yet (caseStudyUrl remains null until /work/[slug] routes are built).
+// RONIT — Concept D · Selected Work content (single source of truth for project identities, URLs & assets).
+// Chips describe what each site contains — not unconfirmed role or outcome claims.
+// Published projects link directly to `/work/[slug]`; unpublished entries (`published: false`) keep `caseStudyUrl: null`.
 
 export interface ProjectTheme {
   cls: 'kerala' | 'practice' | 'ots' | 'oe' | 'paws';
@@ -15,16 +15,19 @@ export interface Project {
   chipsLabel: string;
   chips: string[];
   liveUrl: string | null;
+  published: boolean;
   caseStudyUrl: string | null;
   domain: string;
   theme: ProjectTheme['cls'];
+  desktop: string | null;
   scroll: string | null;
   mobile: string | null;
+  desktopAlt?: string;
   scrollAlt?: string;
   mobileAlt?: string;
 }
 
-export const projects: Project[] = [
+const RAW_PROJECTS: Omit<Project, 'caseStudyUrl'>[] = [
   {
     index: '01',
     slug: 'the-kerala-table',
@@ -34,11 +37,13 @@ export const projects: Project[] = [
     chipsLabel: 'Inside the site',
     chips: ['Brand website', 'Menu', 'Table reservations', 'Story & gallery'],
     liveUrl: 'https://thekeralatable.com',
-    caseStudyUrl: null,
+    published: true,
     domain: 'thekeralatable.com',
     theme: 'kerala',
+    desktop: '/work/kerala-desktop.webp',
     scroll: '/work/kerala-scroll.webp',
     mobile: '/work/kerala-mobile.webp',
+    desktopAlt: 'The Kerala Table website first screen on desktop showing the dining room hero',
     scrollAlt: 'The Kerala Table website on desktop: homepage with the restaurant interior',
     mobileAlt: 'The Kerala Table website on a phone',
   },
@@ -52,11 +57,13 @@ export const projects: Project[] = [
     chipsLabel: 'Inside the site',
     chips: ['Portfolio website', 'Four disciplines', 'Project gallery', 'Competitions'],
     liveUrl: 'https://practicearchitects.in',
-    caseStudyUrl: null,
+    published: true,
     domain: 'practicearchitects.in',
     theme: 'practice',
+    desktop: '/work/practice-desktop.webp',
     scroll: '/work/practice-scroll.webp',
     mobile: '/work/practice-mobile.webp',
+    desktopAlt: 'Practice Architects website first screen on desktop featuring studio introduction and key facts',
     scrollAlt: 'Practice Architects website on desktop: studio introduction',
     mobileAlt: 'Practice Architects website on a phone',
   },
@@ -70,11 +77,13 @@ export const projects: Project[] = [
     chipsLabel: 'Inside the site',
     chips: ['Web application', 'Chapter & mock tests', 'Previous-year papers', 'Result reports'],
     liveUrl: 'https://onlytestseries.com',
-    caseStudyUrl: null,
+    published: true,
     domain: 'onlytestseries.com',
     theme: 'ots',
+    desktop: '/work/ots-desktop.webp',
     scroll: '/work/ots-scroll.webp',
     mobile: '/work/ots-mobile.webp',
+    desktopAlt: 'Only Test Series homepage first screen on desktop for NEET UG, JEE Main and MHT CET practice',
     scrollAlt: 'Only Test Series website on desktop: practice tests for NEET UG, JEE Main and MHT CET',
     mobileAlt: 'Only Test Series on a phone',
   },
@@ -88,11 +97,13 @@ export const projects: Project[] = [
     chipsLabel: 'Inside the site',
     chips: ['Dynamic website', 'College rankings', 'Exam test series', 'Study abroad', 'News'],
     liveUrl: 'https://onlyeducation.in',
-    caseStudyUrl: null,
+    published: true,
     domain: 'onlyeducation.in',
     theme: 'oe',
+    desktop: '/work/oe-desktop.webp',
     scroll: '/work/oe-scroll.webp',
     mobile: '/work/oe-mobile.webp',
+    desktopAlt: 'Only Education homepage first screen on desktop with navigation bar, search bar and campus hero',
     scrollAlt: 'Only Education website on desktop: college search, test series and rankings',
     mobileAlt: 'Only Education on a phone',
   },
@@ -106,10 +117,16 @@ export const projects: Project[] = [
     chipsLabel: 'Project type',
     chips: ['Service business website', 'Pet services'],
     liveUrl: null,
-    caseStudyUrl: null,
+    published: false,
     domain: 'URL pending confirmation',
     theme: 'paws',
+    desktop: null,
     scroll: null,
     mobile: null,
   },
 ];
+
+export const projects: Project[] = RAW_PROJECTS.map((project) => ({
+  ...project,
+  caseStudyUrl: project.published ? `/work/${project.slug}` : null,
+}));

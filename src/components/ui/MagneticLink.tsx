@@ -1,16 +1,28 @@
 'use client';
-// An <a> with magnetic pointer-follow for elements carrying the approved .mag behavior.
+// An anchor or Next.js Link with magnetic pointer-follow for elements carrying the approved .mag behavior.
+import Link from 'next/link';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { useMagnetic } from '@/lib/useMagnetic';
 
 export function MagneticLink({
   className = '',
+  href,
   children,
   ...rest
 }: AnchorHTMLAttributes<HTMLAnchorElement> & { children: ReactNode }) {
   const ref = useMagnetic<HTMLAnchorElement>();
+  const cls = `${className} mag`.trim();
+
+  if (href && href.startsWith('/') && !href.startsWith('//')) {
+    return (
+      <Link ref={ref} href={href} className={cls} {...rest}>
+        {children}
+      </Link>
+    );
+  }
+
   return (
-    <a ref={ref} className={`${className} mag`.trim()} {...rest}>
+    <a ref={ref} href={href} className={cls} {...rest}>
       {children}
     </a>
   );

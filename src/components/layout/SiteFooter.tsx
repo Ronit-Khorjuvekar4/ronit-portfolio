@@ -1,9 +1,16 @@
 // RONIT — Concept D · Dark footer with verified index/contact links and oversized brand mark.
+// Supports both homepage (`#work`, `#about`, ...) and nested routes (`/#work`, `/#about`, ...) via `homePrefix`.
+import Link from 'next/link';
 import { BackToTopLink } from '@/components/layout/BackToTopLink';
 import { contactContent } from '@/content/contact';
 
-export function SiteFooter() {
+interface SiteFooterProps {
+  homePrefix?: '' | '/';
+}
+
+export function SiteFooter({ homePrefix = '' }: SiteFooterProps) {
   const { directLinks } = contactContent;
+  const hrefFor = (hash: string) => `${homePrefix}${hash}`;
 
   return (
     <footer className="foot">
@@ -16,16 +23,16 @@ export function SiteFooter() {
               <br />
               Powerful under the hood.
             </p>
-            <a href="#contact" className="link" style={{ width: 'fit-content' }}>
+            <Link href={hrefFor('#contact')} className="link" style={{ width: 'fit-content' }}>
               Start a Project →
-            </a>
+            </Link>
           </div>
           <nav className="foot__col" aria-label="Footer">
             <h3 className="label">Index</h3>
-            <a href="#work">Work</a>
-            <a href="#about">About</a>
-            <a href="#services">Services</a>
-            <a href="#contact">Let&apos;s Talk</a>
+            <Link href={hrefFor('#work')}>Work</Link>
+            <Link href={hrefFor('#about')}>About</Link>
+            <Link href={hrefFor('#services')}>Services</Link>
+            <Link href={hrefFor('#contact')}>Let&apos;s Talk</Link>
           </nav>
           <div className="foot__col">
             <h3 className="label">Contact</h3>

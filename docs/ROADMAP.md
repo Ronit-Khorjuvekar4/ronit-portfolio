@@ -38,9 +38,17 @@ Branch: `new-design` (work isolated from `main`; no commits, merges, or deployme
 - Note on local milestone history on `new-design`: Task 04 and Task 05 share commit `042106f` (`next few sections`) rather than having separate commits.
 - Validated via `typecheck`, `lint`, `next build`, `git diff --check`, and Playwright headless Chromium QA against `next start` across all 9 responsive viewports (`1440×900`, `1280×800`, `1024×768`, `768×1024`, `430×932`, `390×844`, `360×740`, `320×640`, `1440×600`), reduced motion, global pause, no-JS, and full homepage regression.
 
+### Task 08 — Individual Project Case Study Pages (`/work/[slug]`)
+- Extended `src/content/projects.ts` and created `src/content/case-studies.ts` as a single typed source of truth covering projects `01`–`05` (`published: true` for `01`–`04`, `published: false` for `Yes It's Pawsible`).
+- Recaptured verified live screenshots for Only Education (`oe-desktop.webp`, `oe-mobile.webp`, `oe-scroll.webp`, `oe-screen-1.webp`) synced to the loaded S3 logo GIF with popups dismissed, replacing earlier blank-logo captures.
+- Built the reusable Concept D case study template (`CaseStudyHero`, `CaseStudyOverview`, `CaseStudyCapabilities`, `CaseStudyExperience`, `CaseStudyOutcomes`, `CaseStudyCTA`, `CaseStudyNext`, `CaseStudyMotion`), scoped styles (`src/app/styles/concept-d-case-study.css`), SSG route `src/app/work/[slug]/page.tsx` (`dynamicParams = false`, `generateStaticParams`), and styled 404 boundary (`src/app/work/[slug]/not-found.tsx` + `src/app/not-found.tsx`).
+- Refined `CaseStudyHero` device stage into a compact vertically centered side-by-side two-column layout (`minmax(0, 1fr) minmax(0, 0.28fr)` on desktop/tablet, desktop-first stacked on mobile, `.cs-stage--single` without mobile frame) and added `.nav--case .brand` contrast pill on nested routes.
+- Updated `SiteNav.tsx`, `SiteFooter.tsx` (`homePrefix`), and `MagneticLink.tsx` for seamless cross-route navigation (`/#work`, `/#about`, `/#services`, `/#contact`) and enabled homepage `"View Case Study →"` CTAs on published cards `01`–`04`.
+- Validated via `typecheck`, `lint`, `next build`, `git diff --check`, and Playwright QA against `next start` across all 4 published `/work/[slug]` routes, HTTP 404 checks (`/work/yes-its-pawsible`, unknown slug), all 9 responsive widths (`1920` down to `320px`), reduced motion, no-JS, keyboard nav, and full homepage regression.
+
 ## Upcoming Milestones (Not Started)
 
-### Post-V2 Integrations & Content Finalization
-- Connect a live contact form delivery endpoint (server action / API route / transactional email provider).
-- Build `/work/[slug]` case study routes once verified outcomes, roles, and architecture notes are supplied.
-- Replace pending visual assets & links (`4:5` About portrait, `Yes It's Pawsible` URL & captures, `Only Education` navbar logo recapture, verified `LinkedIn` / `GitHub` / `Instagram` URLs, and Open Graph / SEO metadata).
+### Task 09+ — Contact Backend, Asset Confirmation & Technical SEO
+- Connect a live contact form delivery endpoint (server action / Route Handler + spam protection / email service).
+- Confirm granular per-project role splits, outcomes, `Yes It's Pawsible` live URL/captures, `4:5` About portrait, and verified social URLs.
+- Task 10: Comprehensive technical SEO, canonical domain configuration, structured data, sitemap, robots, and Open Graph images.

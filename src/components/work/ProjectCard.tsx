@@ -1,5 +1,6 @@
 // RONIT — Concept D · Selected Work project card (server component — renders fully without JavaScript).
 // Case Study CTA is rendered only when caseStudyUrl exists (no href="#" placeholders).
+import Link from 'next/link';
 import type { Project } from '@/content/projects';
 import { DeviceFrame } from './DeviceFrame';
 
@@ -40,12 +41,12 @@ export function ProjectCard({ project: p }: { project: Project }) {
           </div>
           <div className="scard__ctas">
             {p.caseStudyUrl ? (
-              <a className="sbtn sbtn--solid" href={p.caseStudyUrl}>
+              <Link className="sbtn sbtn--solid" href={p.caseStudyUrl}>
                 View Case Study{' '}
                 <span className="arr" aria-hidden="true">
                   →
                 </span>
-              </a>
+              </Link>
             ) : null}
             {p.liveUrl ? (
               <a
@@ -54,7 +55,8 @@ export function ProjectCard({ project: p }: { project: Project }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Visit Live Website{' '}
+                Visit Live Website
+                <span className="sr"> ({p.title}, opens in a new tab)</span>
                 <span className="arr" aria-hidden="true">
                   ↗
                 </span>

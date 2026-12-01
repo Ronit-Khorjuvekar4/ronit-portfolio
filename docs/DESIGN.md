@@ -40,7 +40,13 @@ Fonts are self-hosted in `src/app/fonts/` (`.woff2` with bundled OFL licenses) a
 ### Selected Work (`#work`)
 - **Heading**: `Less talking.` / `More building.`
 - **Placement**: Immediately after `<Hero />`.
-- **Card Composition**: Left metadata/title/description/feature chips/verified CTA (`Case Study` omitted while `caseStudyUrl` is `null`); right desktop browser frame (`16:10` with 7s hover/focus vertical scroll across full-page WebP captures) + overlapping mobile phone frame (`DeviceFrame`), or explicit `.ph` pending placeholders for `05 — Yes It's Pawsible`. Closing CTA links `#contact`.
+- **Card Composition**: Left metadata/title/description/feature chips/CTAs (`View Case Study →` enabled for published case studies `01`–`04`; omitted on unpublished `05` where `caseStudyUrl` is `null`); right desktop browser frame (`16:10` with 7s hover/focus vertical scroll across full-page WebP captures) + overlapping mobile phone frame (`DeviceFrame`), or explicit `.ph` pending placeholders for `05 — Yes It's Pawsible`. Closing CTA links `#contact`.
+
+### Case Study Pages (`/work/[slug]`, Shared Editorial Template)
+- **Visual System**: Extends Concept D tokens (`Ink`, `Ivory`, `Lime`, `Surface`) cleanly via scoped styles (`src/app/styles/concept-d-case-study.css`), paired with each project's card brand palette (`#1E3326` Kerala, `#ECEBE7` Practice, `#3337B4` Only Test Series, `#EE7D23` Only Education) with guaranteed WCAG contrast.
+- **Cross-Route Navbar Treatment**: On non-homepage routes (`.nav--case`), the top-left `ronit.` brand mark adopts an obsidian backdrop pill matching `.nav__bar` so it remains high-contrast across bright (`#ECEBE7`) and warm orange (`#EE7D23`) hero sections.
+- **Refined Horizontal Banner (`CaseStudyHero`)**: Asymmetric split typography/facts (`cs-title` at `clamp(38px, 6.2vw, 92px)`) sits cleanly above a compact side-by-side two-column device stage (`.cs-stage`: desktop preview `minmax(0, 1fr)` on the left, mobile preview `minmax(0, 0.28fr)` vertically centered beside it on the right at `>=700px`; desktop-only `--single` fallback when `mobile` is null; vertical stack on mobile `<=699px`).
+- **Editorial Section Flow**: Hero → `(01) Overview & Context` (ivory `#F3F3EC`) → `(02) Role & Capabilities` (ink `#101110`, transparently distinguishing portfolio attribution from publicly observable live capabilities) → `(03) Website Experience` (surface `#222420`, paired captures + sticky full-scroll architecture guide + Only Education 6-module screen grid) → Optional `(04) Outcomes` (omitted when unverified) → Lime Closing CTA (`Have a project like this in mind?`) → `Next Case Study` cycling published routes (`01 -> 02 -> 03 -> 04 -> 01`) + `SiteFooter`.
 
 ### About (`#about`, Ivory `#F3F3EC`)
 - **Label & Headline**: `(02) ABOUT` — `Curious by nature.` / `Creative by choice.` inside `.rail-head` with light/bold weight contrast.

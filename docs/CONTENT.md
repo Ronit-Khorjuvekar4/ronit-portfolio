@@ -35,11 +35,11 @@ Services are written in clear client-facing copy without guaranteeing commercial
 
 | # | Project | Category | Domain / URL | Status | Case Study CTA |
 | --- | --- | --- | --- | --- | --- |
-| `01` | **The Kerala Table** | Hospitality / Brand Website | `https://thekeralatable.com` (HTTP 200 verified) | Live + Real Assets | Omitted (`caseStudyUrl: null`) |
-| `02` | **Practice Architects** | Architecture / Portfolio Website | `https://practicearchitects.in` (HTTP 200 verified) | Live + Real Assets | Omitted (`caseStudyUrl: null`) |
-| `03` | **Only Test Series** | EdTech / Web Application | `https://onlytestseries.com` (HTTP 200 verified) | Live + Real Assets | Omitted (`caseStudyUrl: null`) |
-| `04` | **Only Education** | Education / Dynamic Website | `https://onlyeducation.in` (HTTP 200 → `https://www.onlyeducation.in/` verified) | Live + Real Assets (see Known Gap #1) | Omitted (`caseStudyUrl: null`) |
-| `05` | **Yes It's Pawsible** | Service Business Website | `liveUrl: null` | Pending confirmation; explicit `.ph` placeholders | Omitted (`caseStudyUrl: null`) |
+| `01` | **The Kerala Table** | Hospitality / Brand Website | `https://thekeralatable.com` (HTTP 200 verified) | Published Case Study (`/work/the-kerala-table`) | Enabled |
+| `02` | **Practice Architects** | Architecture / Portfolio Website | `https://practicearchitects.in` (HTTP 200 verified) | Published Case Study (`/work/practice-architects`) | Enabled |
+| `03` | **Only Test Series** | EdTech / Web Application | `https://onlytestseries.com` (HTTP 200 verified) | Published Case Study (`/work/only-test-series`) | Enabled |
+| `04` | **Only Education** | Education / Dynamic Website | `https://onlyeducation.in` (HTTP 200 → `https://www.onlyeducation.in/` verified) | Published Case Study (`/work/only-education`); recaptured live assets | Enabled |
+| `05` | **Yes It's Pawsible** | Service Business Website | `liveUrl: null` | Unpublished (`published: false`, HTTP 404); explicit `.ph` placeholders | Omitted (`caseStudyUrl: null`) |
 
 - **`Yes It's Pawsible` Pending Copy**: `"Website for a pet-services brand. URL and real screenshots are pending confirmation."` (`scroll: null`, `mobile: null`, `liveUrl: null`).
 
@@ -49,10 +49,10 @@ All 18 WebP captures in `public/work/`:
 
 | Project | Asset Files | Dimensions | Usage |
 | --- | --- | --- | --- |
-| **01 The Kerala Table** | `kt-desktop.webp`, `kt-mobile.webp`, `kt-scroll.webp` | `1920x1200`, `780x1688`, `1600x4000` | `kt-scroll.webp` + `kt-mobile.webp` |
-| **02 Practice Architects** | `pa-desktop.webp`, `pa-mobile.webp`, `pa-scroll.webp` | `1920x1200`, `780x1688`, `1600x4000` | `pa-scroll.webp` + `pa-mobile.webp` |
-| **03 Only Test Series** | `ots-desktop.webp`, `ots-mobile.webp`, `ots-scroll.webp` | `1920x1200`, `780x1688`, `1600x4000` | `ots-scroll.webp` + `ots-mobile.webp` |
-| **04 Only Education** | `oe-desktop.webp`, `oe-mobile.webp`, `oe-scroll.webp`, `oe-screen-1..6.webp` | `1920x1200`, `780x1688`, `1600x4000`, `1280x800` | `oe-scroll.webp` + `oe-mobile.webp`; `oe-screen-1..6` retained for case study |
+| **01 The Kerala Table** | `kerala-desktop.webp`, `kerala-mobile.webp`, `kerala-scroll.webp` | `1920x1200`, `780x1688`, `1600x4000` | Hero banner + Experience gallery + Homepage card |
+| **02 Practice Architects** | `practice-desktop.webp`, `practice-mobile.webp`, `practice-scroll.webp` | `1920x1200`, `780x1688`, `1600x4000` | Hero banner + Experience gallery + Homepage card |
+| **03 Only Test Series** | `ots-desktop.webp`, `ots-mobile.webp`, `ots-scroll.webp` | `1920x1200`, `780x1688`, `1600x4000` | Hero banner + Experience gallery + Homepage card |
+| **04 Only Education** | `oe-desktop.webp`, `oe-mobile.webp`, `oe-scroll.webp`, `oe-screen-1..6.webp` | `1920x1200`, `780x1688`, `1600x4000`, `1280x800` | Recaptured header logo + Experience + 6-section module grid |
 
 ## 5. Process (`#process`, `src/content/process.ts`) & Contact (`#contact`, `src/content/contact.ts`)
 
@@ -68,10 +68,12 @@ All 18 WebP captures in `public/work/`:
 - **Prototype Form Behaviour**: Validates `name`, `email`, optional `type` (from `PROJECT_TYPES`), optional `budget`, and `desc` (`>= 10` trimmed chars) locally in React state with honest preview status (`"Your form has been validated. Message delivery is not connected in this preview."`), preserving form inputs and transmitting or storing nothing.
 - **Footer Social Links**: Rendered as non-link `[LinkedIn]`, `[GitHub]`, `[Instagram]` spans under `Social — links pending` until verified URLs are provided.
 
-## 6. Missing Assets & Pending Content Requirements
+## 6. Case Study Content Verification Checklist & Pending Items
 
-1. **About Section Portrait (`profile.portrait.src`)**: High-resolution `4:5` natural-light photograph still pending from owner (`portrait.src` remains `null` using approved `.portrait__frame` placeholder).
-2. **Only Education Navbar Logo (`public/work/oe-*.webp`)**: Top-left logo corner is blank in existing captures; requires recapture from `https://onlyeducation.in` without fabrication.
-3. **Yes It's Pawsible Real Assets**: Live domain URL, WebP captures, and confirmed brand palette.
-4. **Case Studies (`/work/[slug]`)**: Omitted until verified project outcomes, roles, and architecture notes are supplied.
-5. **Post-Homepage Polish**: Verified social URLs (`LinkedIn`, `GitHub`, `Instagram`), production form email delivery endpoint, and final SEO / Open Graph metadata & images.
+Publicly observable functionality is verified directly on live routes (`https://thekeralatable.com`, `https://practicearchitects.in`, `https://onlytestseries.com`, `https://onlyeducation.in`). The following owner-confirmed details remain open on our verification checklist:
+
+1. **Per-Project Responsibility Split (`confirmedRole`) & Tech Stack (`confirmedTechnologies`)**: Detailed breakdown of Ronit's exact design vs. frontend vs. backend vs. SEO duties and production stack across projects `01`–`04` (currently attributed strictly to portfolio records and observed live features).
+2. **Verified Outcomes & Client Testimonials (`verifiedOutcomes`)**: Quantitative results (traffic, conversions, revenue, Lighthouse scores) and client quotes are intentionally omitted until verified evidence is provided.
+3. **Yes It's Pawsible (`05`) Assets & Publication (`published: false`)**: Live URL, desktop/mobile/scroll screenshots, confirmed brand palette, and verified scope before enabling `/work/yes-its-pawsible`.
+4. **About Section Portrait (`profile.portrait.src`)**: High-resolution `4:5` natural-light photograph still pending from owner (`portrait.src` remains `null` using approved `.portrait__frame` placeholder).
+5. **Post-V2 Technical Integrations**: Verified social URLs (`LinkedIn`, `GitHub`, `Instagram`), contact form backend delivery endpoint, and Task 10 comprehensive SEO / canonical / Open Graph image generation.
