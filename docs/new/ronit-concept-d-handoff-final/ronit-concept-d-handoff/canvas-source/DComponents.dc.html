@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concept D — Component spec</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc5f02f2fe65893c3de4e33b9c1b17ae">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&amp;family=Manrope:wght@400..700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#101110}
+</style>
+</helmet>
+<div class="d" style="width: 1440px; height: 2600px; box-sizing: border-box; padding: 64px 80px; background: #101110; color: #F3F3EC; font-family: Manrope, 'Helvetica Neue', Arial, sans-serif; display: flex; flex-direction: column; gap: 56px; overflow: hidden">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid rgba(243,243,236,0.16)">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="label" style="color: #D2FA75">Concept D — Digital Craftsmanship</span>
+<h1 class="dsp" style="margin: 0; font-size: 64px; font-weight: 500; line-height: 1; letter-spacing: -0.045em">Component spec</h1>
+</div>
+<p class="label" style="margin: 0; max-width: 560px; text-align: right; color: rgba(243,243,236,0.7)">Live renders using concept-d.css · names map to Next.js components in the handoff README</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 56px; align-items: start">
+
+<div style="grid-column: 1 / span 7; display: flex; flex-direction: column; gap: 48px">
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 class="dsp" style="margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.02em">SiteNav · desktop</h2><span class="label" style="color: rgba(243,243,236,0.62)">≥700px</span></div>
+<div style="position: relative; padding: 0 20px 18px; background: #1A1B19; border-radius: 2px">
+<div class="nav__in">
+<a href="#" class="brand">ronit<i>.</i></a>
+<nav aria-label="Navigation example" class="nav__bar">
+<a href="#" class="nav__link is-active"><span class="dot" aria-hidden="true"></span><span class="roll"><span>Work</span><span aria-hidden="true">Work</span></span></a>
+<a href="#" class="nav__link"><span class="dot" aria-hidden="true"></span><span class="roll"><span>About</span><span aria-hidden="true">About</span></span></a>
+<a href="#" class="nav__link"><span class="dot" aria-hidden="true"></span><span class="roll"><span>Services</span><span aria-hidden="true">Services</span></span></a>
+<a href="#" class="btn btn--lime nav__cta">Let's Talk <span class="arr" aria-hidden="true">→</span></a>
+</nav>
+</div>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: rgba(243,243,236,0.8)">Sticky, zero-height wrapper so the hero runs under it. Bar: #181917 at 80% + 16px blur, 1px ivory 9% border, 4px radius. Links Space Grotesk 500 16px, 46px tall. States: hover rolls the label · active shows a 6px lime square · hides after 520px of downward scroll, returns on scroll up.</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 class="dsp" style="margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.02em">Buttons &amp; links</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+<a href="#" class="btn btn--lime">Explore My Work <span class="arr" aria-hidden="true">↓</span></a>
+<a href="#" class="btn btn--ghost">Start a Project</a>
+<a href="#" class="btn btn--ghost btn--sm">Live Website <span class="arr" aria-hidden="true">↗</span></a>
+<a href="#" class="btn btn--lime btn--sm">View Case Study <span class="arr" aria-hidden="true">→</span></a>
+<a href="#" class="link">Back to top ↑</a>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 18px; background: #D2FA75">
+<a href="#" class="btn btn--ink">Start a Project <span class="arr" aria-hidden="true">→</span></a>
+<span class="btn btn--ghost btn--sm" aria-disabled="true" style="color: #101110; border-color: rgba(16,17,16,0.5)">Disabled · 55%</span>
+<a href="#" class="btn btn--lime" style="outline: 2px solid #101110; outline-offset: 3px">Focus ring</a>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: rgba(243,243,236,0.8)">MagneticButton wraps any CTA. Heights 56 (default) · 48 (small) · 46 (nav) · 64 (form). 2px radius. Hover: lime → ivory, ghost fills ivory, arrow shifts 4px. Focus: 2px lime ring (ink on light sections), 3px offset.</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 class="dsp" style="margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.02em">ProjectCard · anatomy</h2>
+<div aria-hidden="true" style="display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); grid-template-rows: auto 170px; gap: 14px 22px; padding: 18px; background: #1E3326">
+<div style="grid-column: 1 / -1; display: flex; justify-content: space-between; padding-bottom: 10px; border-bottom: 1px solid rgba(243,238,223,0.22)"><span class="label" style="color: #F3EEDF"><span style="color: #D4AE5A">01</span> / 05 · Category</span><span class="label" style="color: rgba(243,238,223,0.8)">domain</span></div>
+<div style="display: flex; flex-direction: column; justify-content: space-between"><div><span class="dsp" style="display: block; font-size: 24px; font-weight: 500; color: #F3EEDF">Project name</span><span style="display: block; margin-top: 6px; height: 8px; width: 80%; background: rgba(243,238,223,0.3)"></span><span style="display: block; margin-top: 6px; height: 8px; width: 60%; background: rgba(243,238,223,0.3)"></span></div><div style="display: flex; gap: 6px"><span style="width: 56px; height: 18px; border: 1px solid rgba(243,238,223,0.4)"></span><span style="width: 44px; height: 18px; border: 1px solid rgba(243,238,223,0.4)"></span></div></div>
+<div style="position: relative"><div style="position: absolute; inset: 0 13% 0 0; border: 1px solid rgba(243,238,223,0.7)"></div><div style="position: absolute; right: 0; bottom: 0; height: 78%; aspect-ratio: 390 / 844; border: 1px solid #D4AE5A; background: #1E3326"></div></div>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: rgba(243,243,236,0.8)">Same structure for all five: header bar (01 / 05 · category · domain) → name + one-line description → "Inside the site" chips (features seen on the live site, not claims about Ronit's role) → View Case Study (solid) + Visit Live Website (outline) → large desktop capture with the phone capture overlapping. Background = the client's brand colour; text and buttons switch to ink on light or orange cards. 2px radius, no decoration.</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 class="dsp" style="margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.02em">ContactForm fields</h2>
+<div class="lime" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 28px; background: #D2FA75; color: #101110">
+<div class="fld"><label for="cx-1" class="label"><span>Name</span><span>Required</span></label><input id="cx-1" type="text" value="Asha"></div>
+<div class="fld"><label for="cx-2" class="label"><span>Email</span><span>Focus</span></label><input id="cx-2" type="email" value="asha@" style="outline: 2px solid #101110; outline-offset: 4px; border-bottom-color: #101110"></div>
+<div class="fld"><label for="cx-3" class="label"><span>Email</span><span>Error</span></label><input id="cx-3" type="email" value="asha@" aria-invalid="true" aria-describedby="cx-3e"><span id="cx-3e" class="err">Please add an email address Ronit can reply to.</span></div>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: rgba(243,243,236,0.8)">Underline fields on lime: 54px min height, Manrope 500 20px, 2px ink-40% rule → solid ink on hover/focus, error #7A0E0E with message below. Fields: name*, email*, project type, budget (optional, free text — no invented price bands), description*. Submit shows inline errors or a success panel; the "Prototype" note stays until the form is wired up.</p>
+</section>
+</div>
+
+<div style="grid-column: 9 / span 4; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 class="dsp" style="margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.02em">MobileMenu</h2><span class="label" style="color: rgba(243,243,236,0.62)">≤699px</span></div>
+<div style="width: 100%; max-width: 390px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #1A1B19">
+<span class="brand" style="font-size: 28px">ronit<i>.</i></span>
+<div class="nav__bar" style="padding: 4px"><a href="#" class="btn btn--lime nav__cta" style="font-size: 15px; padding: 0 14px">Let's Talk</a><button type="button" class="nav__menu" style="display: inline-flex" aria-expanded="false"><span class="burger" aria-hidden="true"><i></i><i></i></span>Menu</button></div>
+</div>
+<div class="menu is-open" role="group" aria-label="Open menu example" style="position: relative; inset: auto; z-index: 1; height: 560px; padding: 18px 20px 24px; border: 1px solid rgba(243,243,236,0.12)">
+<div class="menu__top"><span class="brand" style="font-size: 28px">ronit<i>.</i></span><button type="button" class="menu__close">Close <span aria-hidden="true">✕</span></button></div>
+<ul class="menu__list">
+<li><a href="#" class="menu__item" style="font-size: 44px"><span class="label">01</span>Work</a></li>
+<li><a href="#" class="menu__item" style="font-size: 44px"><span class="label">02</span>About</a></li>
+<li><a href="#" class="menu__item" style="font-size: 44px"><span class="label">03</span>Services</a></li>
+<li><a href="#" class="menu__item" style="font-size: 44px"><span class="label">04</span>Let's Talk</a></li>
+</ul>
+<div class="menu__foot"><span class="label subtle">Start a project</span><a href="#">ronit.khorjuvekar04@gmail.com</a></div>
+</div>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: rgba(243,243,236,0.8)">Full-screen dialog (aria-modal). Opens with a clip-path wipe, links rise in sequence. Focus moves to Close, Esc or any link closes and focus returns to Menu. "Let's Talk" stays visible in the bar for one-tap enquiries.</p>
+</div>
+
+<div style="grid-column: 1 / span 7; display: flex; flex-direction: column; gap: 16px">
+<h2 class="dsp" style="margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.02em">DeviceFrame · browser &amp; phone</h2>
+<div style="display: flex; gap: 28px; align-items: flex-end">
+<div class="browser" style="position: relative; width: 560px; flex: none"><div class="browser__bar"><span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="browser__url">thekeralatable.com</span></div><div class="browser__view"><img src="/_blob/8160a9c7455e0b6b976052c8513f3b1a" alt="The Kerala Table desktop capture"></div></div>
+<div class="phone" style="position: relative; width: 170px; flex: none"><img src="/_blob/3fd1d279c9cda6206aed519b8c338ff9" alt="The Kerala Table mobile capture"></div>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: rgba(243,243,236,0.8)">Browser: 34px bar, three 8px dots, URL in Plex Mono 12, viewport 16:10, 8px radius. Phone: 390:844 ratio, 6px #1C1D1B bezel, 30px radius. Both use the frame shadow. Screenshots: desktop 1440×900 @2x (also a 1440×3600 tall capture for hover-scroll) and mobile 390×844 @2x. Pending projects use the hatched placeholder with the same ratios.</p>
+</div>
+
+<div style="grid-column: 9 / span 4; display: flex; flex-direction: column; gap: 16px">
+<h2 class="dsp" style="margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.02em">ProjectStack · choreography</h2>
+<div aria-hidden="true" style="position: relative; height: 230px; background: #181917">
+<div style="position: absolute; left: 13%; right: 13%; top: 24px; height: 150px; background: #1E3326; transform: scale(0.93); transform-origin: 50% 0"><div style="position: absolute; inset: 0; background: rgba(5,5,5,0.5)"></div></div>
+<div style="position: absolute; left: 13%; right: 13%; top: 38px; height: 150px; background: #ECEBE7; transform: scale(0.95); transform-origin: 50% 0"><div style="position: absolute; inset: 0; background: rgba(5,5,5,0.42)"></div></div>
+<div style="position: absolute; left: 13%; right: 13%; top: 52px; height: 150px; background: #3337B4; display: flex; align-items: flex-start; padding: 10px"><span class="label" style="color: #F5F5FF"><span style="color: #F6CB72">03</span> / 05 — on top</span></div>
+<span class="label" style="position: absolute; right: 8px; top: 24px; color: #D2FA75">+14px edge</span>
+</div>
+<dl style="margin: 0; display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px 12px; font-size: 14.5px; line-height: 1.5">
+<dt class="label" style="color: rgba(243,243,236,0.62)">Size</dt><dd style="margin: 0">Width = content column (~89% at 1440). Height clamp(540px, 80vh, 800px).</dd>
+<dt class="label" style="color: rgba(243,243,236,0.62)">Sticky</dt><dd style="margin: 0">Each &lt;li&gt; sticky at clamp(84px, 9vh, 120px) + 14px × index. Gap clamp(96px, 20vh, 220px) = scroll per card.</dd>
+<dt class="label" style="color: rgba(243,243,236,0.62)">Depth</dt><dd style="margin: 0">Card below: scale 1 → 0.95, shade 0 → 42% black. Each deeper card: −1.6% scale, +8% shade.</dd>
+<dt class="label" style="color: rgba(243,243,236,0.62)">Mobile</dt><dd style="margin: 0">Single column, auto height. Sticky (top 72px, 8px edge, scale 0.97) only when every card fits the screen; otherwise a normal list.</dd>
+<dt class="label" style="color: rgba(243,243,236,0.62)">Fallback</dt><dd style="margin: 0">No JS: cards still stack via CSS sticky. Reduced motion or short screens: plain list, no sticky.</dd>
+</dl>
+</div>
+
+<div style="grid-column: 1 / span 7; display: flex; flex-direction: column; gap: 16px">
+<h2 class="dsp" style="margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.02em">ServiceRow</h2>
+<div style="border-bottom: 1px solid rgba(243,243,236,0.16)">
+<button type="button" class="srow is-on" aria-pressed="true"><span class="label srow__n">05</span><span class="srow__t">Full-Stack Web Applications</span><span class="srow__d">Custom tools such as dashboards, portals and booking systems, from database to screen.</span></button>
+<button type="button" class="srow" aria-pressed="false"><span class="label srow__n">06</span><span class="srow__t">AI Integration &amp; Automation</span><span class="srow__d">Practical AI that answers, sorts or drafts for you, connected to tools you already use.</span></button>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: rgba(243,243,236,0.8)">A button with aria-pressed. Grid: 56px number · title · plain-language description. Selected: ivory title nudged 12px, lime number, dashed lime curves (canvas overlay) to its tools. Hover, focus and tap all select. ≤699px: no side panel — a "Typical tools" line appears inside each row.</p>
+</div>
+
+<div style="grid-column: 9 / span 4; display: flex; flex-direction: column; gap: 16px">
+<h2 class="dsp" style="margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -0.02em">ToolItem</h2>
+<ul style="margin: 0; padding: 0; list-style: none">
+<li class="tool is-on"><span class="tool__name"><i aria-hidden="true"></i>Node.js</span><span class="tool__desc">The engine behind forms, logins, payments and integrations.</span></li>
+<li class="tool"><span class="tool__name"><i aria-hidden="true"></i>Technical SEO</span><span class="tool__desc">Helping Google find, read and rank your site.</span></li>
+</ul>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: rgba(243,243,236,0.8)">2px rail on the left is the connection port. On: ivory name, lime square, lime rail. Off: name at 62%, description stays readable (10:1). Panel is sticky at 104px and labelled "Illustrative only".</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2600}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

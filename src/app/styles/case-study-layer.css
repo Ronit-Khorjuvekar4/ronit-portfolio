@@ -1,0 +1,2 @@
+/* Case Study & 404 styles scoped strictly under @layer components for nested route bundle splitting. */
+@import "./concept-d-case-study.css" layer(components);

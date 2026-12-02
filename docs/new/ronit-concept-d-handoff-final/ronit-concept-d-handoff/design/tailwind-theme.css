@@ -1,0 +1,51 @@
+/* RONIT — Concept D · Tailwind CSS v4 theme (CSS-first config), generated from design/tokens.json.
+   Paste into your global stylesheet after `@import "tailwindcss";` — nextjs-reference/app/globals.css already does.
+   This only exposes the approved tokens as utilities (bg-ink, text-lime, font-display, ease-out-d, tab:, desk: …).
+   The approved look itself comes from concept-d.css + concept-d-work.css, imported into @layer components.
+   Do not add colours, sizes or easings that are not in tokens.json. */
+
+@theme {
+  /* colour */
+  --color-ink: #101110;
+  --color-ink-raised: #181917;
+  --color-surface: #222420;
+  --color-ivory: #F3F3EC;
+  --color-ivory-deep: #E6E5DC;
+  --color-lime: #D2FA75;
+  --color-error: #7A0E0E;
+  --color-on-ink-muted: rgb(243 243 236 / 0.76);
+  --color-on-ink-subtle: rgb(243 243 236 / 0.62);
+  --color-on-ink-line: rgb(243 243 236 / 0.16);
+  --color-on-ivory-muted: #44453E;
+
+  /* type — the families come from next/font CSS variables (see app/layout.tsx in README §3) */
+  --font-display: var(--font-space-grotesk), "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-manrope), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, Menlo, Consolas, monospace;
+  --text-hero: clamp(52px, 9.8vw, 140px);
+  --text-display: clamp(44px, 7.4vw, 108px);
+  --text-h3: clamp(30px, 3.3vw, 48px);
+  --text-lead: clamp(19px, 1.55vw, 22px);
+  --text-label: 13px;
+
+  /* layout */
+  --breakpoint-tab: 700px;
+  --breakpoint-desk: 1100px;
+  --container-page: 1440px;
+  --spacing-page: clamp(20px, 5.6vw, 80px);
+  --spacing-section: clamp(96px, 10.5vw, 152px);
+
+  /* shape */
+  --radius-ui: 2px;
+  --radius-group: 4px;
+  --radius-frame: 8px;
+  --radius-phone: 30px;
+
+  /* motion */
+  --ease-out-d: cubic-bezier(.16, .84, .2, 1);
+  --ease-inout-d: cubic-bezier(.7, 0, .2, 1);
+  --ease-scroll-d: cubic-bezier(.45, 0, .55, 1);
+}
+
+/* Per-card brand colours stay as CSS variables on each card (.scard--kerala … .scard--paws in concept-d-work.css):
+   --c-bg, --c-fg, --c-muted, --c-line, --c-accent. Values: design/tokens.json → projectCards. */

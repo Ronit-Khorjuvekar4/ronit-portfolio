@@ -1,33 +1,40 @@
-import { Footer } from "@/components/layout/Footer";
-import { Navbar } from "@/components/layout/Navbar";
-import { About } from "@/components/sections/About";
-import { CapabilityMarquee } from "@/components/sections/CapabilityMarquee";
-import { Contact } from "@/components/sections/Contact";
-import { FAQ } from "@/components/sections/FAQ";
-import { Hero } from "@/components/sections/Hero";
-import { Process } from "@/components/sections/Process";
-import { Projects } from "@/components/sections/Projects";
-import { Services } from "@/components/sections/Services";
-import { WhyWorkWithMe } from "@/components/sections/WhyWorkWithMe";
-import { ScrollToTop } from "@/components/ui/ScrollToTop";
+// RONIT — Concept D · homepage (Task 07: complete Concept D visual homepage).
+import type { Metadata } from 'next';
+import { Hero } from '@/components/hero/Hero';
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import { SiteNav } from '@/components/layout/SiteNav';
+import { About } from '@/components/sections/About';
+import { Contact } from '@/components/sections/Contact';
+import { Playground } from '@/components/sections/Playground';
+import { Process } from '@/components/sections/Process';
+import { Services } from '@/components/sections/Services';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { SelectedWork } from '@/components/work/SelectedWork';
+import { buildHomeMetadata } from '@/lib/seo/metadata';
+import { buildHomeStructuredData } from '@/lib/seo/structured-data';
+
+export function generateMetadata(): Metadata {
+  return buildHomeMetadata();
+}
 
 export default function Home() {
   return (
     <>
-      <Navbar />
+      <JsonLd data={buildHomeStructuredData()} />
+      <a className="skip" href="#work">
+        Skip to selected work
+      </a>
+      <SiteNav />
       <main>
         <Hero />
-        <CapabilityMarquee />
-        <Services />
+        <SelectedWork />
         <About />
-        <Projects />
+        <Services />
+        <Playground />
         <Process />
-        <WhyWorkWithMe />
-        <FAQ />
         <Contact />
       </main>
-      <Footer />
-      <ScrollToTop />
+      <SiteFooter />
     </>
   );
 }

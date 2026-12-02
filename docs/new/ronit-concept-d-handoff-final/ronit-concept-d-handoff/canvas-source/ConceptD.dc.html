@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concept D — Digital Craftsmanship — Homepage</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc5f02f2fe65893c3de4e33b9c1b17ae">
+<link rel="stylesheet" href="/_blob/64c6f2684dbcf83234b154df7cc0d74f">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&amp;family=Manrope:wght@400..700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div ref="{{rootRef}}" class="{{rootCls}}" style="font-family: Manrope, 'Helvetica Neue', Arial, sans-serif; color: #F3F3EC">
+<a class="skip" href="#work">Skip to selected work</a>
+
+<header class="{{navCls}}">
+<div class="wrap nav__in">
+<a href="#top" class="brand" aria-label="ronit — back to top">ronit<i>.</i></a>
+<nav aria-label="Primary" class="nav__bar">
+<a href="#work" class="{{nl.work}}"><span class="dot" aria-hidden="true"></span><span class="roll"><span>Work</span><span aria-hidden="true">Work</span></span></a>
+<a href="#about" class="{{nl.about}}"><span class="dot" aria-hidden="true"></span><span class="roll"><span>About</span><span aria-hidden="true">About</span></span></a>
+<a href="#services" class="{{nl.services}}"><span class="dot" aria-hidden="true"></span><span class="roll"><span>Services</span><span aria-hidden="true">Services</span></span></a>
+<a href="#contact" class="btn btn--lime nav__cta mag" onMouseMove="{{mag}}" onMouseLeave="{{magOut}}">Let's Talk <span class="arr" aria-hidden="true">→</span></a>
+<button ref="{{menuBtnRef}}" type="button" class="nav__menu" aria-expanded="{{menuOpen}}" aria-controls="d-menu" onClick="{{openMenu}}"><span class="burger" aria-hidden="true"><i></i><i></i></span>Menu</button>
+</nav>
+</div>
+</header>
+
+<div id="d-menu" class="{{menuCls}}" role="dialog" aria-modal="true" aria-label="Site menu" onKeyDown="{{menuKey}}">
+<div class="menu__top">
+<span class="brand">ronit<i>.</i></span>
+<button ref="{{closeRef}}" type="button" class="menu__close" onClick="{{closeMenu}}">Close <span aria-hidden="true">✕</span></button>
+</div>
+<ul class="menu__list">
+<li><a href="#work" class="menu__item" onClick="{{navClose}}"><span class="label">01</span><span class="roll"><span>Work</span><span aria-hidden="true">Work</span></span></a></li>
+<li><a href="#about" class="menu__item" onClick="{{navClose}}"><span class="label">02</span><span class="roll"><span>About</span><span aria-hidden="true">About</span></span></a></li>
+<li><a href="#services" class="menu__item" onClick="{{navClose}}"><span class="label">03</span><span class="roll"><span>Services</span><span aria-hidden="true">Services</span></span></a></li>
+<li><a href="#contact" class="menu__item" onClick="{{navClose}}"><span class="label">04</span><span class="roll"><span>Let's Talk</span><span aria-hidden="true">Let's Talk</span></span></a></li>
+</ul>
+<div class="menu__foot">
+<span class="label subtle">Start a project</span>
+<a href="mailto:ronit.khorjuvekar04@gmail.com">ronit.khorjuvekar04@gmail.com</a>
+<span class="label subtle">Mumbai, India · {{clock}} IST</span>
+</div>
+</div>
+
+<main>
+<section id="top" class="hero" aria-label="Introduction" onPointerMove="{{heroMove}}" onPointerLeave="{{heroLeave}}">
+<canvas ref="{{heroRef}}" class="hero__sculpt" aria-hidden="true"></canvas>
+<div class="wrap hero__body">
+<div class="hero__id" data-knock="1">
+<p class="hero__name">Ronit Khorjuvekar</p>
+<p class="hero__role">Creative Full-Stack Developer</p>
+<div class="hero__facts label">
+<span>4+ years of software development</span>
+<span>Mumbai, India · {{clock}} IST</span>
+<span><span class="on">●</span> Available for freelance projects</span>
+</div>
+</div>
+<div class="hero__fig label" data-knock="1">
+<span>Fig. 01 — {{formName}} ribbon</span>
+<span>Generated live in code</span>
+<button type="button" class="pause" aria-pressed="{{paused}}" onClick="{{togglePause}}">{{pauseLabel}}</button>
+</div>
+<h1 class="hero__title">
+<span class="ln"><span data-knock="1" style="animation-delay: .15s">I build</span></span>
+<span class="ln ln--r"><span data-knock="1" style="animation-delay: .28s">websites</span></span>
+<span class="ln"><span data-knock="1" style="animation-delay: .41s">with <span class="{{hlCls}}">character</span>.</span></span>
+</h1>
+<div class="hero__foot">
+<p class="hero__lead">Creative full-stack developer building distinctive websites, powerful web applications and intelligent automations for ambitious businesses.</p>
+<div class="hero__ctas">
+<a href="#work" class="btn btn--lime mag" onMouseMove="{{mag}}" onMouseLeave="{{magOut}}">Explore My Work <span class="arr" aria-hidden="true">↓</span></a>
+<a href="#contact" class="btn btn--ghost mag" onMouseMove="{{mag}}" onMouseLeave="{{magOut}}">Start a Project</a>
+</div>
+</div>
+</div>
+</section>
+
+<section id="work" class="work" aria-labelledby="work-h">
+<div class="wrap sec-head">
+<h2 id="work-h" class="sec-head__title"><span class="mline"><span>Less talking.</span></span><span class="mline"><span class="dim">More building.</span></span></h2>
+<div class="sec-head__aside">
+<span class="label lime-t">(01) Selected work</span>
+<p>Five projects, one at a time. Keep scrolling to move through them — hover a screenshot to scroll the real site.</p>
+</div>
+</div>
+
+<div class="wrap">
+<div ref="{{stackBoxRef}}" class="{{stackCls}}">
+<div class="stack__rail" aria-hidden="true">
+<div class="stack__rail-in"><span class="stack__now">{{curLabel}}</span><span class="stack__track"><span ref="{{fillRef}}" class="stack__fill"></span></span><span>05</span></div>
+</div>
+<ol ref="{{stackListRef}}" class="stack__list" aria-label="Selected projects">
+
+<li class="stack__slot">
+<article class="scard scard--kerala" aria-labelledby="w1-t" onFocus="{{cardFocus.c0}}">
+<div class="scard__shade" aria-hidden="true"></div>
+<header class="scard__top">
+<div class="scard__meta"><span class="scard__count"><b>01</b> / 05</span><span class="scard__cat">Hospitality / Brand Website</span></div>
+<span class="scard__domain">thekeralatable.com</span>
+</header>
+<div class="scard__text">
+<div class="scard__intro"><h3 id="w1-t" class="scard__title">The Kerala Table</h3><p class="scard__desc">Brand website for an authentic Kerala restaurant in Vashi, Navi Mumbai.</p></div>
+<div class="scard__foot">
+<div><span class="scard__label">Inside the site</span><ul class="chips"><li class="chip">Brand website</li><li class="chip">Menu</li><li class="chip">Table reservations</li><li class="chip">Story &amp; gallery</li></ul></div>
+<div class="scard__ctas"><a class="sbtn sbtn--solid" href="#">View Case Study <span class="arr" aria-hidden="true">→</span></a><a class="sbtn sbtn--line" href="https://thekeralatable.com" target="_blank" rel="noopener">Visit Live Website <span class="arr" aria-hidden="true">↗</span></a></div>
+</div>
+</div>
+<div class="scard__media">
+<div class="scard__browser"><div class="scard__bar"><span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="scard__url">thekeralatable.com</span></div><div class="scard__view"><img class="scrolls" src="/_blob/bb004c8418e3bf5b2fb0d94bf53a9106" alt="The Kerala Table website on desktop: homepage with the restaurant interior" loading="lazy"></div></div>
+<div class="scard__phone"><img src="/_blob/3fd1d279c9cda6206aed519b8c338ff9" alt="The Kerala Table website on a phone" loading="lazy"></div>
+<span class="scard__hint" aria-hidden="true">Hover to scroll the live capture</span>
+</div>
+</article>
+</li>
+
+<li class="stack__slot">
+<article class="scard scard--practice" aria-labelledby="w2-t" onFocus="{{cardFocus.c1}}">
+<div class="scard__shade" aria-hidden="true"></div>
+<header class="scard__top">
+<div class="scard__meta"><span class="scard__count"><b>02</b> / 05</span><span class="scard__cat">Architecture / Portfolio Website</span></div>
+<span class="scard__domain">practicearchitects.in</span>
+</header>
+<div class="scard__text">
+<div class="scard__intro"><h3 id="w2-t" class="scard__title">Practice Architects</h3><p class="scard__desc">Portfolio for a multidisciplinary studio working across architecture, interiors, planning and landscape.</p></div>
+<div class="scard__foot">
+<div><span class="scard__label">Inside the site</span><ul class="chips"><li class="chip">Portfolio website</li><li class="chip">Four disciplines</li><li class="chip">Project gallery</li><li class="chip">Competitions</li></ul></div>
+<div class="scard__ctas"><a class="sbtn sbtn--solid" href="#">View Case Study <span class="arr" aria-hidden="true">→</span></a><a class="sbtn sbtn--line" href="https://practicearchitects.in" target="_blank" rel="noopener">Visit Live Website <span class="arr" aria-hidden="true">↗</span></a></div>
+</div>
+</div>
+<div class="scard__media">
+<div class="scard__browser"><div class="scard__bar"><span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="scard__url">practicearchitects.in</span></div><div class="scard__view"><img class="scrolls" src="/_blob/652d9962477069d59106cb81bf556a12" alt="Practice Architects website on desktop: studio introduction" loading="lazy"></div></div>
+<div class="scard__phone"><img src="/_blob/a86741c6426b2a3b9769a197aa079232" alt="Practice Architects website on a phone" loading="lazy"></div>
+<span class="scard__hint" aria-hidden="true">Hover to scroll the live capture</span>
+</div>
+</article>
+</li>
+
+<li class="stack__slot">
+<article class="scard scard--ots" aria-labelledby="w3-t" onFocus="{{cardFocus.c2}}">
+<div class="scard__shade" aria-hidden="true"></div>
+<header class="scard__top">
+<div class="scard__meta"><span class="scard__count"><b>03</b> / 05</span><span class="scard__cat">EdTech / Web Application</span></div>
+<span class="scard__domain">onlytestseries.com</span>
+</header>
+<div class="scard__text">
+<div class="scard__intro"><h3 id="w3-t" class="scard__title">Only Test Series</h3><p class="scard__desc">Practice-test platform for students preparing for NEET UG, JEE Main and MHT CET.</p></div>
+<div class="scard__foot">
+<div><span class="scard__label">Inside the site</span><ul class="chips"><li class="chip">Web application</li><li class="chip">Chapter &amp; mock tests</li><li class="chip">Previous-year papers</li><li class="chip">Result reports</li></ul></div>
+<div class="scard__ctas"><a class="sbtn sbtn--solid" href="#">View Case Study <span class="arr" aria-hidden="true">→</span></a><a class="sbtn sbtn--line" href="https://onlytestseries.com" target="_blank" rel="noopener">Visit Live Website <span class="arr" aria-hidden="true">↗</span></a></div>
+</div>
+</div>
+<div class="scard__media">
+<div class="scard__browser"><div class="scard__bar"><span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="scard__url">onlytestseries.com</span></div><div class="scard__view"><img class="scrolls" src="/_blob/09d0bae9eaad5e9dc21a6f28f231a4b8" alt="Only Test Series website on desktop: practice tests for NEET UG, JEE Main and MHT CET" loading="lazy"></div></div>
+<div class="scard__phone"><img src="/_blob/4e9507359ef0593e2572904c882f346a" alt="Only Test Series on a phone" loading="lazy"></div>
+<span class="scard__hint" aria-hidden="true">Hover to scroll the live capture</span>
+</div>
+</article>
+</li>
+
+<li class="stack__slot">
+<article class="scard scard--oe" aria-labelledby="w4-t" onFocus="{{cardFocus.c3}}">
+<div class="scard__shade" aria-hidden="true"></div>
+<header class="scard__top">
+<div class="scard__meta"><span class="scard__count"><b>04</b> / 05</span><span class="scard__cat">Education / Dynamic Website</span></div>
+<span class="scard__domain">onlyeducation.in</span>
+</header>
+<div class="scard__text">
+<div class="scard__intro"><h3 id="w4-t" class="scard__title">Only Education</h3><p class="scard__desc">Education platform covering colleges, exams, admissions and study abroad — across engineering, medical, dental, MBA, design, law and media.</p></div>
+<div class="scard__foot">
+<div><span class="scard__label">Inside the site</span><ul class="chips"><li class="chip">Dynamic website</li><li class="chip">College rankings</li><li class="chip">Exam test series</li><li class="chip">Study abroad</li><li class="chip">News</li></ul></div>
+<div class="scard__ctas"><a class="sbtn sbtn--solid" href="#">View Case Study <span class="arr" aria-hidden="true">→</span></a><a class="sbtn sbtn--line" href="https://onlyeducation.in" target="_blank" rel="noopener">Visit Live Website <span class="arr" aria-hidden="true">↗</span></a></div>
+</div>
+</div>
+<div class="scard__media">
+<div class="scard__browser"><div class="scard__bar"><span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="scard__url">onlyeducation.in</span></div><div class="scard__view"><img class="scrolls" src="/_blob/f0ec599b81f092c69464c6f692f67888" alt="Only Education website on desktop: college search, test series and rankings" loading="lazy"></div></div>
+<div class="scard__phone"><img src="/_blob/7954c404094e737bbc0b84965f98714e" alt="Only Education on a phone" loading="lazy"></div>
+<span class="scard__hint" aria-hidden="true">Hover to scroll the live capture</span>
+</div>
+</article>
+</li>
+
+<li class="stack__slot">
+<article class="scard scard--paws" aria-labelledby="w5-t" onFocus="{{cardFocus.c4}}">
+<div class="scard__shade" aria-hidden="true"></div>
+<header class="scard__top">
+<div class="scard__meta"><span class="scard__count"><b>05</b> / 05</span><span class="scard__cat">Service Business Website</span></div>
+<span class="scard__domain">URL pending confirmation</span>
+</header>
+<div class="scard__text">
+<div class="scard__intro"><h3 id="w5-t" class="scard__title">Yes It's Pawsible</h3><p class="scard__desc">Website for a pet-services brand. Launching soon — real screenshots appear here once the URL is confirmed.</p></div>
+<div class="scard__foot">
+<div><span class="scard__label">Project type</span><ul class="chips"><li class="chip">Service business website</li><li class="chip">Pet services</li></ul></div>
+<div class="scard__ctas"><a class="sbtn sbtn--solid" href="#">View Case Study <span class="arr" aria-hidden="true">→</span></a><span class="sbtn sbtn--line" aria-disabled="true">Live website — URL pending</span></div>
+</div>
+</div>
+<div class="scard__media">
+<div class="scard__browser"><div class="scard__bar"><span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="scard__url">URL pending confirmation</span></div><div class="scard__view"><div class="ph"><span class="label">Screenshot pending</span><strong>Yes It's Pawsible</strong><span class="label">Desktop capture · 1440 × 900</span></div></div></div>
+<div class="scard__phone"><div class="ph"><span class="label">Pending</span><span class="label">390 × 844</span></div></div>
+</div>
+</article>
+</li>
+</ol>
+</div>
+</div>
+
+<div class="wrap">
+<div class="work__cta">
+<p>Have a project like these in mind?</p>
+<a href="#contact" class="btn btn--lime mag" onMouseMove="{{mag}}" onMouseLeave="{{magOut}}">Start a Project <span class="arr" aria-hidden="true">→</span></a>
+</div>
+</div>
+</section>
+
+<section id="about" class="about light" aria-labelledby="about-h">
+<div class="wrap">
+<div class="rail-head">
+<span class="label">(02) About</span>
+<h2 id="about-h"><span class="mline"><span>Curious by nature.</span></span><span class="mline"><span><b>Creative by choice.</b></span></span></h2>
+</div>
+<div class="about__body">
+<figure class="portrait rv">
+<span class="cm cm--tl" aria-hidden="true"></span><span class="cm cm--tr" aria-hidden="true"></span><span class="cm cm--bl" aria-hidden="true"></span><span class="cm cm--br" aria-hidden="true"></span>
+<div class="portrait__frame"><span class="label">Portrait placeholder</span><span class="label">4 : 5 · natural light · off-camera gaze</span></div>
+<figcaption class="label">Ronit Khorjuvekar — Mumbai</figcaption>
+</figure>
+<div class="about__text">
+<p class="about__lead">Hey, I'm Ronit Khorjuvekar, a creative full-stack developer with over four years of experience building websites, digital platforms and intelligent solutions.</p>
+<p class="about__p">I bring together thoughtful design, modern development and creative technology to build experiences that look distinctive and work beautifully.</p>
+<ol class="principles" aria-label="How I work">
+<li><span class="label">i — Listen</span><h3>Business first</h3><p>Every build starts with your goals, your customers and your content.</p></li>
+<li><span class="label">ii — Shape</span><h3>A point of view</h3><p>A look that belongs to your brand, not to a template.</p></li>
+<li><span class="label">iii — Build</span><h3>Made to last</h3><p>Clean, fast and accessible, so the site keeps growing with you.</p></li>
+</ol>
+</div>
+<div class="statement">
+<p><span class="mline"><span>Beautiful on the outside.</span></span><span class="mline"><span><b>Powerful under the hood.</b></span></span></p>
+<div class="exp"><p class="exp__n">4+</p><p class="label exp__l">Years of software<br>development</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="services" class="svc" aria-labelledby="svc-h">
+<div class="wrap">
+<div class="sec-head">
+<h2 id="svc-h" class="sec-head__title"><span class="mline"><span>Good ideas deserve</span></span><span class="mline"><span class="dim">great websites.</span></span></h2>
+<div class="sec-head__aside">
+<span class="label lime-t">(03) Services</span>
+<p>Six ways to work together. Select a service to see the tools it usually involves — explained in plain words.</p>
+</div>
+</div>
+<div ref="{{svcBoxRef}}" class="svc__body">
+<canvas ref="{{svcCvRef}}" class="svc__map" aria-hidden="true"></canvas>
+<div class="svc__list" role="group" aria-label="Services">
+<sc-for list="{{services}}" as="s" hint-placeholder-count="6">
+<button type="button" class="{{s.cls}}" data-svc="{{s.i}}" aria-pressed="{{s.on}}" onClick="{{s.pick}}" onMouseEnter="{{s.pick}}" onFocus="{{s.pick}}">
+<span class="label srow__n">{{s.n}}</span>
+<span class="srow__t">{{s.t}}</span>
+<span class="srow__d">{{s.d}}</span>
+<span class="label srow__tools">Typical tools: {{s.tools}}</span>
+</button>
+</sc-for>
+</div>
+<aside class="tools" aria-labelledby="tools-h">
+<div class="tools__head"><span id="tools-h" class="label subtle">Typical tools for</span><strong aria-live="polite">{{activeSvc}}</strong></div>
+<ul>
+<sc-for list="{{tools}}" as="tl" hint-placeholder-count="6">
+<li class="{{tl.cls}}" data-tool="{{tl.i}}"><span class="tool__name"><i aria-hidden="true"></i>{{tl.name}}</span><span class="tool__desc">{{tl.desc}}</span></li>
+</sc-for>
+</ul>
+<p class="tools__note">Illustrative only — every project gets the tools that fit it.</p>
+</aside>
+</div>
+</div>
+</section>
+
+<section id="lab" class="lab" aria-labelledby="lab-h">
+<div class="wrap">
+<div class="sec-head">
+<h2 id="lab-h" class="sec-head__title"><span class="mline"><span>Because the web should</span></span><span class="mline"><span class="dim">never be boring.</span></span></h2>
+<div class="sec-head__aside">
+<span class="label lime-t">(04) Playground</span>
+<p>Two small experiments, both written from scratch in code. They're here to be played with.</p>
+</div>
+</div>
+<div class="lab__grid">
+<div class="xp xp--geo">
+<div class="xp__stage" onPointerMove="{{labMove}}" onPointerLeave="{{labLeave}}">
+<canvas ref="{{labRef}}" role="img" aria-label="{{labAria}}"></canvas>
+<span class="label xp__tag">Experiment 01</span>
+<span class="label xp__hint">{{labReadout}}</span>
+</div>
+<div class="xp__meta"><h3 class="xp__title">Geometry Lab</h3><p class="xp__desc">The hero sculpture, opened up. Change its form, twist and width, then push it around with your cursor or finger.</p></div>
+<div class="controls">
+<div class="ctl"><span id="geo-form" class="label">Form</span><div class="seg" role="group" aria-labelledby="geo-form"><sc-for list="{{forms}}" as="f" hint-placeholder-count="3"><button type="button" aria-pressed="{{f.on}}" onClick="{{f.pick}}">{{f.label}}</button></sc-for></div></div>
+<div class="ctl ctl--range"><label for="geo-tw" class="label"><span>Twist</span><span>{{twist}}</span></label><input id="geo-tw" type="range" min="0" max="8" step="1" value="{{twist}}" onChange="{{setTwist}}"></div>
+<div class="ctl ctl--range"><label for="geo-wd" class="label"><span>Width</span><span>{{width}}</span></label><input id="geo-wd" type="range" min="10" max="90" step="5" value="{{width}}" onChange="{{setWidth}}"></div>
+<button type="button" class="ghost-sm" onClick="{{labReset}}">Reset</button>
+</div>
+</div>
+<div class="xp xp--type">
+<div class="xp__stage" onPointerMove="{{partMove}}" onPointerLeave="{{partLeave}}">
+<canvas ref="{{partRef}}" role="img" aria-label="{{partAria}}"></canvas>
+<span class="label xp__tag">Experiment 02</span>
+<span class="label xp__hint">{{pcount}} particles</span>
+</div>
+<div class="xp__meta"><h3 class="xp__title">Kinetic Type</h3><p class="xp__desc">Your words, rebuilt from particles. Type something, choose a force, then move through it.</p></div>
+<div class="controls">
+<div class="ctl" style="flex: 1 1 200px"><label for="kt-text" class="label"><span>Your words</span><span>{{plen}}/18</span></label><input id="kt-text" type="text" maxlength="18" value="{{ptext}}" onChange="{{setPtext}}"></div>
+<div class="ctl"><span id="kt-force" class="label">Force</span><div class="seg" role="group" aria-labelledby="kt-force"><sc-for list="{{pmodes}}" as="pm" hint-placeholder-count="3"><button type="button" aria-pressed="{{pm.on}}" onClick="{{pm.pick}}">{{pm.label}}</button></sc-for></div></div>
+<button type="button" class="ghost-sm" onClick="{{scatter}}">Scatter</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="proc light" aria-labelledby="proc-h">
+<div class="wrap">
+<div class="rail-head">
+<span class="label">(05) Process</span>
+<h2 id="proc-h"><span class="mline"><span>From idea</span></span><span class="mline"><span><b>to experience.</b></span></span></h2>
+</div>
+<div class="steps" role="list">
+<div class="steps__track" aria-hidden="true"><span class="steps__fill"></span></div>
+<div class="step" role="listitem"><span class="step__node" aria-hidden="true"></span><span class="label step__n">01</span><h3>Discover</h3><p>Goals, audience and content, mapped before anything is drawn.</p></div>
+<div class="step" role="listitem"><span class="step__node" aria-hidden="true"></span><span class="label step__n">02</span><h3>Design</h3><p>Structure and visual direction, shared as a clickable prototype.</p></div>
+<div class="step" role="listitem"><span class="step__node" aria-hidden="true"></span><span class="label step__n">03</span><h3>Develop</h3><p>Built, connected and tested on real devices and real content.</p></div>
+<div class="step" role="listitem"><span class="step__node" aria-hidden="true"></span><span class="label step__n">04</span><h3>Launch</h3><p>Deployed, checked and refined once real visitors arrive.</p></div>
+</div>
+</div>
+</section>
+
+<section id="contact" class="contact lime" aria-labelledby="contact-h">
+<div class="wrap contact__grid">
+<div class="contact__left">
+<p class="label contact__k">(06) Contact — Let's talk</p>
+<h2 id="contact-h" class="contact__title"><span class="s1">Let's make</span><span class="s2">something</span><span class="s3">great.</span></h2>
+<p class="contact__lead">Have an idea, a business or a website that needs a fresh perspective? I'd love to hear about it.</p>
+<div class="direct">
+<a href="mailto:ronit.khorjuvekar04@gmail.com"><span class="label">Email</span><span class="v">ronit.khorjuvekar04@gmail.com</span></a>
+<a href="https://wa.me/919820697345" target="_blank" rel="noopener"><span class="label">WhatsApp</span><span class="v">+91 98206 97345</span></a>
+</div>
+</div>
+<form class="form" novalidate="novalidate" onSubmit="{{submit}}" aria-labelledby="form-h">
+<h3 id="form-h" class="sr">Project enquiry</h3>
+<sc-if value="{{sent}}" hint-placeholder-val="{{ false }}"><div class="form__done" role="status"><strong>Thanks, {{sentName}} — that looks great.</strong>In the live site this goes straight to Ronit. This prototype isn't connected yet, so please email or WhatsApp for now.</div></sc-if>
+<div class="fld"><label for="f-name" class="label"><span>Name</span><span>Required</span></label><input id="f-name" name="name" type="text" autocomplete="name" aria-invalid="{{inv.name}}" aria-describedby="f-name-e"><sc-if value="{{err.name}}" hint-placeholder-val="{{ false }}"><span id="f-name-e" class="err">{{err.name}}</span></sc-if></div>
+<div class="fld"><label for="f-email" class="label"><span>Email</span><span>Required</span></label><input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" aria-invalid="{{inv.email}}" aria-describedby="f-email-e"><sc-if value="{{err.email}}" hint-placeholder-val="{{ false }}"><span id="f-email-e" class="err">{{err.email}}</span></sc-if></div>
+<div class="fld"><label for="f-type" class="label"><span>Project type</span></label><div class="sel"><select id="f-type" name="type">
+<option value="">Choose one</option>
+<option>Custom Website Development</option>
+<option>E-commerce Development</option>
+<option>Landing Page</option>
+<option>Premium Portfolio Website</option>
+<option>Full-Stack Web Application</option>
+<option>AI Integration &amp; Automation</option>
+<option>Not sure yet</option>
+</select><span aria-hidden="true">↓</span></div></div>
+<div class="fld"><label for="f-budget" class="label"><span>Approximate budget</span><span>Optional</span></label><input id="f-budget" name="budget" type="text" placeholder="A rough range is fine"></div>
+<div class="fld"><label for="f-desc" class="label"><span>Project description</span><span>Required</span></label><textarea id="f-desc" name="desc" rows="4" placeholder="What are you building, and by when?" aria-invalid="{{inv.desc}}" aria-describedby="f-desc-e"></textarea><sc-if value="{{err.desc}}" hint-placeholder-val="{{ false }}"><span id="f-desc-e" class="err">{{err.desc}}</span></sc-if></div>
+<button type="submit" class="btn btn--ink form__submit mag" onMouseMove="{{mag}}" onMouseLeave="{{magOut}}">Start a Project <span class="arr" aria-hidden="true">→</span></button>
+<p class="form__note"><b>Prototype</b><span>This form isn't connected yet — sending will be wired up during development.</span></p>
+</form>
+</div>
+</section>
+</main>
+
+<footer class="foot">
+<div class="wrap">
+<div class="foot__grid">
+<div class="foot__intro">
+<span class="label subtle">Ronit Khorjuvekar — Creative Full-Stack Developer</span>
+<p>Beautiful on the outside.<br>Powerful under the hood.</p>
+<a href="#contact" class="link" style="width: fit-content">Start a Project →</a>
+</div>
+<nav class="foot__col" aria-label="Footer">
+<h3 class="label">Index</h3>
+<a href="#work">Work</a>
+<a href="#about">About</a>
+<a href="#services">Services</a>
+<a href="#contact">Let's Talk</a>
+</nav>
+<div class="foot__col">
+<h3 class="label">Contact</h3>
+<a href="mailto:ronit.khorjuvekar04@gmail.com">Email</a>
+<a href="https://wa.me/919820697345" target="_blank" rel="noopener">WhatsApp</a>
+<span>Mumbai, India</span>
+</div>
+<div class="foot__col">
+<h3 class="label">Social — links pending</h3>
+<span>[LinkedIn]</span>
+<span>[GitHub]</span>
+<span>[Instagram]</span>
+</div>
+</div>
+<div class="foot__bar label">
+<span>© 2026 Ronit Khorjuvekar</span>
+<span>RONIT — Built different</span>
+<a href="#top" class="link">Back to top ↑</a>
+</div>
+</div>
+<div class="foot__mark" aria-hidden="true">ronit<i>.</i></div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"heroForm":{"editor":"enum","options":["Trefoil","Cinquefoil","Lattice"],"default":"Trefoil","section":"Hero"},"characterLime":{"editor":"boolean","default":true,"section":"Hero"},"autoRotate":{"editor":"boolean","default":true,"section":"Hero"},"$preview":{"width":1440,"height":13500}}'>
+class Component extends DCLogic {
+  ist() {
+    try { return new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }); }
+    catch (e) { return '--:--'; }
+  }
+  componentDidMount() {
+    this.reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if (this.reduce) this.setState({ paused: true });
+    this.tt = 0;
+    this.last = performance.now();
+    this.rotH = { ax: 0.42, ay: 0.5, spin: 0.5 };
+    this.rotL = { ax: 0.4, ay: 0.2, spin: 0.2 };
+    this.bufH = {};
+    this.bufL = {};
+    this.partKey = '';
+    this.fontsOk = false;
+    try {
+      if (document.fonts && document.fonts.load) document.fonts.load('700 100px "Space Grotesk"').then(() => { this.fontsOk = true; this.measureStack(); }, () => { this.fontsOk = true; });
+      else this.fontsOk = true;
+    } catch (e) { this.fontsOk = true; }
+    this.clockT = setInterval(() => this.setState({ clock: this.ist() }), 20000);
+    this.lastY = window.scrollY || 0;
+    this.onScroll = () => {
+      const y = window.scrollY || 0, s = this.state || {};
+      this.scrolled = true;
+      if (y > 520 && y > this.lastY + 6 && !s.navHidden) this.setState({ navHidden: true });
+      else if ((y < this.lastY - 6 || y < 520) && s.navHidden) this.setState({ navHidden: false });
+      this.lastY = y;
+    };
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+    this.onResize = () => { clearTimeout(this.rsT); this.rsT = setTimeout(() => this.measureStack(), 120); };
+    window.addEventListener('resize', this.onResize);
+    setTimeout(() => this.measureStack(), 80);
+    if (this.rootEl && 'IntersectionObserver' in window) {
+      this.io = new IntersectionObserver((entries) => {
+        if (!this.scrolled) return;
+        entries.forEach((en) => { if (en.isIntersecting && (this.state || {}).active !== en.target.id) this.setState({ active: en.target.id }); });
+      }, { rootMargin: '-40% 0px -55% 0px' });
+      ['top', 'work', 'about', 'services', 'lab', 'contact'].forEach((id) => { const el = this.rootEl.querySelector('#' + id); if (el) this.io.observe(el); });
+    }
+    const loop = (now) => {
+      const dt = Math.min(now - this.last, 50) / 1000;
+      this.last = now;
+      const s = this.state || {};
+      const auto = !s.paused && (this.props.autoRotate ?? true);
+      if (auto) this.tt += dt;
+      const small = (window.innerWidth || 1440) < 700;
+      const hf = this.FP[this.props.heroForm] || this.FP.Trefoil;
+      this.drawRibbon(this.heroCv, { p: hf[0], q: hf[1], twist: 3, width: 0.42, strands: small ? 3 : 4, N: small ? 150 : 240, rung: 3, nodeEvery: 20, scale: 0.115, force: 34, scan: true }, this.rotH, this.hm, auto, this.bufH, true);
+      const lf = this.FP[s.form || 'Cinquefoil'];
+      this.drawRibbon(this.labCv, { p: lf[0], q: lf[1], twist: s.twist ?? 4, width: (s.width ?? 45) / 100, strands: 4, N: small ? 180 : 260, rung: 3, nodeEvery: 22, scale: 0.118, force: 44, scan: true }, this.rotL, this.lm, auto, this.bufL, false);
+      this.drawParts();
+      this.drawMap();
+      this.updateStack();
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  componentWillUnmount() {
+    cancelAnimationFrame(this.raf);
+    clearInterval(this.clockT);
+    clearTimeout(this.rsT);
+    window.removeEventListener('scroll', this.onScroll);
+    window.removeEventListener('resize', this.onResize);
+    if (this.io) this.io.disconnect();
+  }
+  /* ---------- Selected Work: sticky stacking cards ---------- */
+  measureTops() {
+    if (!this.slots) return;
+    this.stickTops = Array.prototype.map.call(this.slots, (sl) => { const v = parseFloat(getComputedStyle(sl).top); return isNaN(v) ? 100 : v; });
+  }
+  measureStack() {
+    const list = this.stackList;
+    if (!list) return;
+    this.slots = list.querySelectorAll('.stack__slot');
+    this.cards = list.querySelectorAll('.scard');
+    this.shades = list.querySelectorAll('.scard__shade');
+    const vh = window.innerHeight || 800, small = (window.innerWidth || 1440) < 700;
+    this.stackSmall = small;
+    this.measureTops();
+    let fits = true;
+    for (let i = 0; i < this.cards.length; i++) {
+      const top = small ? 72 + 8 * i : (this.stickTops[i] || 100);
+      if (this.cards[i].offsetHeight > vh - top - 12) fits = false;
+    }
+    const s = this.state || {};
+    const mstick = small && fits, flat = !small && !fits;
+    if (!!s.mstick !== mstick || !!s.flat !== flat) this.setState({ mstick, flat }, () => this.measureTops());
+  }
+  stackActive() {
+    const s = this.state || {};
+    const vh = window.innerHeight || 800;
+    const scrollable = (document.documentElement.scrollHeight || 0) > vh + 40;
+    return scrollable && !this.reduce && (this.stackSmall ? !!s.mstick : !s.flat);
+  }
+  updateStack() {
+    const cards = this.cards, shades = this.shades, slots = this.slots;
+    if (!cards || !cards.length || !this.stickTops) return;
+    const n = cards.length, vh = window.innerHeight || 800, on = this.stackActive();
+    const p = [0];
+    for (let i = 1; i < n; i++) {
+      if (!on) { p.push(0); continue; }
+      const top = slots[i].getBoundingClientRect().top, st = this.stickTops[i] || 100;
+      p.push(Math.max(0, Math.min(1, (vh - top) / Math.max(1, vh - st))));
+    }
+    const k1 = this.stackSmall ? 0.03 : 0.05, d1 = this.stackSmall ? 0.32 : 0.42;
+    for (let i = 0; i < n; i++) {
+      let sc = 1, dk = 0;
+      for (let j = i + 1; j < n; j++) { sc -= (j === i + 1 ? k1 : 0.016) * p[j]; dk += (j === i + 1 ? d1 : 0.08) * p[j]; }
+      const tf = sc < 0.9995 ? 'scale(' + sc.toFixed(4) + ')' : '';
+      if (cards[i].style.transform !== tf) cards[i].style.transform = tf;
+      const op = String(Math.round(Math.min(dk, 0.6) * 1000) / 1000);
+      if (shades[i].style.opacity !== op) shades[i].style.opacity = op;
+    }
+    let cur = 1, sum = 0;
+    for (let i = 1; i < n; i++) { sum += p[i]; if (p[i] > 0.5) cur = i + 1; }
+    if (this.fillEl) { const tf = 'scaleY(' + ((1 + sum) / n).toFixed(4) + ')'; if (this.fillEl.style.transform !== tf) this.fillEl.style.transform = tf; }
+    if (cur !== ((this.state || {}).cur || 1)) this.setState({ cur });
+  }
+  focusCard(i) {
+    if (!this.stackActive() || !this.slots || !this.stackList) return;
+    const slot = this.slots[i], next = this.slots[i + 1];
+    if (!slot || !next) return;
+    const covered = next.getBoundingClientRect().top < slot.getBoundingClientRect().bottom - 2;
+    if (!covered) return;
+    let natural = this.stackList.getBoundingClientRect().top + window.scrollY;
+    for (let j = 0; j < i; j++) natural += this.slots[j].offsetHeight + (parseFloat(getComputedStyle(this.slots[j]).marginBottom) || 0);
+    window.scrollTo({ top: natural - (this.stickTops[i] || 100), behavior: this.reduce ? 'auto' : 'smooth' });
+  }
+  /* ---------- canvases ---------- */
+  prep(cv) {
+    if (!cv || !cv.getContext) return null;
+    const r = cv.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > (window.innerHeight || 0)) return null;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(W / r.width, 0, 0, H / r.height, 0, 0);
+    ctx.clearRect(0, 0, r.width, r.height);
+    return { ctx, w: r.width, h: r.height, r };
+  }
+  knockRects(r) {
+    if (!this.rootEl) return [];
+    if (!this.knockEls) this.knockEls = this.rootEl.querySelectorAll('.hero [data-knock]');
+    const out = [];
+    for (let i = 0; i < this.knockEls.length; i++) {
+      const b = this.knockEls[i].getBoundingClientRect();
+      if (b.width < 1) continue;
+      out.push([b.left - r.left - 12, b.top - r.top - 8, b.right - r.left + 12, b.bottom - r.top + 8]);
+    }
+    return out;
+  }
+  drawRibbon(cv, P, rot, mouse, auto, B, knock) {
+    const G = this.prep(cv);
+    if (!G) return;
+    const ctx = G.ctx, w = G.w, h = G.h, r = G.r;
+    let mx = -1e5, my = -1e5, has = false;
+    if (mouse) { mx = mouse.x - r.left; my = mouse.y - r.top; has = mx > -60 && my > -60 && mx < w + 60 && my < h + 60; }
+    if (auto) rot.spin += 0.0024;
+    const tx = 0.42 + (has ? (my / h - 0.5) * 0.8 : 0), ty = rot.spin + (has ? (mx / w - 0.5) * 1.0 : 0);
+    rot.ax += (tx - rot.ax) * 0.05;
+    rot.ay += (ty - rot.ay) * 0.05;
+    const N = P.N, S = P.strands, TAU = Math.PI * 2, t = this.tt, p = P.p, q = P.q, n = N * S;
+    if (!B.X || B.X.length !== n) { B.X = new Float32Array(n); B.Y = new Float32Array(n); B.Z = new Float32Array(n); B.H = new Float32Array(n); }
+    const X = B.X, Y = B.Y, Z = B.Z, HH = B.H;
+    const sc = Math.min(w, h) * P.scale, cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.2;
+    const ca = Math.cos(rot.ax), sa = Math.sin(rot.ax), cb = Math.cos(rot.ay), sb = Math.sin(rot.ay);
+    const e = 0.004, c = [0, 0, 0], a = [0, 0, 0], b = [0, 0, 0];
+    const cur = (ph, o) => { const rr = 2 + Math.cos(q * ph); o[0] = rr * Math.cos(p * ph); o[1] = rr * Math.sin(p * ph); o[2] = -Math.sin(q * ph); };
+    for (let i = 0; i < N; i++) {
+      const ph = i / N * TAU;
+      cur(ph, c); cur(ph + e, a); cur(ph - e, b);
+      let Tx = a[0] - b[0], Ty = a[1] - b[1], Tz = a[2] - b[2];
+      let l = Math.hypot(Tx, Ty, Tz) || 1; Tx /= l; Ty /= l; Tz /= l;
+      let Nx = a[0] + b[0] - 2 * c[0], Ny = a[1] + b[1] - 2 * c[1], Nz = a[2] + b[2] - 2 * c[2];
+      const dd = Nx * Tx + Ny * Ty + Nz * Tz; Nx -= dd * Tx; Ny -= dd * Ty; Nz -= dd * Tz;
+      l = Math.hypot(Nx, Ny, Nz) || 1; Nx /= l; Ny /= l; Nz /= l;
+      const Bx = Ty * Nz - Tz * Ny, By = Tz * Nx - Tx * Nz, Bz = Tx * Ny - Ty * Nx;
+      const al = P.twist * ph * 0.5 + t * 0.3, co = Math.cos(al), si = Math.sin(al);
+      const dx0 = co * Nx + si * Bx, dy0 = co * Ny + si * By, dz0 = co * Nz + si * Bz;
+      const wd = P.width * (1 + 0.12 * Math.sin(3 * ph + t * 1.2));
+      for (let k = 0; k < S; k++) {
+        const u = (S === 1 ? 0 : k / (S - 1) * 2 - 1) * wd;
+        const px = c[0] + dx0 * u, py = c[1] + dy0 * u, pz = c[2] + dz0 * u;
+        const y1 = py * ca - pz * sa, z1 = py * sa + pz * ca;
+        const x2 = px * cb + z1 * sb, z2 = -px * sb + z1 * cb;
+        const kk = 12 / (12 - z2);
+        let sx = cx + x2 * sc * kk, sy = cy + y1 * sc * kk, heat = 0;
+        if (has) {
+          const ddx = sx - mx, ddy = sy - my, dist = Math.hypot(ddx, ddy);
+          if (dist < R) { heat = 1 - dist / R; const push = heat * heat * P.force; sx += ddx / (dist + 0.01) * push; sy += ddy / (dist + 0.01) * push; }
+        }
+        const j = i * S + k;
+        X[j] = sx; Y[j] = sy; Z[j] = z2; HH[j] = heat;
+      }
+    }
+    const KR = knock ? this.knockRects(r) : [];
+    const inK = (x, y) => { for (let m = 0; m < KR.length; m++) { const kr = KR[m]; if (x > kr[0] && x < kr[2] && y > kr[1] && y < kr[3]) return true; } return false; };
+    const back = new Path2D(), inner = new Path2D(), edge = new Path2D(), hot = new Path2D(), dim = new Path2D();
+    const flip = (P.twist % 2) === 1;
+    const scanOn = P.scan && auto;
+    const scanY = cy + Math.sin(t * 0.5) * h * 0.32;
+    let sMin = 1e9, sMax = -1e9;
+    const seg = (i0, i1, isEdge, isRung) => {
+      const x0 = X[i0], y0 = Y[i0], x1 = X[i1], y1 = Y[i1], mxp = (x0 + x1) / 2, myp = (y0 + y1) / 2;
+      let path;
+      if (KR.length && inK(mxp, myp)) path = dim;
+      else if (HH[i0] + HH[i1] > 0.5) path = hot;
+      else if (isRung && scanOn && Math.abs(myp - scanY) < 5) { path = hot; if (mxp < sMin) sMin = mxp; if (mxp > sMax) sMax = mxp; }
+      else if (Z[i0] + Z[i1] < 0) path = back;
+      else path = isEdge ? edge : inner;
+      path.moveTo(x0, y0); path.lineTo(x1, y1);
+    };
+    for (let i = 0; i < N; i++) {
+      const nx = i + 1 < N ? i + 1 : 0, wrap = nx === 0;
+      for (let k = 0; k < S; k++) {
+        const k2 = wrap && flip ? S - 1 - k : k;
+        seg(i * S + k, nx * S + k2, k === 0 || k === S - 1, false);
+      }
+      if (i % P.rung === 0) seg(i * S, i * S + S - 1, false, true);
+    }
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(243,243,236,0.09)'; ctx.stroke(back);
+    ctx.strokeStyle = 'rgba(243,243,236,0.05)'; ctx.stroke(dim);
+    ctx.strokeStyle = 'rgba(243,243,236,0.26)'; ctx.stroke(inner);
+    ctx.strokeStyle = 'rgba(243,243,236,0.62)'; ctx.stroke(edge);
+    ctx.lineWidth = 1.25; ctx.strokeStyle = '#D2FA75'; ctx.stroke(hot);
+    if (scanOn && sMax > sMin) {
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(210,250,117,0.3)';
+      ctx.beginPath(); ctx.moveTo(sMin - 24, scanY); ctx.lineTo(sMax + 24, scanY); ctx.stroke();
+    }
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(243,243,236,0.55)';
+    for (let i = 0; i < N; i += P.nodeEvery) { const j = i * S; if (Z[j] < 0 || (KR.length && inK(X[j], Y[j]))) continue; ctx.strokeRect(X[j] - 2.5, Y[j] - 2.5, 5, 5); }
+    ctx.fillStyle = '#D2FA75';
+    for (let j = 0; j < n; j += 2) if (HH[j] > 0.5 && !(KR.length && inK(X[j], Y[j]))) ctx.fillRect(X[j] - 1.5, Y[j] - 1.5, 3, 3);
+  }
+  buildParts(text, w, h) {
+    const W = Math.max(1, Math.round(w)), H = Math.max(1, Math.round(h));
+    const off = document.createElement('canvas');
+    off.width = W; off.height = H;
+    const o = off.getContext('2d');
+    const font = (f) => '700 ' + f + 'px "Space Grotesk", Arial, sans-serif';
+    const widest = (ls, f) => { o.font = font(f); let m = 0; ls.forEach((x) => { m = Math.max(m, o.measureText(x).width); }); return m; };
+    const words = text.split(/\s+/).filter(Boolean);
+    let lines = [text], fs = H * 0.42, mw = widest(lines, fs);
+    if (mw > W * 0.86 && words.length > 1) {
+      let best = null;
+      for (let i = 1; i < words.length; i++) { const ls = [words.slice(0, i).join(' '), words.slice(i).join(' ')]; const m = widest(ls, fs); if (!best || m < best.m) best = { ls, m }; }
+      lines = best.ls; fs = Math.min(fs, H * 0.34); mw = widest(lines, fs);
+    }
+    if (mw > W * 0.86) fs = fs * (W * 0.86) / mw;
+    o.font = font(fs); o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillStyle = '#fff';
+    const lh = fs * 0.92, y0 = H / 2 - (lines.length - 1) * lh / 2;
+    lines.forEach((ln, i) => o.fillText(ln, W / 2, y0 + i * lh));
+    const data = o.getImageData(0, 0, W, H).data;
+    const step = Math.max(3, Math.round(fs / 30));
+    const old = this.parts, ps = [];
+    for (let y = 0; y < H; y += step) {
+      for (let x = 0; x < W; x += step) {
+        if (data[(y * W + x) * 4 + 3] > 128) {
+          const q = old && old[ps.length];
+          ps.push({ hx: x, hy: y, x: q ? q.x : (this.reduce ? x : Math.random() * W), y: q ? q.y : (this.reduce ? y : Math.random() * H), vx: 0, vy: 0 });
+        }
+      }
+    }
+    this.parts = ps;
+    if ((this.state || {}).pcount !== ps.length) this.setState({ pcount: ps.length });
+  }
+  drawParts() {
+    const G = this.prep(this.partEl);
+    if (!G) return;
+    const ctx = G.ctx, w = G.w, h = G.h, r = G.r, s = this.state || {};
+    const text = ((s.ptext ?? 'Built different') || ' ').toUpperCase();
+    const key = text + '|' + Math.round(w) + 'x' + Math.round(h) + '|' + (this.fontsOk ? 1 : 0);
+    if (key !== this.partKey) { this.partKey = key; this.buildParts(text, w, h); }
+    const ps = this.parts;
+    if (!ps) return;
+    let mx = -1e5, my = -1e5;
+    if (this.pm) { mx = this.pm.x - r.left; my = this.pm.y - r.top; }
+    const mode = s.pmode || 'Repel', R = Math.max(70, Math.min(w, h) * 0.22), R2 = R * R, hot = [];
+    ctx.fillStyle = 'rgba(243,243,236,0.9)';
+    for (let i = 0; i < ps.length; i++) {
+      const pt = ps[i], dx = pt.x - mx, dy = pt.y - my, d2 = dx * dx + dy * dy;
+      if (d2 < R2) {
+        const d = Math.sqrt(d2) || 1, f = 1 - d / R;
+        if (mode === 'Repel') { pt.vx += dx / d * f * 3.4; pt.vy += dy / d * f * 3.4; }
+        else if (mode === 'Attract') { pt.vx -= dx / d * f * 1.6; pt.vy -= dy / d * f * 1.6; }
+        else { pt.vx += -dy / d * f * 3; pt.vy += dx / d * f * 3; }
+      }
+      pt.vx += (pt.hx - pt.x) * 0.05; pt.vy += (pt.hy - pt.y) * 0.05;
+      pt.vx *= 0.84; pt.vy *= 0.84;
+      pt.x += pt.vx; pt.y += pt.vy;
+      if (Math.abs(pt.vx) + Math.abs(pt.vy) > 1.4) hot.push(pt); else ctx.fillRect(pt.x - 1, pt.y - 1, 2, 2);
+    }
+    ctx.fillStyle = '#D2FA75';
+    for (let i = 0; i < hot.length; i++) ctx.fillRect(hot[i].x - 1, hot[i].y - 1, 2, 2);
+  }
+  drawMap() {
+    const G = this.prep(this.svcCv);
+    if (!G || !this.svcBox) return;
+    const ctx = G.ctx, r = G.r, s = this.state || {};
+    const act = s.svc ?? 0;
+    const row = this.svcBox.querySelector('[data-svc="' + act + '"]');
+    const tools = this.svcBox.querySelectorAll('[data-tool]');
+    if (!row || tools.length < 6) return;
+    const ra = row.getBoundingClientRect();
+    const x1 = ra.right - r.left + 12, y1 = ra.top + ra.height / 2 - r.top;
+    const on = this.SV[act][3];
+    ctx.lineWidth = 1.4; ctx.strokeStyle = '#D2FA75'; ctx.setLineDash([6, 8]); ctx.lineDashOffset = -this.tt * 40;
+    const ends = [];
+    for (let k = 0; k < on.length; k++) {
+      const tb = tools[on[k]].getBoundingClientRect();
+      const x2 = tb.left - r.left - 4, y2 = tb.top + 26 - r.top, mxp = (x1 + x2) / 2;
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.bezierCurveTo(mxp, y1, mxp, y2, x2, y2); ctx.stroke();
+      ends.push([x2, y2]);
+    }
+    ctx.setLineDash([]); ctx.fillStyle = '#D2FA75';
+    ctx.fillRect(x1 - 3, y1 - 3, 6, 6);
+    ends.forEach((pt) => ctx.fillRect(pt[0] - 3, pt[1] - 3, 6, 6));
+  }
+  renderVals() {
+    const s = this.state || {};
+    if (!this._h) {
+      this._h = true;
+      this.FP = { Trefoil: [2, 3], Cinquefoil: [2, 5], Lattice: [3, 5] };
+      this.SV = [
+        ['01', 'Custom Website Development', 'A website designed around your brand, content and customers — not a template.', [0, 1, 5]],
+        ['02', 'E-commerce Development', 'An online store with clear product pages, a smooth checkout and room to grow.', [0, 1, 3, 5]],
+        ['03', 'Landing Pages', 'One focused page for a launch, campaign or offer, built around a single action.', [0, 5]],
+        ['04', 'Premium Portfolio Websites', 'A distinctive showcase for studios, creatives and professionals.', [0, 5]],
+        ['05', 'Full-Stack Web Applications', 'Custom tools such as dashboards, portals and booking systems, from database to screen.', [0, 1, 2, 3]],
+        ['06', 'AI Integration & Automation', 'Practical AI that answers, sorts or drafts for you, connected to tools you already use.', [2, 1, 4]]
+      ];
+      this.TL = [
+        ['Next.js', 'Fast, search-friendly pages — what your visitors see.'],
+        ['Node.js', 'The engine behind forms, logins, payments and integrations.'],
+        ['Python', 'Data processing and the logic behind AI features.'],
+        ['MySQL', 'Where products, bookings or customer records are stored.'],
+        ['AI Integration & Automation', 'Connecting AI to your tools to cut repetitive work.'],
+        ['Technical SEO', 'Helping Google find, read and rank your site.']
+      ];
+      this.rootRef = (el) => { this.rootEl = el; };
+      this.heroRef = (el) => { this.heroCv = el; };
+      this.labRef = (el) => { this.labCv = el; };
+      this.partRef = (el) => { this.partEl = el; };
+      this.svcBoxRef = (el) => { this.svcBox = el; };
+      this.svcCvRef = (el) => { this.svcCv = el; };
+      this.closeRef = (el) => { this.closeBtn = el; };
+      this.menuBtnRef = (el) => { this.menuBtn = el; };
+      this.stackBoxRef = (el) => { this.stackBox = el; };
+      this.stackListRef = (el) => { this.stackList = el; };
+      this.fillRef = (el) => { this.fillEl = el; };
+      this.cardFocus = {};
+      [0, 1, 2, 3, 4].forEach((i) => { this.cardFocus['c' + i] = () => this.focusCard(i); });
+      this.heroMove = (e) => { this.hm = { x: e.clientX, y: e.clientY }; };
+      this.heroLeave = () => { this.hm = null; };
+      this.labMove = (e) => { this.lm = { x: e.clientX, y: e.clientY }; };
+      this.labLeave = () => { this.lm = null; };
+      this.partMove = (e) => { this.pm = { x: e.clientX, y: e.clientY }; };
+      this.partLeave = () => { this.pm = null; };
+      this.mag = (e) => {
+        if (this.reduce || e.pointerType === 'touch') return;
+        const el = e.currentTarget, rc = el.getBoundingClientRect();
+        const dx = e.clientX - (rc.left + rc.width / 2), dy = e.clientY - (rc.top + rc.height / 2);
+        el.style.transform = 'translate(' + (dx * 0.22).toFixed(1) + 'px,' + (dy * 0.32).toFixed(1) + 'px)';
+      };
+      this.magOut = (e) => { e.currentTarget.style.transform = ''; };
+      this.togglePause = () => this.setState({ paused: !((this.state || {}).paused) });
+      this.openMenu = () => { this.setState({ menuOpen: true }); setTimeout(() => { if (this.closeBtn) this.closeBtn.focus(); }, 80); };
+      this.closeMenu = () => { this.setState({ menuOpen: false }); setTimeout(() => { if (this.menuBtn) this.menuBtn.focus(); }, 80); };
+      this.navClose = () => this.setState({ menuOpen: false });
+      this.menuKey = (e) => { if (e.key === 'Escape') this.closeMenu(); };
+      this.svcPick = [0, 1, 2, 3, 4, 5].map((i) => () => { if (((this.state || {}).svc ?? 0) !== i) this.setState({ svc: i }); });
+      this.formPick = ['Trefoil', 'Cinquefoil', 'Lattice'].map((f) => () => this.setState({ form: f }));
+      this.setTwist = (e) => this.setState({ twist: +e.target.value });
+      this.setWidth = (e) => this.setState({ width: +e.target.value });
+      this.labReset = () => this.setState({ form: 'Cinquefoil', twist: 4, width: 45 });
+      this.pPick = ['Repel', 'Attract', 'Swirl'].map((m) => () => this.setState({ pmode: m }));
+      this.setPtext = (e) => this.setState({ ptext: e.target.value.slice(0, 18) });
+      this.scatter = () => {
+        if (!this.parts) return;
+        for (let i = 0; i < this.parts.length; i++) { const pt = this.parts[i]; pt.vx += (Math.random() - 0.5) * 60; pt.vy += (Math.random() - 0.5) * 60; }
+      };
+      this.submit = (e) => {
+        e.preventDefault();
+        const f = e.currentTarget;
+        const g = (nm) => ((f.elements[nm] && f.elements[nm].value) || '').trim();
+        const name = g('name'), email = g('email'), desc = g('desc'), err = {};
+        if (!name) err.name = 'Please add your name.';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) err.email = 'Please add an email address Ronit can reply to.';
+        if (desc.length < 10) err.desc = 'A sentence or two about the project helps.';
+        const keys = Object.keys(err), ok = keys.length === 0;
+        this.setState({ err, sent: ok, sentName: name });
+        if (!ok && f.elements[keys[0]]) f.elements[keys[0]].focus();
+      };
+    }
+    const act = s.active || '';
+    const nl = {
+      work: act === 'work' ? 'nav__link is-active' : 'nav__link',
+      about: act === 'about' ? 'nav__link is-active' : 'nav__link',
+      services: act === 'services' ? 'nav__link is-active' : 'nav__link'
+    };
+    const sv = s.svc ?? 0;
+    const services = this.SV.map((x, i) => ({ i, n: x[0], t: x[1], d: x[2], tools: x[3].map((j) => this.TL[j][0]).join(' · '), on: i === sv, cls: i === sv ? 'srow is-on' : 'srow', pick: this.svcPick[i] }));
+    const tools = this.TL.map((x, j) => ({ i: j, name: x[0], desc: x[1], cls: this.SV[sv][3].indexOf(j) >= 0 ? 'tool is-on' : 'tool' }));
+    const form = s.form || 'Cinquefoil';
+    const forms = ['Trefoil', 'Cinquefoil', 'Lattice'].map((f, i) => ({ label: f, on: f === form, pick: this.formPick[i] }));
+    const twist = s.twist ?? 4, width = s.width ?? 45;
+    const pmode = s.pmode || 'Repel';
+    const pmodes = ['Repel', 'Attract', 'Swirl'].map((m, i) => ({ label: m, on: m === pmode, pick: this.pPick[i] }));
+    const ptext = s.ptext ?? 'Built different';
+    const err = s.err || {};
+    const heroForm = this.FP[this.props.heroForm] ? this.props.heroForm : 'Trefoil';
+    const stackCls = 'stack' + (s.flat ? ' is-flat' : '') + (s.mstick ? ' is-mstick' : '');
+    return {
+      rootCls: s.paused ? 'd is-paused' : 'd',
+      navCls: s.navHidden && !s.menuOpen ? 'nav is-hidden' : 'nav',
+      menuCls: s.menuOpen ? 'menu is-open' : 'menu',
+      menuOpen: !!s.menuOpen, nl, clock: s.clock || this.ist(),
+      formName: heroForm, hlCls: (this.props.characterLime ?? true) ? 'hl' : '',
+      paused: !!s.paused, pauseLabel: s.paused ? 'Resume motion' : 'Pause motion',
+      stackCls, curLabel: '0' + (s.cur || 1), cardFocus: this.cardFocus,
+      services, tools, activeSvc: this.SV[sv][1],
+      forms, twist, width, labReadout: form + ' (' + this.FP[form].join(',') + ') · twist ' + twist,
+      labAria: 'Interactive ribbon sculpture in ' + form + ' form, twist ' + twist + '. Use the controls below to change it.',
+      pmodes, ptext, plen: ptext.length, pcount: s.pcount ? s.pcount.toLocaleString('en-US') : '—',
+      partAria: 'Particle typography spelling ' + (ptext || 'nothing yet') + '. Move the pointer through it to disturb the particles.',
+      err, inv: { name: !!err.name, email: !!err.email, desc: !!err.desc }, sent: !!s.sent, sentName: s.sentName || '',
+      rootRef: this.rootRef, heroRef: this.heroRef, labRef: this.labRef, partRef: this.partRef,
+      svcBoxRef: this.svcBoxRef, svcCvRef: this.svcCvRef, closeRef: this.closeRef, menuBtnRef: this.menuBtnRef,
+      stackBoxRef: this.stackBoxRef, stackListRef: this.stackListRef, fillRef: this.fillRef,
+      heroMove: this.heroMove, heroLeave: this.heroLeave, labMove: this.labMove, labLeave: this.labLeave,
+      partMove: this.partMove, partLeave: this.partLeave, mag: this.mag, magOut: this.magOut,
+      togglePause: this.togglePause, openMenu: this.openMenu, closeMenu: this.closeMenu, navClose: this.navClose, menuKey: this.menuKey,
+      setTwist: this.setTwist, setWidth: this.setWidth, labReset: this.labReset, setPtext: this.setPtext,
+      scatter: this.scatter, submit: this.submit
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+/* Selected Work styles scoped strictly under @layer components for homepage route bundle splitting. */
+@import "./concept-d-work.css" layer(components);

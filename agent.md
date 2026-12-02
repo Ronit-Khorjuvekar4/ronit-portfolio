@@ -1,117 +1,70 @@
-# AI Agent Context & Instruction Manual (`agent.md`)
+# Agent Engineering Guide — `ronit-portfolio` (Concept D Migration)
 
-Welcome to the **Ronit Khorjuvekar Portfolio** repository. This document serves as the core context, architectural reference, and instruction manual for AI agents (such as Claude Code, Codex, or Jules) working on this codebase.
+> Note: Next.js version-specific rules live in `AGENTS.md` (auto-maintained by `next dev`). Preserve that file intact.
 
----
+## 1. Repository & Branch Rules
 
-## 1. High-Level Project Summary
+- **Working branch**: `new-design` exclusively.
+- **Restrictions**: Never modify or merge `main`, never rewrite Git history, never push or deploy without explicit approval, and never modify the frozen handoff directory under `docs/new/`.
+- **Frozen Design**: Concept D ("Digital Craftsmanship") is locked. Preserve its approved palette (`#101110`, `#F3F3EC`, `#D2FA75`, `#222420`), typography (`Space Grotesk`, `Manrope`, `IBM Plex Mono`), spacing, section order, button treatments, project card composition, and motion timings.
+- **No Fabricated Content**: Never invent project metrics, client testimonials, role labels, tech stacks, or `href="#"` placeholders. Omit unavailable CTAs (`caseStudyUrl === null`) and mark unconfirmed projects explicitly as pending.
 
-This project is a personal portfolio website for **Ronit Khorjuvekar**, a freelance website developer. The site is a responsive, single-page web application designed to present services, showcase featured projects, explain the freelance process, answer common questions, build trust, and drive client inquiries.
+## 2. Integration Architecture
 
-Key goals of the project:
-- Provide a clean, modern visual identity with high performance and accessibility.
-- Present clear calls-to-action (CTAs) for prospective clients.
-- Maintain content separately from presentation so copy and project lists can be updated easily.
+- **Framework & Tooling**: Next.js `16.4.6` (App Router, Turbopack), React `19.2.8`, TypeScript `^5`, Tailwind CSS `^4`.
+- **Source Layout**: Adapted under `src/` (`src/app/`, `src/components/`, `src/content/`, `src/lib/`).
+- **CSS Layering**: `src/app/globals.css` defines Tailwind v4 `@theme` tokens and imports `src/app/styles/concept-d.css`, `src/app/styles/concept-d-work.css`, and `src/app/styles/concept-d-case-study.css` inside `@layer components`.
+- **Legacy Cleanup**: All V1 sections (`Projects`, `About`, `Services`, `CapabilityMarquee`, `WhyWorkWithMe`, `Process`, `FAQ`, `Contact`, `Footer`), `.legacy-v1`, `legacy-sections.css`, `src/data/*`, `src/types/*`, and obsolete V1 UI primitives have been removed (`src/lib/utils.ts` and `public/images/` retained).
+- **Config Exclusions**: `docs/new/**` is excluded in `tsconfig.json` and `eslint.config.mjs`.
+- **Server / Client Split**:
+  - Server Components handle markup and content (`Hero`, `SelectedWork`, `ProjectCard`, `DeviceFrame`, `About`, `Services`, `Playground`, `Process`, `Contact`, `SiteFooter`, `work/[slug]/page.tsx`, `components/case-study/` except `CaseStudyMotion`, and `components/seo/JsonLd`); backend delivery modules live under `src/lib/server/` (`import 'server-only'`) and `src/app/api/contact/route.ts`, while pure SEO configuration/metadata/JSON-LD builders live under `src/lib/seo/`.
+  - Client Components (`"use client"`) isolate browser-dependent interactions (`SiteNav` with `usePathname` + `.nav--case`, `BackToTopLink`, `HeroSculpture`, `HeroSculptureLazy`, `HeroPauseButton`, `ProjectStack`, `ServicesExplorer` + `TechnologyExplorer`, `GeometryLab`, `KineticType`, `ProcessTrack`, `CaseStudyMotion`, `ContactForm` + `TurnstileWidget`, `MagneticLink`, `IstClock`, `MotionProvider`).
 
----
+## 3. Documentation Map
 
-## 2. Tech Stack
+- `docs/DESIGN.md` — Concept D tokens, typography, card brand colours, breakpoints, and frozen UI + case study specs.
+- `docs/ARCHITECTURE.md` — Directory layout, CSS layers, GSAP + sticky scroll model, `/work/[slug]` SSG routing, `/api/contact` security pipeline, SEO subsystem (`src/lib/seo/`), and server/client boundaries.
+- `docs/CONTENT.md` — Profile, Services, Process, Contact, Site SEO identity (`src/content/site.ts`), Featured Work & Case Study verification schema, `public/og/*.png`, and `public/work/` assets.
+- `docs/CONTACT-SETUP.md` — Resend, Cloudflare Turnstile, Upstash Redis, `.env.example`, Vercel deployment variables, and launch verification checklist.
+- `docs/SEO-SETUP.md` — Technical SEO baseline, metadata inventory, strict `SITE_URL` / preview safeguards, Schema.org graphs, Search Console verification, and initial Lighthouse audit results.
+- `docs/ROADMAP.md` — Completed milestones (`Task 03`–`Task 11`) and remaining owner/post-deploy follow-ups.
+- `docs/PERFORMANCE-AUDIT.md` — Task 11 performance profiling, dynamic GSAP / canvas optimizations, and 3-run median Lighthouse tables.
+- `docs/SECURITY-AUDIT.md` — Task 11 dependency patch (`npm audit = 0`), HTTP security headers, `TRUSTED_PROXY_PLATFORM`, global rate-limit & owner-locked Lua idempotency architecture.
+- `docs/ACCESSIBILITY-AUDIT.md` — Task 11 accessibility fixes (`100` across all desktop & mobile targets), responsive matrix & assistive-tech caveats.
+- `docs/LAUNCH-CHECKLIST.md` — Consolidated pre-launch checks vs. production domain, DNS, proxy, content & manual verification items.
 
-- **Framework**: Next.js 16 (App Router) with React 19 and React DOM 19
-- **Language**: TypeScript 5 (configured with `strict: true` and `noEmit`)
-- **Styling**: Tailwind CSS v4 (`@tailwindcss/postcss`), custom theme definitions in `globals.css`
-- **Fonts**: `next/font/google` loading **Manrope** (sans-serif) and **Instrument Serif** (accent italic serif)
-- **Linting & Quality**: ESLint v9 (`eslint-config-next`), TypeScript strict checking (`tsc --noEmit`)
-- **Package Manager**: `npm`
+## 4. Motion Implementation Strategy
 
----
+- **Hero Sculpture**: Canvas 2D torus-knot ribbon renderer (`src/lib/ribbon.ts`, `src/lib/canvas.ts`) with cached `DOMRect` / `[data-knock]` measurements, mobile `1.2x` DPR + ~30fps frame pacing (`minFrameMs`) with matched spin angular velocity, off-screen/visibility culling, and deferred idle loading (`HeroSculptureLazy.tsx`). No Three.js / WebGL.
+- **Selected Work Scroll Stack (`src/components/work/ProjectStack.tsx` + `attachProjectStackMotion.ts`)**: Uses native CSS `position: sticky` inside card slots and dynamically imports `gsap` + `ScrollTrigger` only once the visitor scrolls or navigates toward `#work` (keeping GSAP out of initial Homepage bundles), animating buried card scale (`1` → `0.95` desktop / `0.97` phone, `-0.016` deeper) and overlay shading (`0` → `0.42` desktop / `0.32` phone, `+0.08` deeper, max `0.6`). Do **not** introduce Lenis, Framer Motion, or GSAP `pin`.
+- **Services Explorer (`src/components/services/ServicesExplorer.tsx`)**: Viewport-culled Canvas 2D (`useAnimationLoop` with `stopWhenPaused` + `prepCanvas`) paints dashed lime cubic béziers using cached row/tool anchor coordinates from the active service row to each highlighted tool in `TechnologyExplorer`. Supports hover, focus, click/tap, and `ArrowUp`/`ArrowDown`; hides canvas/aside on mobile (`<=699px`) in favour of inline tool lists.
+- **Creative Playground (`src/components/playground/GeometryLab.tsx`, `KineticType.tsx`, `src/lib/particles.ts`)**: Uses `useAnimationLoop(..., { stopWhenPaused: true, wakeKey })` + `ResizeObserver` + `IntersectionObserver` + `visibilitychange`. Continuous rAF halts completely when off-screen, in hidden tabs, or paused, while sliders/inputs redraw updated settled static frames on demand. `KineticType` reads `getComputedStyle(canvas).fontFamily` to resolve hashed `next/font/local` `Space Grotesk` for offscreen glyph sampling.
+- **Process Track (`src/components/process/ProcessTrack.tsx` + `attachProcessTrackMotion.ts`)**: Dynamically imports `gsap` + `ScrollTrigger` + `gsap.matchMedia()` on viewport proximity (`rootMargin: '900px 0px'`, `#process`/`#contact` hash, or `scrollY > 2200`) to drive `.steps__fill` (`scaleX` on desktop `>=1100px`, `scaleY` on mobile `<=699px`; hidden track on `700–1099px` tablet). Sets `data-gsap-track="true"` cleanly and falls back to static full-width or CSS `@supports (animation-timeline: view())` without JS.
+- **Case Study Reveals (`src/components/case-study/CaseStudyMotion.tsx`)**: Lightweight zero-GSAP native `IntersectionObserver` + `WeakSet` (`1,023 B`) keeping content immediately `opacity: 1` and applying subtle CSS `data-cs-state` reveals unless `paused || reduced`.
+- **Global Motion Control**: `MotionProvider` (`src/lib/motion.tsx`) tracks both `prefers-reduced-motion` and the Hero Pause toggle, syncing `#d-root.is-paused`. `ProjectStack` switches to `.stack.is-paused`, `.about`/`.svc`/`.lab`/`.proc` CSS scroll/transition rules halt cleanly, Playground canvases freeze at idle, `ProcessTrack` renders a static full line, and `BackToTopLink` jumps without smooth scrolling.
+- **Accessibility & Responsive Fallbacks**: `measureStackFits` disables mobile sticky stacking (`.is-mstick`) on shorter viewports (`390x844`, `360x740`, `320x640`); `max-height: 620px` switches to `.is-flat`; `focusin` scrolls to uncover obscured cards on keyboard navigation. `ContactForm` pairs shared jitless Zod v4 validation (`src/lib/validation/contact.ts`) with `aria-invalid`, `aria-describedby`, first-invalid focus, `TurnstileWidget` (`role="group"`, deferred interaction load, `pagehide`/`pageshow` bf-cache teardown), same-`submissionId` retry preservation across transient delivery failures, `POST /api/contact`, `method="post"` + `<noscript>` safe direct-contact fallback, and zero client storage/URL/console leaks.
 
-## 3. File Structure Overview
+## 5. Dependencies
 
-```text
-ronit-portfolio/
-├── docs/                       # Design assets, inspiration, and reference HTML files
-│   ├── home-page/              # HTML mockups & desktop visuals
-│   └── reference/              # Visual design inspiration
-├── public/                     # Static assets
-│   ├── favicon.ico
-│   ├── hero/                   # SVG mockups for desktop and mobile hero preview
-│   └── images/                 # Project thumbnail images & placeholders
-├── src/
-│   ├── app/                    # Next.js App Router root
-│   │   ├── favicon.ico
-│   │   ├── globals.css         # Tailwind v4 theme, font variables, keyframes & reset
-│   │   ├── layout.tsx          # Root layout setting font variables & metadata
-│   │   └── page.tsx            # Single-page layout composing all sections
-│   ├── components/
-│   │   ├── layout/             # Global layout components (Navbar, Footer)
-│   │   ├── sections/           # Page sections (Hero, Services, About, Projects, etc.)
-│   │   └── ui/                 # Reusable UI primitives (Button, Container, Section, etc.)
-│   ├── data/                   # Static structured content (site, projects, services, faq, process, navigation)
-│   ├── lib/                    # Shared utility functions (e.g., `cn` class helper)
-│   └── types/                  # TypeScript interfaces and domain type definitions
-├── .gitignore
-├── AGENTS.md                   # Auto-managed Next.js agent rules header
-├── agent.md                    # Core context & instruction manual for AI agents (this file)
-├── CLAUDE.md                   # Agent reference pointer
-├── eslint.config.mjs           # ESLint v9 flat configuration
-├── next.config.ts              # Next.js configuration
-├── package.json                # Dependencies and npm scripts
-├── postcss.config.mjs          # PostCSS configuration for Tailwind CSS
-└── tsconfig.json               # TypeScript configuration with `@/*` path alias
-```
+- Installed production stack: `next` (`16.4.6`), `react` (`19.2.8`), `react-dom` (`19.2.8`), `gsap` (`^3.15.1`), `@gsap/react` (`^2.1.2`), `zod` (`^4.6.7`), `resend` (`^6.41.0`), `@upstash/ratelimit` (`^2.2.4`), `@upstash/redis` (`^1.41.1`), `server-only` (`^0.0.1`), plus dev test runner `tsx` (`^4.23.15`). `npm audit --json` reports `0` vulnerabilities.
+- Excluded libraries (per frozen architecture): Three.js, React Three Fiber, Lenis, Framer Motion, Express.
+- Note for Windows environments: invoke npm via `npm.cmd` in PowerShell.
 
----
+## 6. Milestone Status
 
-## 4. Core Architectural Decisions
+- **Task 03 (Complete)**: Design tokens, self-hosted fonts (`next/font/local`), `SiteNav` + mobile dialog, `MotionProvider`, `MagneticLink`, `IstClock`, Hero + Canvas 2D sculpture, and `.legacy-v1` isolation.
+- **Task 04 (Complete)**: Scroll-driven Selected Work (`#work`) section (`SelectedWork`, `ProjectStack`, `ProjectCard`, `DeviceFrame`, `src/content/projects.ts`, `src/app/styles/concept-d-work.css`) immediately following `<Hero />`, legacy Projects removed, verified via `typecheck`, `lint`, `next build`, and headless Chromium playback.
+- **Task 05 (Complete)**: Concept D `About` (`src/content/profile.ts`, configurable `4:5` placeholder) and interactive `Services` + `TechnologyExplorer` (`src/content/services.ts`, `ServicesExplorer`, Canvas 2D lime bézier connectors) integrated outside `.legacy-v1`; superseded V1 `About`, `Services`, `CapabilityMarquee`, and `WhyWorkWithMe` removed.
+- **Task 06 (Complete)**: Creative Playground (`#lab` — `GeometryLab` reusing `src/lib/ribbon.ts`, `KineticType` + `src/lib/particles.ts`, `stopWhenPaused` offscreen/visibility culling, `<noscript>` fallback) integrated outside `.legacy-v1`.
+- **Task 07 (Complete)**: Concept D `Process` (`#process` + `ProcessTrack`), `Contact` (`#contact` + `ContactForm` + `FormField`), and `SiteFooter` (`BackToTopLink`) integrated; `.legacy-v1` and obsolete V1 files removed.
+- **Task 08 (Complete)**: Reusable `/work/[slug]` SSG case study template (`the-kerala-table`, `practice-architects`, `only-test-series`, `only-education`; `yes-its-pawsible` kept unpublished at 404), horizontal side-by-side device banner refinement, cross-route nav & `.nav--case` pill, recaptured Only Education logo screenshots, and homepage `View Case Study →` CTAs enabled.
+- **Task 09 / 09B (Complete — Live Tested & Verified)**: Shared Zod v4 schema (`src/lib/validation/contact.ts`), fail-closed Node.js Route Handler (`POST /api/contact`), Resend HTML/plain-text delivery (`src/lib/server/email.ts`), Cloudflare Turnstile integration (`TurnstileWidget.tsx` + `src/lib/server/turnstile.ts`), Upstash Redis sliding-window rate limiter & replay deduplication (`src/lib/server/rate-limit.ts`), non-intrusive honeypot, `.env.example`, `tests/contact.test.ts`, `docs/CONTACT-SETUP.md`, plus live local credential wiring & Gmail receipt verification (`Task 09B`).
+- **Task 10 (Complete — SEO & Audit Verified)**: Centralized SEO configuration (`src/content/site.ts`, `src/lib/seo/config.ts`, `next.config.ts` `X-Robots-Tag` headers), fail-closed preview/non-indexable safeguards (`SITE_URL` / `SITE_INDEXABLE` / `VERCEL_ENV` override), route metadata & self-referencing canonicals (`src/lib/seo/metadata.ts`), dynamic `sitemap.ts` & `robots.ts`, sanitized Schema.org JSON-LD graphs (`src/lib/seo/structured-data.ts` + `JsonLd.tsx`), branded `r.` favicons (`icon.svg`, `favicon.ico`, `apple-icon.png`), five `1200×630` Open Graph PNGs (`public/og/*.png`), hero `<h1>` word-spacing fix, visible case study breadcrumb (`Home / {study.title}`), `tests/seo.test.ts`, initial Lighthouse audit, and `docs/SEO-SETUP.md`.
+- **Task 11 (Complete — Performance, Security, Accessibility & Cross-Browser QA Verified)**: Patched dependencies (`next@16.4.6`, `0` npm vulnerabilities), enforced HTTP security headers & static structural CSP (`next.config.ts`), hardened `TRUSTED_PROXY_PLATFORM` IP extraction + global quota + atomic 3-state Lua email idempotency (`tests/contact.test.ts` `8/8`, total `13/13`), split `HeroPauseButton` and deferred `HeroSculptureLazy`, cached canvas/DOM layout measurements (`canvas.ts`, `HeroSculpture`, `ServicesExplorer`), capped mobile canvas DPR (`1.2`) and frame interval (`32 ms`), extracted dynamic GSAP loaders (`attachProjectStackMotion`, `attachProcessTrackMotion`), replaced `CaseStudyMotion` GSAP with a `1,023 B` native `IntersectionObserver`, added `prefetch={false}` cross-route links & tighter image `sizes`, deferred Turnstile with `pagehide`/`pageshow` bf-cache cleanup, fixed ARIA `role="group"` & `.foot__mark` contrast (`100` A11y/BP/SEO across all desktop & mobile targets; `100` Perf on all 5 desktop routes), passed Chromium/Firefox/WebKit 10-viewport QA, and added `PERFORMANCE-AUDIT.md`, `SECURITY-AUDIT.md`, `ACCESSIBILITY-AUDIT.md`, and `LAUNCH-CHECKLIST.md`.
 
-1. **Decoupled Content & Data Layer**:
-   - All text, project entries, service descriptions, FAQs, navigation links, and site metadata reside in `src/data/`.
-   - Data files use TypeScript `satisfies` or `as const` assertions against types in `src/types/` to maintain strict type safety.
+## 7. Known Limitations & Pending Assets
 
-2. **Server Components First**:
-   - Page sections in `src/components/sections/` default to React Server Components (RSC) unless interactivity (state, browser APIs, event listeners) is required.
-   - Client components explicitly declare `"use client"` at the top (e.g., `Navbar.tsx`, `FAQ.tsx`, `ScrollToTop.tsx`).
-
-3. **Single-Page Anchor Navigation**:
-   - Smooth anchor scrolling is enabled globally.
-   - Section IDs (`#top`, `#services`, `#work`, `#about`, `#process`, `#faq`, `#contact`) correspond to navigation targets in `src/data/navigation.ts`.
-
-4. **Tailwind CSS v4 & CSS Variables**:
-   - Design tokens (colors, typography, containers, borders, border-radii) are defined in `@theme` and `:root` within `src/app/globals.css`.
-   - Semantic color utility classes are used throughout (e.g., `bg-background`, `text-primary`, `bg-accent`, `text-muted`).
-
-5. **Reusable UI Component System**:
-   - Structural layout is standard across sections using `<Section>`, `<Container>`, `<SectionHeading>`, and `<SectionLabel>`.
-   - Dynamic buttons and links are unified in `src/components/ui/Button.tsx`.
-
----
-
-## 5. Coding Guidelines & Constraints
-
-### TypeScript & Code Quality
-- **Strict Mode**: Ensure full strict type checking without `any`.
-- **Path Aliases**: Always use `@/*` for imports inside `src/` (e.g., `import { Button } from "@/components/ui/Button";`).
-- **Component Declarations**: Use named function exports (`export function ComponentName()`).
-- **Verification**: Run `npm run typecheck` and `npm run lint` before committing changes.
-
-### Styling & CSS
-- Favor Tailwind CSS classes over custom CSS rules.
-- Maintain responsive breakpoints (`sm:`, `md:`, `lg:`, `xl:`).
-- Always test desktop and mobile layouts for visual overflow or clipping (`overflow-x: clip`).
-- Respect reduced motion settings (`@media (prefers-reduced-motion: reduce)`).
-
-### Component & File Conventions
-- Place new UI primitives in `src/components/ui/`.
-- Place new page sections in `src/components/sections/`.
-- Place new data or content models in `src/data/` and `src/types/`.
-- Keep component props typed using explicit `type` or `interface` declarations.
-
-### Available Scripts
-```bash
-npm run dev        # Start development server
-npm run build      # Build for production
-npm run start      # Run production build
-npm run lint       # Run ESLint check
-npm run typecheck  # Run TypeScript typechecker
-```
+1. **About Section Portrait (`src/content/profile.ts`)**: `profile.portrait.src` remains `null` (using approved `4:5` placeholder) until Ronit supplies a high-resolution `4:5` natural-light photograph (legacy `314×795` cutout `rk.png` was rejected).
+2. **Per-Project Attribution, Tech & Outcomes (`src/content/case-studies.ts`)**: Case study pages display verified portfolio attribution and live-inspected observable functionality; detailed responsibility splits (`confirmedRole`), stack specifics (`confirmedTechnologies`), and measured results (`verifiedOutcomes`) remain pending owner confirmation.
+3. **Yes It's Pawsible (`05`)**: URL, real desktop/mobile/scroll screenshots, and confirmed brand colours are pending; remains unpublished (`published: false`, HTTP 404 on `/work/yes-its-pawsible`, `.ph` placeholders and no case study button on homepage).
+4. **Custom Production Domain & Remaining Content Assets**: `SITE_URL` remains unset and `SITE_INDEXABLE="false"` (fail-closed `noindex`) until the final custom production HTTPS domain is confirmed; verified social URLs (`LinkedIn`, `GitHub`, `Instagram`) remain pending before populating Footer links and JSON-LD `sameAs`, along with production Resend custom domain verification (`CONTACT_FROM_EMAIL`), production `CONTACT_ALLOWED_ORIGINS` / `TURNSTILE_ALLOWED_HOSTNAMES`, and Search Console verification/sitemap submission.

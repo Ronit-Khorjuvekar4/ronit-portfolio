@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concept D — Design tokens</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/dc5f02f2fe65893c3de4e33b9c1b17ae">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&amp;family=Manrope:wght@400..700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0;background:#101110}
+</style>
+</helmet>
+<div class="d" style="width: 1440px; height: 1240px; box-sizing: border-box; padding: 64px 80px; background: #101110; color: #F3F3EC; font-family: Manrope, 'Helvetica Neue', Arial, sans-serif; display: flex; flex-direction: column; gap: 44px; overflow: hidden">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding-bottom: 20px; border-bottom: 1px solid rgba(243,243,236,0.16)">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="label" style="color: #D2FA75">Concept D — Digital Craftsmanship</span>
+<h1 class="dsp" style="margin: 0; font-size: 64px; font-weight: 500; line-height: 1; letter-spacing: -0.045em">Design tokens</h1>
+</div>
+<p class="label" style="margin: 0; max-width: 520px; text-align: right; color: rgba(243,243,236,0.7)">Source of truth: concept-d.css → :root<br>Mirrored in tokens.json for the Next.js build</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 44px">
+
+<div style="grid-column: 1 / span 7; display: flex; flex-direction: column; gap: 16px">
+<h2 class="label" style="margin: 0; color: rgba(243,243,236,0.7)">Colour</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; background: #101110; border: 1px solid rgba(243,243,236,0.22)"></div><span class="dsp" style="font-size: 18px; font-weight: 500">Ink</span><span class="label" style="color: rgba(243,243,236,0.7)">--ink · #101110<br>Page, dark sections</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; background: #F3F3EC"></div><span class="dsp" style="font-size: 18px; font-weight: 500">Ivory</span><span class="label" style="color: rgba(243,243,236,0.7)">--ivory · #F3F3EC<br>Text, About, Process</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; background: #D2FA75"></div><span class="dsp" style="font-size: 18px; font-weight: 500">Lime</span><span class="label" style="color: rgba(243,243,236,0.7)">--lime · #D2FA75<br>CTA, highlight, Contact</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><div style="height: 120px; background: #222420"></div><span class="dsp" style="font-size: 18px; font-weight: 500">Surface</span><span class="label" style="color: rgba(243,243,236,0.7)">--surface · #222420<br>Playground, raised UI</span></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 6px">
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 28px; height: 28px; flex: none; background: #181917; border: 1px solid rgba(243,243,236,0.22)"></span><span class="label" style="color: rgba(243,243,236,0.7)">--ink-raised<br>#181917</span></div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 28px; height: 28px; flex: none; background: #E6E5DC"></span><span class="label" style="color: rgba(243,243,236,0.7)">--ivory-deep<br>#E6E5DC</span></div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 28px; height: 28px; flex: none; background: #7A0E0E"></span><span class="label" style="color: rgba(243,243,236,0.7)">--error<br>#7A0E0E</span></div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 28px; height: 28px; flex: none; background: rgba(243,243,236,0.16)"></span><span class="label" style="color: rgba(243,243,236,0.7)">--on-ink-line<br>ivory 16%</span></div>
+</div>
+</div>
+
+<div style="grid-column: 9 / span 4; display: flex; flex-direction: column; gap: 16px">
+<h2 class="label" style="margin: 0; color: rgba(243,243,236,0.7)">Text on colour · WCAG contrast</h2>
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid rgba(243,243,236,0.16)"><span style="font-size: 16px">Ivory on ink</span><span class="label">17.0 : 1</span></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid rgba(243,243,236,0.16)"><span style="font-size: 16px">Lime on ink · ink on lime</span><span class="label">15.9 : 1</span></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid rgba(243,243,236,0.16)"><span style="font-size: 16px; color: rgba(243,243,236,0.76)">Muted (ivory 76%) on ink</span><span class="label">10.0 : 1</span></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid rgba(243,243,236,0.16)"><span style="font-size: 16px; color: rgba(243,243,236,0.62)">Subtle (ivory 62%) on ink</span><span class="label">6.9 : 1</span></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid rgba(243,243,236,0.16)"><span style="font-size: 16px">#44453E on ivory</span><span class="label">8.7 : 1</span></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid rgba(243,243,236,0.16)"><span style="font-size: 16px">Error #7A0E0E on lime</span><span class="label">9.3 : 1</span></div>
+<div style="display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid rgba(243,243,236,0.16); border-bottom: 1px solid rgba(243,243,236,0.16)"><span style="font-size: 16px">Lime as text on ivory</span><span class="label" style="color: #D2FA75">Never — highlight band only</span></div>
+</div>
+</div>
+
+<div style="grid-column: 1 / span 7; display: flex; flex-direction: column; gap: 14px">
+<h2 class="label" style="margin: 0; color: rgba(243,243,236,0.7)">Type scale</h2>
+<div style="display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: baseline; gap: 20px; padding-bottom: 12px; border-bottom: 1px solid rgba(243,243,236,0.12)"><span class="label" style="color: rgba(243,243,236,0.7)">--fs-hero<br>clamp(52, 9.8vw, 140)<br>Grotesk 600 · 0.86 · −0.052em</span><span class="dsp" style="font-size: 76px; font-weight: 600; line-height: 0.9; letter-spacing: -0.052em">WITH <span style="color: #D2FA75">CHARACTER</span>.</span></div>
+<div style="display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: baseline; gap: 20px; padding-bottom: 12px; border-bottom: 1px solid rgba(243,243,236,0.12)"><span class="label" style="color: rgba(243,243,236,0.7)">--fs-display<br>clamp(44, 7.4vw, 108)<br>Grotesk 500 dark · 300/600 ivory</span><span class="dsp" style="font-size: 50px; font-weight: 500; line-height: 0.95; letter-spacing: -0.05em">Less talking.</span></div>
+<div style="display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: baseline; gap: 20px; padding-bottom: 12px; border-bottom: 1px solid rgba(243,243,236,0.12)"><span class="label" style="color: rgba(243,243,236,0.7)">--fs-h3<br>clamp(30, 3.3vw, 48)<br>Grotesk 500 · −0.04em</span><span class="dsp" style="font-size: 38px; font-weight: 500; line-height: 1; letter-spacing: -0.04em">The Kerala Table</span></div>
+<div style="display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: baseline; gap: 20px; padding-bottom: 12px; border-bottom: 1px solid rgba(243,243,236,0.12)"><span class="label" style="color: rgba(243,243,236,0.7)">--fs-lead 19–22 · body 18 (17 mobile)<br>small 16 · Manrope 400 · 1.55–1.6</span><span style="font-size: 20px; line-height: 1.55; color: rgba(243,243,236,0.86)">Creative full-stack developer building distinctive websites.</span></div>
+<div style="display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: baseline; gap: 20px"><span class="label" style="color: rgba(243,243,236,0.7)">--fs-label 13 · Plex Mono 400<br>+0.06em · caps · min size on page</span><span class="label">(01) Selected work · Live capture · Required</span></div>
+</div>
+
+<div style="grid-column: 9 / span 4; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 class="label" style="margin: 0; color: rgba(243,243,236,0.7)">Grid &amp; breakpoints</h2>
+<div style="display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 0; font-size: 15px">
+<span class="label" style="padding: 8px 0; color: rgba(243,243,236,0.62); border-bottom: 1px solid rgba(243,243,236,0.16)">View</span><span class="label" style="padding: 8px 0; color: rgba(243,243,236,0.62); border-bottom: 1px solid rgba(243,243,236,0.16)">Columns</span><span class="label" style="padding: 8px 0; color: rgba(243,243,236,0.62); border-bottom: 1px solid rgba(243,243,236,0.16)">Margin / gutter</span>
+<span style="padding: 9px 0; border-bottom: 1px solid rgba(243,243,236,0.1)">Desktop ≥1100</span><span style="padding: 9px 0; border-bottom: 1px solid rgba(243,243,236,0.1)">12</span><span style="padding: 9px 0; border-bottom: 1px solid rgba(243,243,236,0.1)">80 / 24</span>
+<span style="padding: 9px 0; border-bottom: 1px solid rgba(243,243,236,0.1)">Tablet 700–1099</span><span style="padding: 9px 0; border-bottom: 1px solid rgba(243,243,236,0.1)">12, wider spans</span><span style="padding: 9px 0; border-bottom: 1px solid rgba(243,243,236,0.1)">43 / 20</span>
+<span style="padding: 9px 0">Mobile ≤699</span><span style="padding: 9px 0">Single column</span><span style="padding: 9px 0">20 / 16</span>
+</div>
+<p class="label" style="margin: 0; color: rgba(243,243,236,0.62)">Max content width 1440 · margin = clamp(20, 5.6vw, 80)</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h2 class="label" style="margin: 0; color: rgba(243,243,236,0.7)">Spacing</h2>
+<div style="display: flex; align-items: flex-end; gap: 8px; height: 82px">
+<div style="width: 22px; height: 4px; background: #F3F3EC"></div><div style="width: 22px; height: 8px; background: #F3F3EC"></div><div style="width: 22px; height: 12px; background: #F3F3EC"></div><div style="width: 22px; height: 16px; background: #F3F3EC"></div><div style="width: 22px; height: 24px; background: #F3F3EC"></div><div style="width: 22px; height: 28px; background: #F3F3EC"></div><div style="width: 22px; height: 44px; background: #F3F3EC"></div><div style="width: 22px; height: 64px; background: #D2FA75"></div><div style="width: 22px; height: 82px; background: #D2FA75"></div>
+</div>
+<p class="label" style="margin: 0; color: rgba(243,243,236,0.62)">4 · 8 · 12 · 16 · 24 · 28 · 44 · 64 · section clamp(96, 10.5vw, 152)</p>
+</div>
+</div>
+
+<div style="grid-column: 1 / span 4; display: flex; flex-direction: column; gap: 12px">
+<h2 class="label" style="margin: 0; color: rgba(243,243,236,0.7)">Shape &amp; depth</h2>
+<div style="display: flex; gap: 18px; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: center"><div style="width: 64px; height: 44px; border: 1px solid #F3F3EC; border-radius: 2px"></div><span class="label" style="color: rgba(243,243,236,0.62)">2 · UI</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: center"><div style="width: 64px; height: 44px; border: 1px solid #F3F3EC; border-radius: 4px"></div><span class="label" style="color: rgba(243,243,236,0.62)">4 · groups</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: center"><div style="width: 64px; height: 44px; border: 1px solid #F3F3EC; border-radius: 8px"></div><span class="label" style="color: rgba(243,243,236,0.62)">8 · browser</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; align-items: center"><div style="width: 30px; height: 60px; border: 1px solid #F3F3EC; border-radius: 12px"></div><span class="label" style="color: rgba(243,243,236,0.62)">30 · phone</span></div>
+</div>
+<p class="label" style="margin: 0; color: rgba(243,243,236,0.62)">No pills. Frame shadow: 0 40 90 −24 black 62% + 1px ivory 8% ring</p>
+</div>
+
+<div style="grid-column: 5 / span 4; display: flex; flex-direction: column; gap: 12px">
+<h2 class="label" style="margin: 0; color: rgba(243,243,236,0.7)">Motion tokens</h2>
+<div style="display: flex; gap: 18px">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 6px"><svg role="img" aria-label="Ease-out curve" viewBox="0 0 80 80" width="80" height="80" fill="none"><rect x="0.5" y="0.5" width="79" height="79" stroke="rgba(243,243,236,0.16)"></rect><path d="M4 76 C 16.8 8.8, 20 4, 76 4" stroke="#D2FA75" stroke-width="2"></path></svg><figcaption class="label" style="color: rgba(243,243,236,0.62)">ease-out</figcaption></figure>
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 6px"><svg role="img" aria-label="Ease-in-out curve" viewBox="0 0 80 80" width="80" height="80" fill="none"><rect x="0.5" y="0.5" width="79" height="79" stroke="rgba(243,243,236,0.16)"></rect><path d="M4 76 C 54.4 76, 20 4, 76 4" stroke="#D2FA75" stroke-width="2"></path></svg><figcaption class="label" style="color: rgba(243,243,236,0.62)">ease-inout</figcaption></figure>
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 6px"><svg role="img" aria-label="Scroll easing curve" viewBox="0 0 80 80" width="80" height="80" fill="none"><rect x="0.5" y="0.5" width="79" height="79" stroke="rgba(243,243,236,0.16)"></rect><path d="M4 76 C 36.4 76, 43.6 4, 76 4" stroke="#D2FA75" stroke-width="2"></path></svg><figcaption class="label" style="color: rgba(243,243,236,0.62)">ease-scroll</figcaption></figure>
+</div>
+<p class="label" style="margin: 0; color: rgba(243,243,236,0.62)">(.16,.84,.2,1) · (.7,0,.2,1) · (.45,0,.55,1)<br>fast .25s · med .55s · slow 1.2s</p>
+</div>
+
+<div style="grid-column: 9 / span 4; display: flex; flex-direction: column; gap: 12px">
+<h2 class="label" style="margin: 0; color: rgba(243,243,236,0.7)">Fonts &amp; layers</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: rgba(243,243,236,0.8)"><span class="dsp" style="font-weight: 600">Space Grotesk</span> 300–700 display · <span style="font-weight: 600">Manrope</span> 400–700 body · <span class="label">IBM Plex Mono</span> 400 labels. Load with next/font, display: swap.</p>
+<p class="label" style="margin: 0; color: rgba(243,243,236,0.62)">z-index · nav 50 · menu 70 · skip link 90</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
