@@ -195,6 +195,7 @@ export function ContactForm() {
         errorBody?.code === 'UNAVAILABLE' ||
         errorBody?.code === 'DELIVERY_FAILED'
       ) {
+        submissionIdRef.current = '';
         setStatusBanner({
           kind: 'unavailable',
           title: contactContent.form.unavailableTitle,

@@ -39,6 +39,8 @@ export interface EmailDeliveryResult {
 const DEFAULT_EMAIL_TIMEOUT_MS = 8000;
 
 async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+  // Attach no-op handler so late rejections after timeout cannot crash Node.
+  promise.catch(() => undefined);
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([

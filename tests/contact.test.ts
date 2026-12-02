@@ -76,6 +76,9 @@ function makeMemoryRateLimitStore(maxAllowed = 5): RateLimitStore {
       dedup.add(submissionKey);
       return true;
     },
+    async releaseSubmission(submissionKey: string) {
+      dedup.delete(submissionKey);
+    },
   };
 }
 
@@ -314,12 +317,26 @@ test('Turnstile verification validates response, action, hostname, and timeout f
   assert.equal(outage.reason, 'PROVIDER_UNAVAILABLE');
 });
 
-test('Rate-limit helpers extract trusted IPs, hash identifiers, and deduplicate submissions', async () => {
-  const h1 = new Headers({
-    'cf-connecting-ip': '203.0.113.9',
+test('Rate-limit helpers extract trusted IPs, prevent spoofing, normalize IPv6-mapped IPv4, and deduplicate submissions', async () => {
+  // Spoofed cf-connecting-ip without cf-ray must be ignored in favor of Vercel edge header
+  const spoofAttempt = new Headers({
+    'cf-connecting-ip': '198.51.100.77',
+    'x-vercel-forwarded-for': '203.0.113.9',
     'x-forwarded-for': '198.51.100.2, 203.0.113.9',
   });
-  assert.equal(extractTrustedClientIp(h1), '203.0.113.9');
+  assert.equal(extractTrustedClientIp(spoofAttempt), '203.0.113.9');
+
+  // Authentic Cloudflare proxy headers (paired with cf-ray when Vercel header absent)
+  const cfProxy = new Headers({
+    'cf-ray': '8a1b2c3d4e5f-BOM',
+    'cf-connecting-ip': '::ffff:203.0.113.9',
+  });
+  assert.equal(extractTrustedClientIp(cfProxy), '203.0.113.9');
+
+  const bogusDots = new Headers({
+    'x-forwarded-for': '...',
+  });
+  assert.equal(extractTrustedClientIp(bogusDots), 'unknown');
 
   const h2 = new Headers({
     'x-forwarded-for': 'not an ip; DROP TABLE',
@@ -397,12 +414,22 @@ test('Route handler enforces Content-Type, origin, disabled state, size limits, 
   );
   assert.equal(tooLarge.status, 413);
 
-  // 400 Malformed JSON
+  // 400 Malformed JSON (runs rate limit before parse cleanly)
+  const malformedStore = makeMemoryRateLimitStore(2);
   const malformedJson = await handleContactSubmission(
     makeJsonRequest(null, { rawBodyText: '{invalid json' }),
-    { env: liveEnv },
+    { env: liveEnv, rateLimitStore: malformedStore },
   );
   assert.equal(malformedJson.status, 400);
+  await handleContactSubmission(
+    makeJsonRequest(null, { rawBodyText: '{invalid json' }),
+    { env: liveEnv, rateLimitStore: malformedStore },
+  );
+  const fuzzerThrottled = await handleContactSubmission(
+    makeJsonRequest(null, { rawBodyText: '{invalid json' }),
+    { env: liveEnv, rateLimitStore: malformedStore },
+  );
+  assert.equal(fuzzerThrottled.status, 429);
 
   // 400 Honeypot silently stops bots without sending email or calling Turnstile
   let turnstileCalled = 0;
@@ -531,11 +558,12 @@ test('Route handler enforces Content-Type, origin, disabled state, size limits, 
   console.error = (...args: unknown[]) => capturedLogs.push(args.join(' '));
 
   try {
+    const retryStore = makeMemoryRateLimitStore(5);
     const providerFailRes = await handleContactSubmission(
       makeJsonRequest(makeValidPayload({ submissionId: 'sub_resend_err' })),
       {
         env: liveEnv,
-        rateLimitStore: makeMemoryRateLimitStore(),
+        rateLimitStore: retryStore,
         verifyTurnstile: async () => ({ ok: true }),
         resendClient: {
           emails: {
@@ -550,6 +578,35 @@ test('Route handler enforces Content-Type, origin, disabled state, size limits, 
       },
     );
     assert.equal(providerFailRes.status, 503);
+
+    // Legitimate retry with the SAME submissionId succeeds once provider recovers
+    const retryAfterFailRes = await handleContactSubmission(
+      makeJsonRequest(makeValidPayload({ submissionId: 'sub_resend_err' })),
+      {
+        env: liveEnv,
+        rateLimitStore: retryStore,
+        verifyTurnstile: async () => ({ ok: true }),
+        resendClient: {
+          emails: {
+            async send() {
+              return { data: { id: 'msg_retry_ok' }, error: null };
+            },
+          },
+        },
+      },
+    );
+    assert.equal(retryAfterFailRes.status, 200);
+
+    // Replaying the same submissionId AFTER 200 success is blocked cleanly with 409
+    const postSuccessReplay = await handleContactSubmission(
+      makeJsonRequest(makeValidPayload({ submissionId: 'sub_resend_err' })),
+      {
+        env: liveEnv,
+        rateLimitStore: retryStore,
+        verifyTurnstile: async () => ({ ok: true }),
+      },
+    );
+    assert.equal(postSuccessReplay.status, 409);
 
     // Non-production mock mode returns 200 without invoking Resend
     const mockModeRes = await handleContactSubmission(

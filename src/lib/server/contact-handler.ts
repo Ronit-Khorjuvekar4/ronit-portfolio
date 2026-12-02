@@ -13,6 +13,7 @@ import {
   claimSubmissionId,
   extractTrustedClientIp,
   hashClientIdentifier,
+  releaseSubmissionId,
   type RateLimitStore,
 } from '@/lib/server/rate-limit';
 import {
@@ -188,67 +189,7 @@ export async function handleContactSubmission(
     );
   }
 
-  // 6. Parse JSON safely and ensure a non-array plain JSON object.
-  let rawPayload: unknown;
-  try {
-    rawPayload = JSON.parse(bodyRead.text);
-  } catch {
-    logContactEvent('warn', 'contact.malformed_json', {
-      requestId,
-      status: 400,
-      code: 'VALIDATION_ERROR',
-    });
-    return errorJson(400, 'VALIDATION_ERROR', 'Malformed JSON request body.', {
-      requestId,
-    });
-  }
-
-  if (typeof rawPayload !== 'object' || rawPayload === null || Array.isArray(rawPayload)) {
-    logContactEvent('warn', 'contact.invalid_json_shape', {
-      requestId,
-      status: 400,
-      code: 'VALIDATION_ERROR',
-    });
-    return errorJson(400, 'VALIDATION_ERROR', 'Expected a JSON enquiry object.', {
-      requestId,
-    });
-  }
-
-  // 7. Strict Zod validation (shared rules + unexpected key rejection + control-char blocking).
-  const parsed = contactPayloadSchema.safeParse(rawPayload);
-  if (!parsed.success) {
-    const fieldErrors = extractFieldErrors(parsed.error);
-    logContactEvent('warn', 'contact.validation_failed', {
-      requestId,
-      status: 400,
-      code: 'VALIDATION_ERROR',
-    });
-    return errorJson(
-      400,
-      'VALIDATION_ERROR',
-      'Please review the highlighted fields and try again.',
-      { requestId, fieldErrors },
-    );
-  }
-
-  const enquiry = parsed.data;
-
-  // 8. Honeypot trap: bots filling the off-screen website field are stopped quietly.
-  if (enquiry.website.trim().length > 0) {
-    logContactEvent('warn', 'contact.honeypot_triggered', {
-      requestId,
-      status: 400,
-      code: 'VALIDATION_ERROR',
-    });
-    return errorJson(
-      400,
-      'VALIDATION_ERROR',
-      'Unable to accept this submission. Please contact Ronit directly via Email or WhatsApp.',
-      { requestId },
-    );
-  }
-
-  // 9. Distributed rate limiting keyed by SHA-256 hash of trusted client IP.
+  // 6. Distributed rate limiting BEFORE JSON/schema/Turnstile work so malformed/fuzz traffic still counts against quota.
   const clientIp = extractTrustedClientIp(request.headers);
   const ipHash = hashClientIdentifier(clientIp);
   const ipHashPrefix = ipHash.slice(0, 8);
@@ -297,6 +238,70 @@ export async function handleContactSubmission(
           'X-RateLimit-Remaining': String(rateLimit.remaining),
         },
       },
+    );
+  }
+
+  // 7. Parse JSON safely and ensure a non-array plain JSON object.
+  let rawPayload: unknown;
+  try {
+    rawPayload = JSON.parse(bodyRead.text);
+  } catch {
+    logContactEvent('warn', 'contact.malformed_json', {
+      requestId,
+      status: 400,
+      code: 'VALIDATION_ERROR',
+      ipHashPrefix,
+    });
+    return errorJson(400, 'VALIDATION_ERROR', 'Malformed JSON request body.', {
+      requestId,
+    });
+  }
+
+  if (typeof rawPayload !== 'object' || rawPayload === null || Array.isArray(rawPayload)) {
+    logContactEvent('warn', 'contact.invalid_json_shape', {
+      requestId,
+      status: 400,
+      code: 'VALIDATION_ERROR',
+      ipHashPrefix,
+    });
+    return errorJson(400, 'VALIDATION_ERROR', 'Expected a JSON enquiry object.', {
+      requestId,
+    });
+  }
+
+  // 8. Strict Zod validation (shared rules + unexpected key rejection + control-char blocking).
+  const parsed = contactPayloadSchema.safeParse(rawPayload);
+  if (!parsed.success) {
+    const fieldErrors = extractFieldErrors(parsed.error);
+    logContactEvent('warn', 'contact.validation_failed', {
+      requestId,
+      status: 400,
+      code: 'VALIDATION_ERROR',
+      ipHashPrefix,
+    });
+    return errorJson(
+      400,
+      'VALIDATION_ERROR',
+      'Please review the highlighted fields and try again.',
+      { requestId, fieldErrors },
+    );
+  }
+
+  const enquiry = parsed.data;
+
+  // 9. Honeypot trap: bots filling the off-screen website field are stopped quietly.
+  if (enquiry.website.trim().length > 0) {
+    logContactEvent('warn', 'contact.honeypot_triggered', {
+      requestId,
+      status: 400,
+      code: 'VALIDATION_ERROR',
+      ipHashPrefix,
+    });
+    return errorJson(
+      400,
+      'VALIDATION_ERROR',
+      'Unable to accept this submission. Please contact Ronit directly via Email or WhatsApp.',
+      { requestId },
     );
   }
 
@@ -423,6 +428,11 @@ export async function handleContactSubmission(
   });
 
   if (!delivery.ok) {
+    await releaseSubmissionId({
+      submissionId: enquiry.submissionId,
+      config,
+      store: activeRateLimitStore,
+    });
     logContactEvent('error', 'contact.delivery_failed', {
       requestId,
       status: 503,

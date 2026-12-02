@@ -56,7 +56,7 @@ You will need accounts for three serverless-friendly providers (all offer genero
    - `UPSTASH_REDIS_REST_URL`
    - `UPSTASH_REDIS_REST_TOKEN`
 3. Default quota is `5` requests per `10 m` sliding window (`CONTACT_RATE_LIMIT_MAX="5"`, `CONTACT_RATE_LIMIT_WINDOW="10 m"`), plus a 10-minute `SET NX` deduplication lock (`ronit:contact:dedup:*`) for duplicate-submission prevention.
-4. Client IP addresses from `cf-connecting-ip`, `x-vercel-forwarded-for`, `x-real-ip`, or `x-forwarded-for` are hashed with SHA-256 before writing keys (`ronit:contact:rl:*`), so raw IP addresses are never stored in Redis or logs.
+4. Client IP addresses from `x-vercel-forwarded-for`, `x-real-ip`, authenticated Cloudflare `cf-connecting-ip`, or `x-forwarded-for` (validated and normalized via `node:net`) are hashed with SHA-256 before writing keys (`ronit:contact:rl:*`), so raw IP addresses are never stored in Redis or logs. Failed email deliveries automatically release the `submissionId` lock so legitimate user retries succeed immediately.
 
 ---
 
