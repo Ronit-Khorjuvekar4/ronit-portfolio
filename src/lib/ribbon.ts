@@ -23,7 +23,7 @@ export interface RibbonParams {
 
 export const PRESETS = {
   hero: { twist: 3, width: 0.42, strands: 4, N: 240, rung: 3, nodeEvery: 20, scale: 0.115, force: 34, scan: true },
-  heroSmall: { strands: 3, N: 120 },
+  heroSmall: { strands: 3, N: 96, rung: 4, nodeEvery: 24 },
   lab: { twist: 4, width: 0.45, strands: 4, N: 260, rung: 3, nodeEvery: 22, scale: 0.118, force: 44, scan: true },
   labSmall: { N: 180 },
 } as const;
@@ -61,55 +61,17 @@ export function knockRectsFor(scope: Element, canvasRect: DOMRect): KnockRect[] 
   return out;
 }
 
-/** Draw one frame of the torus-knot ribbon sculpture. */
-export function drawRibbon(
-  cv: HTMLCanvasElement | null,
-  P: RibbonParams,
-  rot: Rotation,
-  pointer: Pointer | null,
-  auto: boolean,
-  t: number,
-  B: RibbonBuffers,
-  knock?: (rect: DOMRect) => KnockRect[],
-): void {
-  const G = prepCanvas(cv);
-  if (!G) return;
-  const { ctx, w, h, rect } = G;
-  let mx = -1e5;
-  let my = -1e5;
-  let has = false;
-  if (pointer) {
-    mx = pointer.x - rect.left;
-    my = pointer.y - rect.top;
-    has = mx > -60 && my > -60 && mx < w + 60 && my < h + 60;
-  }
-  if (auto) rot.spin += 0.0024;
-  const tx = 0.42 + (has ? (my / h - 0.5) * 0.8 : 0);
-  const ty = rot.spin + (has ? (mx / w - 0.5) * 1.0 : 0);
-  rot.ax += (tx - rot.ax) * 0.05;
-  rot.ay += (ty - rot.ay) * 0.05;
+const TAU = Math.PI * 2;
+const SPINE_STRIDE = 9;
+const spineCache = new Map<string, Float32Array>();
 
-  const { N, strands: S, p, q } = P;
-  const TAU = Math.PI * 2;
-  const n = N * S;
-  if (!B.X || B.X.length !== n) {
-    B.X = new Float32Array(n);
-    B.Y = new Float32Array(n);
-    B.Z = new Float32Array(n);
-    B.H = new Float32Array(n);
-  }
-  const X = B.X;
-  const Y = B.Y!;
-  const Z = B.Z!;
-  const HH = B.H!;
-  const sc = Math.min(w, h) * P.scale;
-  const cx = w / 2;
-  const cy = h / 2;
-  const R = Math.min(w, h) * 0.2;
-  const ca = Math.cos(rot.ax);
-  const sa = Math.sin(rot.ax);
-  const cb = Math.cos(rot.ay);
-  const sb = Math.sin(rot.ay);
+/** Precompute time-invariant torus-knot centerline + Bishop/Frenet normal and binormal frames. */
+function getSpineTable(p: number, q: number, N: number): Float32Array {
+  const key = `${p}:${q}:${N}`;
+  const cached = spineCache.get(key);
+  if (cached) return cached;
+
+  const table = new Float32Array(N * SPINE_STRIDE);
   const e = 0.004;
   const c = [0, 0, 0];
   const a = [0, 0, 0];
@@ -145,9 +107,84 @@ export function drawRibbon(
     Nx /= l;
     Ny /= l;
     Nz /= l;
-    const Bx = Ty * Nz - Tz * Ny;
-    const By = Tz * Nx - Tx * Nz;
-    const Bz = Tx * Ny - Ty * Nx;
+    const base = i * SPINE_STRIDE;
+    table[base] = c[0];
+    table[base + 1] = c[1];
+    table[base + 2] = c[2];
+    table[base + 3] = Nx;
+    table[base + 4] = Ny;
+    table[base + 5] = Nz;
+    table[base + 6] = Ty * Nz - Tz * Ny;
+    table[base + 7] = Tz * Nx - Tx * Nz;
+    table[base + 8] = Tx * Ny - Ty * Nx;
+  }
+
+  spineCache.set(key, table);
+  return table;
+}
+
+/** Draw one frame of the torus-knot ribbon sculpture. */
+export function drawRibbon(
+  cv: HTMLCanvasElement | null,
+  P: RibbonParams,
+  rot: Rotation,
+  pointer: Pointer | null,
+  auto: boolean,
+  t: number,
+  B: RibbonBuffers,
+  knock?: (rect: DOMRect) => KnockRect[],
+): void {
+  const G = prepCanvas(cv);
+  if (!G) return;
+  const { ctx, w, h, rect } = G;
+  let mx = -1e5;
+  let my = -1e5;
+  let has = false;
+  if (pointer) {
+    mx = pointer.x - rect.left;
+    my = pointer.y - rect.top;
+    has = mx > -60 && my > -60 && mx < w + 60 && my < h + 60;
+  }
+  if (auto) rot.spin += 0.0024;
+  const tx = 0.42 + (has ? (my / h - 0.5) * 0.8 : 0);
+  const ty = rot.spin + (has ? (mx / w - 0.5) * 1.0 : 0);
+  rot.ax += (tx - rot.ax) * 0.05;
+  rot.ay += (ty - rot.ay) * 0.05;
+
+  const { N, strands: S, p, q } = P;
+  const n = N * S;
+  if (!B.X || B.X.length !== n) {
+    B.X = new Float32Array(n);
+    B.Y = new Float32Array(n);
+    B.Z = new Float32Array(n);
+    B.H = new Float32Array(n);
+  }
+  const X = B.X;
+  const Y = B.Y!;
+  const Z = B.Z!;
+  const HH = B.H!;
+  const sc = Math.min(w, h) * P.scale;
+  const cx = w / 2;
+  const cy = h / 2;
+  const R = Math.min(w, h) * 0.2;
+  const ca = Math.cos(rot.ax);
+  const sa = Math.sin(rot.ax);
+  const cb = Math.cos(rot.ay);
+  const sb = Math.sin(rot.ay);
+  const spine = getSpineTable(p, q, N);
+
+  for (let i = 0; i < N; i++) {
+    const ph = (i / N) * TAU;
+    const base = i * SPINE_STRIDE;
+    const c0 = spine[base];
+    const c1 = spine[base + 1];
+    const c2 = spine[base + 2];
+    const Nx = spine[base + 3];
+    const Ny = spine[base + 4];
+    const Nz = spine[base + 5];
+    const Bx = spine[base + 6];
+    const By = spine[base + 7];
+    const Bz = spine[base + 8];
     const al = P.twist * ph * 0.5 + t * 0.3;
     const co = Math.cos(al);
     const si = Math.sin(al);
@@ -158,9 +195,9 @@ export function drawRibbon(
 
     for (let k = 0; k < S; k++) {
       const u = (S === 1 ? 0 : (k / (S - 1)) * 2 - 1) * wd;
-      const px = c[0] + dx0 * u;
-      const py = c[1] + dy0 * u;
-      const pz = c[2] + dz0 * u;
+      const px = c0 + dx0 * u;
+      const py = c1 + dy0 * u;
+      const pz = c2 + dz0 * u;
       const y1 = py * ca - pz * sa;
       const z1 = py * sa + pz * ca;
       const x2 = px * cb + z1 * sb;

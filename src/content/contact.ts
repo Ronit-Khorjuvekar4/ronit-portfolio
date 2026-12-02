@@ -1,9 +1,7 @@
-// RONIT — Concept D · Contact section copy, verified direct links, and shared validation re-exports.
+// RONIT — Concept D · Contact section copy, verified direct links, and shared constants re-exports.
 export {
   CONTACT_LIMITS,
   PROJECT_TYPES,
-  contactFieldsSchema,
-  validateContactForm,
   type ContactApiError,
   type ContactApiResponse,
   type ContactApiSuccess,
@@ -13,7 +11,7 @@ export {
   type ContactFormField,
   type ContactFormValues,
   type ProjectTypeOption,
-} from '@/lib/validation/contact';
+} from '@/lib/validation/contact-constants';
 
 export const contactContent = {
   sectionLabel: "(06) Contact — Let's talk",

@@ -1,4 +1,5 @@
 // RONIT — Concept D · Dedicated 404 view for unknown or unpublished `/work/[slug]` routes.
+import '@/app/styles/case-study-layer.css';
 import Link from 'next/link';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteNav } from '@/components/layout/SiteNav';

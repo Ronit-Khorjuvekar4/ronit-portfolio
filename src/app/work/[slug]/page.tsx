@@ -1,6 +1,7 @@
 // RONIT — Concept D · Dynamic Project Case Study Route (/work/[slug]).
 // Statically generates ONLY published case studies (`published: true`).
 // Unknown or unpublished slugs (`yes-its-pawsible`) return a clean HTTP 404 via `dynamicParams = false` + `notFound()`.
+import '@/app/styles/case-study-layer.css';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { CaseStudyCTA } from '@/components/case-study/CaseStudyCTA';

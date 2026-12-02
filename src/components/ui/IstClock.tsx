@@ -1,17 +1,18 @@
 'use client';
 // Mumbai time, e.g. "14:05". Renders "--:--" on the server and initial paint (no hydration mismatch), updates every 20s.
+// Uses direct UTC+05:30 arithmetic (IST observes no DST) instead of Intl timezone lookups to avoid ~40–50ms startup ICU init.
 import { useSyncExternalStore } from 'react';
 
+const IST_OFFSET_MINUTES = 330;
+const MINUTES_PER_DAY = 1440;
+
 const formatIstTime = () => {
-  try {
-    return new Date().toLocaleTimeString('en-GB', {
-      timeZone: 'Asia/Kolkata',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return '--:--';
-  }
+  const now = new Date();
+  const utcMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const istMinutes = (utcMinutes + IST_OFFSET_MINUTES) % MINUTES_PER_DAY;
+  const hh = String(Math.floor(istMinutes / 60)).padStart(2, '0');
+  const mm = String(istMinutes % 60).padStart(2, '0');
+  return `${hh}:${mm}`;
 };
 
 let cachedTime = '--:--';

@@ -8,7 +8,8 @@ import type { ContactServerConfig, TrustedProxyPlatform } from '@/lib/server/env
 
 const RATE_LIMIT_TIMEOUT_MS = 4000;
 const PENDING_LOCK_TTL_SECONDS = 120;
-const SETTLED_LOCK_TTL_SECONDS = 600;
+// Match Resend's 24-hour Idempotency-Key retention so delayed retries of ambiguous outcomes keep original submittedAtIso.
+const SETTLED_LOCK_TTL_SECONDS = 86400;
 
 export type SubmissionLockState = 'pending' | 'ambiguous' | 'delivered';
 

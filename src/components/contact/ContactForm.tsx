@@ -1,24 +1,32 @@
 'use client';
 // RONIT — Concept D · Production project enquiry form (#contact).
-// Shares Zod validation with POST /api/contact, integrates Cloudflare Turnstile when configured,
-// preserves visitor inputs across failures, blocks duplicate submissions, and stores zero client PII.
+// Keeps SSR HTML + accessibility intact while deferring Zod validation & Cloudflare Turnstile chunks until form interaction.
+import dynamic from 'next/dynamic';
 import { useCallback, useRef, useState, type FormEvent } from 'react';
 import { FormField } from '@/components/contact/FormField';
-import {
-  TurnstileWidget,
-  type TurnstileWidgetHandle,
-} from '@/components/contact/TurnstileWidget';
+import type { TurnstileWidgetHandle } from '@/components/contact/TurnstileWidget';
 import {
   CONTACT_LIMITS,
   PROJECT_TYPES,
   contactContent,
-  validateContactForm,
   type ContactApiResponse,
   type ContactFormErrors,
   type ContactFormField,
   type ContactFormValues,
 } from '@/content/contact';
 import { useMagnetic } from '@/lib/useMagnetic';
+
+const TurnstileWidget = dynamic(
+  () => import('@/components/contact/TurnstileWidget').then((m) => m.TurnstileWidget),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="form__turnstile" role="group" aria-label="Human verification check">
+        <div className="form__turnstile-slot" />
+      </div>
+    ),
+  },
+);
 
 const INITIAL_VALUES: ContactFormValues = {
   name: '',
@@ -37,6 +45,22 @@ interface FormStatusBanner {
   kind: FormStatusKind;
   title: string;
   message: string;
+}
+
+type ValidateContactFn = (values: ContactFormValues) => ContactFormErrors;
+
+let validatePromise: Promise<ValidateContactFn> | null = null;
+let cachedValidateFn: ValidateContactFn | null = null;
+
+function loadValidator(): Promise<ValidateContactFn> {
+  if (cachedValidateFn) return Promise.resolve(cachedValidateFn);
+  if (!validatePromise) {
+    validatePromise = import('@/lib/validation/contact').then((m) => {
+      cachedValidateFn = m.validateContactForm;
+      return m.validateContactForm;
+    });
+  }
+  return validatePromise;
 }
 
 function createSubmissionId(): string {
@@ -68,6 +92,11 @@ export function ContactForm() {
 
   const hasTurnstileSiteKey = PUBLIC_TURNSTILE_SITE_KEY.length > 0;
 
+  const warmEnhancements = useCallback(() => {
+    void loadValidator();
+    if (!turnstileActivated) setTurnstileActivated(true);
+  }, [turnstileActivated]);
+
   const focusFirstInvalid = (nextErrors: ContactFormErrors) => {
     if (nextErrors.name) nameRef.current?.focus();
     else if (nextErrors.email) emailRef.current?.focus();
@@ -86,11 +115,21 @@ export function ContactForm() {
     }
 
     if (errors[field]) {
-      const nextValidation = validateContactForm(nextValues);
-      setErrors((prev) => ({
-        ...prev,
-        [field]: nextValidation[field],
-      }));
+      if (cachedValidateFn) {
+        const nextValidation = cachedValidateFn(nextValues);
+        setErrors((prev) => ({
+          ...prev,
+          [field]: nextValidation[field],
+        }));
+      } else {
+        void loadValidator().then((validateFn) => {
+          const nextValidation = validateFn(nextValues);
+          setErrors((prev) => ({
+            ...prev,
+            [field]: nextValidation[field],
+          }));
+        });
+      }
     }
   };
 
@@ -108,7 +147,11 @@ export function ContactForm() {
       return;
     }
 
-    const nextErrors = validateContactForm(values);
+    const validateFn = cachedValidateFn ?? (await loadValidator());
+    if (submittingLockRef.current || isSubmitting) {
+      return;
+    }
+    const nextErrors = validateFn(values);
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       setStatusBanner(null);
@@ -252,12 +295,8 @@ export function ContactForm() {
       noValidate
       aria-labelledby="form-h"
       aria-busy={isSubmitting}
-      onFocusCapture={() => {
-        if (!turnstileActivated) setTurnstileActivated(true);
-      }}
-      onPointerDownCapture={() => {
-        if (!turnstileActivated) setTurnstileActivated(true);
-      }}
+      onFocusCapture={warmEnhancements}
+      onPointerDownCapture={warmEnhancements}
       onSubmit={handleSubmit}
     >
       <h3 id="form-h" className="sr">
@@ -425,14 +464,30 @@ export function ContactForm() {
         />
       </FormField>
 
-      <TurnstileWidget
-        ref={turnstileRef}
-        siteKey={PUBLIC_TURNSTILE_SITE_KEY}
-        action="contact_enquiry"
-        activated={turnstileActivated}
-        onActivate={() => setTurnstileActivated(true)}
-        onTokenChange={handleTurnstileToken}
-      />
+      {hasTurnstileSiteKey ? (
+        turnstileActivated ? (
+          <TurnstileWidget
+            ref={turnstileRef}
+            siteKey={PUBLIC_TURNSTILE_SITE_KEY}
+            action="contact_enquiry"
+            activated
+            onActivate={() => setTurnstileActivated(true)}
+            onTokenChange={handleTurnstileToken}
+          />
+        ) : (
+          <div className="form__turnstile" role="group" aria-label="Human verification check">
+            <div className="form__turnstile-slot">
+              <button
+                type="button"
+                className="form__turnstile-prompt"
+                onClick={warmEnhancements}
+              >
+                Click or focus any field to load human verification
+              </button>
+            </div>
+          </div>
+        )
+      ) : null}
 
       <button
         ref={submitRef}

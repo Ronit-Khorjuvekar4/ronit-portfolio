@@ -30,6 +30,7 @@ export function ServicesExplorer() {
   const toolEls = useRef<(HTMLLIElement | null)[]>([]);
   const curveCacheRef = useRef<CachedCurves | null>(null);
   const { paused } = useMotion();
+  const [canvasActive, setCanvasActive] = useState(false);
 
   const activeService = services[sel];
   const activeToolIndices = activeService.tools;
@@ -52,6 +53,7 @@ export function ServicesExplorer() {
   const wake = useAnimationLoop(
     box,
     (_dt, t) => {
+      if (!canvasActive) return;
       const prepared = prepCanvas(canvas.current);
       if (!prepared) return;
       const { ctx, rect: r } = prepared;
@@ -102,11 +104,60 @@ export function ServicesExplorer() {
         ctx.fillRect(x2 - 3, y2 - 3, 6, 6);
       }
     },
-    !paused,
-    { stopWhenPaused: true, wakeKey: sel },
+    !paused && canvasActive,
+    { stopWhenPaused: true, wakeKey: `${sel}:${canvasActive ? 1 : 0}` },
   );
 
+  // Skip canvas overlay & scroll listeners completely on compact (<700px) screens or while far below the fold.
   useEffect(() => {
+    const container = box.current;
+    if (!container) return;
+
+    const mq = window.matchMedia('(min-width: 700px)');
+    let inProximity = typeof IntersectionObserver === 'undefined';
+
+    const syncActive = () => {
+      const next = mq.matches && inProximity;
+      setCanvasActive((prev) => (prev === next ? prev : next));
+    };
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              if (entries.some((e) => e.isIntersecting)) {
+                inProximity = true;
+                io?.disconnect();
+                syncActive();
+              }
+            },
+            { rootMargin: '500px 0px' },
+          )
+        : null;
+
+    if (io) io.observe(container);
+    mq.addEventListener('change', syncActive);
+    const onHash = () => {
+      if (window.location.hash.toLowerCase() === '#services') {
+        inProximity = true;
+        syncActive();
+      }
+    };
+    window.addEventListener('hashchange', onHash);
+    if (window.location.hash.toLowerCase() === '#services') {
+      inProximity = true;
+    }
+    syncActive();
+
+    return () => {
+      io?.disconnect();
+      mq.removeEventListener('change', syncActive);
+      window.removeEventListener('hashchange', onHash);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!canvasActive) return;
     const onScrollOrResize = () => {
       curveCacheRef.current = null;
       if (paused) wake();
@@ -121,7 +172,7 @@ export function ServicesExplorer() {
       window.removeEventListener('scroll', onScrollOrResize);
       ro?.disconnect();
     };
-  }, [paused, wake]);
+  }, [canvasActive, paused, wake]);
 
   return (
     <div ref={box} className="svc__body" data-svc-box>

@@ -1,76 +1,116 @@
 'use client';
 // RONIT — Concept D · Playground · Experiment 01 — Geometry Lab.
-// Reuses lib/ribbon.ts with interactive Form, Twist (0–8 half-turns), Width (10–90), Reset controls.
-import { useEffect, useRef, useState } from 'react';
+// Defers importing ribbon.ts until #lab approaches viewport or user interacts with controls/stage.
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Pointer } from '@/lib/canvas';
 import { useAnimationLoop, useMotion } from '@/lib/motion';
-import {
-  FORMS,
-  PRESETS,
-  createRotation,
-  drawRibbon,
-  type RibbonBuffers,
-  type RibbonForm,
-} from '@/lib/ribbon';
+import type { RibbonBuffers, RibbonForm } from '@/lib/ribbon';
 import { RangeControl, SegmentedControl } from './ExperimentControls';
 
-const FORM_OPTIONS = Object.keys(FORMS) as readonly RibbonForm[];
+const FORM_TUPLES: Record<RibbonForm, readonly [number, number]> = {
+  Trefoil: [2, 3],
+  Cinquefoil: [2, 5],
+  Lattice: [3, 5],
+};
+const FORM_OPTIONS = Object.keys(FORM_TUPLES) as readonly RibbonForm[];
 const DEFAULTS = { form: 'Cinquefoil' as RibbonForm, twist: 4, width: 45 };
+
+type RibbonModule = typeof import('@/lib/ribbon');
 
 export function GeometryLab() {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pointer = useRef<Pointer | null>(null);
-  const rot = useRef(createRotation(0.4, 0.2));
+  const rot = useRef({ ax: 0.4, ay: 0.2, spin: 0.2 });
   const buf = useRef<RibbonBuffers>({});
+  const ribbonRef = useRef<RibbonModule | null>(null);
+  const loadingRef = useRef(false);
 
   const [form, setForm] = useState<RibbonForm>(DEFAULTS.form);
   const [twist, setTwist] = useState(DEFAULTS.twist);
   const [width, setWidth] = useState(DEFAULTS.width);
+  const [engineReady, setEngineReady] = useState(false);
   const [resizeTick, setResizeTick] = useState(0);
 
   const { paused } = useMotion();
-  const wakeKey = `${form}:${twist}:${width}:${resizeTick}`;
+  const wakeKey = `${form}:${twist}:${width}:${resizeTick}:${engineReady ? 1 : 0}`;
 
   const wake = useAnimationLoop(
     canvas,
     (_dt, t, running) => {
-      const [p, q] = FORMS[form];
+      const mod = ribbonRef.current;
+      if (!mod) return;
+      const [p, q] = mod.FORMS[form];
       const small = window.innerWidth < 700;
       const params = {
-        ...PRESETS.lab,
-        ...(small ? PRESETS.labSmall : {}),
+        ...mod.PRESETS.lab,
+        ...(small ? mod.PRESETS.labSmall : {}),
         p,
         q,
         twist,
         width: width / 100,
       };
-      drawRibbon(canvas.current, params, rot.current, pointer.current, running, t, buf.current);
+      mod.drawRibbon(canvas.current, params, rot.current, pointer.current, running, t, buf.current);
     },
-    !paused,
+    !paused && engineReady,
     { stopWhenPaused: true, wakeKey },
   );
 
+  const ensureEngine = useCallback(() => {
+    if (loadingRef.current) return;
+    loadingRef.current = true;
+    void import('@/lib/ribbon').then((mod) => {
+      ribbonRef.current = mod;
+      setEngineReady(true);
+      wake();
+    });
+  }, [wake]);
+
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => {
-      setResizeTick((k) => k + 1);
-    });
-    ro.observe(stage);
-    return () => ro.disconnect();
-  }, []);
+    if (!stage) return;
 
-  const [p, q] = FORMS[form];
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => setResizeTick((k) => k + 1))
+        : null;
+    ro?.observe(stage);
+
+    if (window.location.hash.toLowerCase() === '#lab' || typeof IntersectionObserver === 'undefined') {
+      ensureEngine();
+      return () => ro?.disconnect();
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          io.disconnect();
+          ensureEngine();
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
+    io.observe(stage);
+    window.addEventListener('hashchange', ensureEngine, { once: true });
+
+    return () => {
+      io.disconnect();
+      window.removeEventListener('hashchange', ensureEngine);
+      ro?.disconnect();
+    };
+  }, [ensureEngine]);
+
+  const [p, q] = FORM_TUPLES[form];
 
   const handleReset = () => {
+    ensureEngine();
     setForm(DEFAULTS.form);
     setTwist(DEFAULTS.twist);
     setWidth(DEFAULTS.width);
   };
 
   return (
-    <div className="xp xp--geo">
+    <div className="xp xp--geo" onFocusCapture={ensureEngine} onPointerDownCapture={ensureEngine}>
       <div
         ref={stageRef}
         className="xp__stage"

@@ -58,13 +58,13 @@ export function HeroSculpture({ form = HERO_FORM }: { form?: RibbonForm }) {
 
   useAnimationLoop(
     canvas,
-    (_dt, t, running) => {
+    (dt, t, running) => {
       const small = window.innerWidth < 700;
       const [p, q] = FORMS[form];
       const P = { ...PRESETS.hero, ...(small ? PRESETS.heroSmall : {}), p, q };
       if (small && running) {
-        // Keep angular rotation velocity aligned with 60fps when drawing at ~30fps on compact viewports.
-        rot.current.spin += 0.0024;
+        // Match 60fps angular velocity when compact screens draw at ~22fps (drawRibbon adds 0.0024 once per frame).
+        rot.current.spin += Math.max(0, dt * 60 - 1) * 0.0024;
       }
       const section = canvas.current?.closest('section');
       drawRibbon(
@@ -89,7 +89,7 @@ export function HeroSculpture({ form = HERO_FORM }: { form?: RibbonForm }) {
       );
     },
     !paused,
-    { minFrameMs: () => (window.innerWidth < 700 ? 32 : 0) },
+    { minFrameMs: () => (window.innerWidth < 700 ? 45 : 0) },
   );
 
   return <canvas ref={canvas} className="hero__sculpt" aria-hidden="true" />;

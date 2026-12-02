@@ -1,19 +1,22 @@
 'use client';
 // RONIT — Concept D · Playground · Experiment 02 — Kinetic Typography (particle text).
-import { useEffect, useRef, useState } from 'react';
+// Defers ParticleText engine, computed-style reads, and offscreen font sampling until #lab approaches viewport or is interacted with.
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Pointer } from '@/lib/canvas';
 import { useAnimationLoop, useMotion } from '@/lib/motion';
-import { DEFAULT_FAMILY, ParticleText, type Force } from '@/lib/particles';
+import type { Force, ParticleText } from '@/lib/particles';
 import { SegmentedControl } from './ExperimentControls';
 
 const FORCES: readonly Force[] = ['Repel', 'Attract', 'Swirl'];
 const DEFAULT_TEXT = 'Built different';
+const DEFAULT_FAMILY = '"Space Grotesk", "Helvetica Neue", Arial, sans-serif';
 
 export function KineticType() {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pointer = useRef<Pointer | null>(null);
-  const field = useRef(new ParticleText());
+  const fieldRef = useRef<ParticleText | null>(null);
+  const engineLoadedRef = useRef(false);
   const fontsReady = useRef(false);
   const family = useRef(DEFAULT_FAMILY);
   const lastCountRef = useRef(0);
@@ -22,47 +25,18 @@ export function KineticType() {
   const [mode, setMode] = useState<Force>('Repel');
   const [count, setCount] = useState(0);
   const [fontToken, setFontToken] = useState(0);
+  const [engineReady, setEngineReady] = useState(false);
   const [resizeTick, setResizeTick] = useState(0);
 
   const { paused, reduced } = useMotion();
   const settle = paused || reduced;
 
-  useEffect(() => {
-    let active = true;
-    if (canvas.current) {
-      // Read the resolved fontFamily on the canvas (.dsp resolves var(--font-display) / next/font hashed name).
-      const resolved = getComputedStyle(canvas.current).fontFamily.trim();
-      if (resolved) family.current = resolved;
-    }
-    const done = () => {
-      if (!active) return;
-      fontsReady.current = true;
-      setFontToken((n) => n + 1);
-    };
-    if (document.fonts?.load) {
-      document.fonts.load(`700 100px ${family.current}`).then(done, done);
-    } else {
-      done();
-    }
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => {
-      setResizeTick((k) => k + 1);
-    });
-    ro.observe(stage);
-    return () => ro.disconnect();
-  }, []);
-
-  useAnimationLoop(
+  const wake = useAnimationLoop(
     canvas,
     (_dt, _t, running) => {
-      const nextCount = field.current.draw(
+      const field = fieldRef.current;
+      if (!field) return;
+      const nextCount = field.draw(
         canvas.current,
         text,
         pointer.current,
@@ -77,12 +51,77 @@ export function KineticType() {
         setCount(nextCount);
       }
     },
-    !paused,
-    { stopWhenPaused: true, wakeKey: `${text}:${mode}:${fontToken}:${resizeTick}` },
+    !paused && engineReady,
+    { stopWhenPaused: true, wakeKey: `${text}:${mode}:${fontToken}:${resizeTick}:${engineReady ? 1 : 0}` },
   );
 
+  const ensureEngine = useCallback(() => {
+    if (engineLoadedRef.current) return;
+    engineLoadedRef.current = true;
+
+    void import('@/lib/particles').then(({ ParticleText: ParticleTextImpl }) => {
+      fieldRef.current = new ParticleTextImpl();
+      if (canvas.current) {
+        const resolved = getComputedStyle(canvas.current).fontFamily.trim();
+        if (resolved) family.current = resolved;
+      }
+      setEngineReady(true);
+
+      const finishFont = () => {
+        fontsReady.current = true;
+        setFontToken((n) => n + 1);
+      };
+      if (document.fonts?.load) {
+        document.fonts.load(`700 100px ${family.current}`).then(finishFont, finishFont);
+      } else {
+        finishFont();
+      }
+      wake();
+    });
+  }, [wake]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    const hash = window.location.hash.toLowerCase();
+    if (hash === '#lab' || typeof IntersectionObserver === 'undefined') {
+      ensureEngine();
+    } else {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            io.disconnect();
+            ensureEngine();
+          }
+        },
+        { rootMargin: '600px 0px' },
+      );
+      io.observe(stage);
+      const onHash = () => ensureEngine();
+      window.addEventListener('hashchange', onHash, { once: true });
+      const ro =
+        typeof ResizeObserver !== 'undefined'
+          ? new ResizeObserver(() => setResizeTick((k) => k + 1))
+          : null;
+      ro?.observe(stage);
+      return () => {
+        io.disconnect();
+        window.removeEventListener('hashchange', onHash);
+        ro?.disconnect();
+      };
+    }
+
+    const ro =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => setResizeTick((k) => k + 1))
+        : null;
+    ro?.observe(stage);
+    return () => ro?.disconnect();
+  }, [ensureEngine]);
+
   return (
-    <div className="xp xp--type">
+    <div className="xp xp--type" onFocusCapture={ensureEngine} onPointerDownCapture={ensureEngine}>
       <div
         ref={stageRef}
         className="xp__stage"
@@ -132,7 +171,10 @@ export function KineticType() {
             maxLength={18}
             value={text}
             data-type-text
-            onChange={(e) => setText(e.target.value.slice(0, 18))}
+            onChange={(e) => {
+              ensureEngine();
+              setText(e.target.value.slice(0, 18));
+            }}
           />
         </div>
         <SegmentedControl
@@ -140,7 +182,10 @@ export function KineticType() {
           label="Force"
           options={FORCES}
           value={mode}
-          onChange={setMode}
+          onChange={(next) => {
+            ensureEngine();
+            setMode(next);
+          }}
         />
         <button
           type="button"
@@ -148,7 +193,8 @@ export function KineticType() {
           data-type-scatter
           aria-disabled={paused || undefined}
           onClick={() => {
-            if (!paused) field.current.scatter();
+            ensureEngine();
+            if (!paused) fieldRef.current?.scatter();
           }}
         >
           Scatter

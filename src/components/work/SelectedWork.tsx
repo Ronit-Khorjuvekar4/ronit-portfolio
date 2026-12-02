@@ -1,4 +1,5 @@
 // RONIT — Concept D · Selected Work section (server component).
+import '@/app/styles/work-layer.css';
 import { MagneticLink } from '@/components/ui/MagneticLink';
 import { projects } from '@/content/projects';
 import { ProjectCard } from './ProjectCard';

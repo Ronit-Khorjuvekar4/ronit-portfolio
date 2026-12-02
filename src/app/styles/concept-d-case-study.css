@@ -967,3 +967,13 @@
   transition-delay: 0s !important;
   transform: none !important;
 }
+
+/* Defer below-the-fold case-study layout work until scrolled near view. */
+@supports (content-visibility: auto) {
+  .cs-sec,
+  .cs-cta,
+  .cs-next {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 640px;
+  }
+}

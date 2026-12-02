@@ -2170,3 +2170,14 @@ body {
     transition-delay: 0s !important;
   }
 }
+
+/* Defer off-screen below-the-fold layout/paint work (never applied to sticky #work stack). */
+@supports (content-visibility: auto) {
+  .lab,
+  .proc,
+  .contact,
+  .foot {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 720px;
+  }
+}

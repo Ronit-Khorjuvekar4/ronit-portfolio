@@ -1,45 +1,36 @@
 // RONIT — Concept D · Shared Zod validation schema, bounds, and API contract types.
 // Used by both the browser ContactForm and server POST /api/contact route handler.
 import { z } from 'zod';
+import {
+  CONTACT_LIMITS,
+  PROJECT_TYPES,
+  type ContactApiError,
+  type ContactApiResponse,
+  type ContactApiSuccess,
+  type ContactEnquiryData,
+  type ContactErrorCode,
+  type ContactFormErrors,
+  type ContactFormField,
+  type ContactFormValues,
+  type ProjectTypeOption,
+} from '@/lib/validation/contact-constants';
 
 // Avoid dynamic Function('') JIT probes so strict CSP policies without 'unsafe-eval' stay clean.
 z.config({ jitless: true });
 
-export const PROJECT_TYPES = [
-  'Custom Website Development',
-  'E-commerce Development',
-  'Landing Page',
-  'Premium Portfolio Website',
-  'Full-Stack Web Application',
-  'AI Integration & Automation',
-  'Not sure yet',
-] as const;
-
-export type ProjectTypeOption = (typeof PROJECT_TYPES)[number];
-
-export interface ContactFormValues {
-  name: string;
-  email: string;
-  type: string;
-  budget: string;
-  desc: string;
-}
-
-export type ContactFormField = keyof ContactFormValues;
-export type ContactFormErrors = Partial<Record<ContactFormField, string>>;
-
-export const CONTACT_LIMITS = {
-  nameMin: 1,
-  nameMax: 100,
-  emailMax: 254,
-  budgetMax: 80,
-  descMin: 10,
-  descMax: 2000,
-  turnstileTokenMax: 2048,
-  honeypotMax: 120,
-  submissionIdMax: 64,
-  maxBodyBytes: 16 * 1024,
-} as const;
+export {
+  CONTACT_LIMITS,
+  PROJECT_TYPES,
+  type ContactApiError,
+  type ContactApiResponse,
+  type ContactApiSuccess,
+  type ContactEnquiryData,
+  type ContactErrorCode,
+  type ContactFormErrors,
+  type ContactFormField,
+  type ContactFormValues,
+  type ProjectTypeOption,
+};
 
 const SINGLE_LINE_CONTROL_RE = /[\u0000-\u001F\u007F]/;
 const MULTI_LINE_CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
@@ -164,14 +155,6 @@ export const contactPayloadSchema = z.strictObject({
 
 export type ValidatedContactPayload = z.infer<typeof contactPayloadSchema>;
 
-export interface ContactEnquiryData {
-  name: string;
-  email: string;
-  type: ProjectTypeOption | '';
-  budget: string;
-  desc: string;
-}
-
 const FORM_FIELD_SET = new Set<string>(['name', 'email', 'type', 'budget', 'desc']);
 
 /** Extracts the first readable Zod message per visible form field. */
@@ -199,33 +182,3 @@ export function validateContactForm(values: ContactFormValues): ContactFormError
   }
   return extractFieldErrors(result.error);
 }
-
-export type ContactErrorCode =
-  | 'VALIDATION_ERROR'
-  | 'TURNSTILE_REQUIRED'
-  | 'TURNSTILE_FAILED'
-  | 'RATE_LIMITED'
-  | 'ORIGIN_FORBIDDEN'
-  | 'PAYLOAD_TOO_LARGE'
-  | 'UNSUPPORTED_MEDIA_TYPE'
-  | 'DUPLICATE_SUBMISSION'
-  | 'UNAVAILABLE'
-  | 'DELIVERY_FAILED';
-
-export interface ContactApiSuccess {
-  ok: true;
-  requestId: string;
-  message: string;
-  mode?: 'live' | 'mock';
-}
-
-export interface ContactApiError {
-  ok: false;
-  code: ContactErrorCode;
-  message: string;
-  requestId?: string;
-  fieldErrors?: ContactFormErrors;
-  retryAfterSeconds?: number;
-}
-
-export type ContactApiResponse = ContactApiSuccess | ContactApiError;

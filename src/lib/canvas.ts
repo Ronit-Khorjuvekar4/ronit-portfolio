@@ -65,8 +65,8 @@ export function prepCanvas(cv: HTMLCanvasElement | null): PreparedCanvas | null 
   if (rect.width < 2 || rect.height < 2 || rect.bottom < 0 || rect.top > window.innerHeight) {
     return null;
   }
-  // Cap mobile DPR cleanly at 1.2 so hero/lab vector strokes stay crisp without saturating mobile raster/main-thread fill.
-  const maxDpr = window.innerWidth < 700 ? 1.2 : 2;
+  // Cap mobile (<700px) DPR at 1 to keep background 2D vector clear/raster within frame budgets while holding 2x crispness on desktop.
+  const maxDpr = window.innerWidth < 700 ? 1 : 2;
   const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
   const W = Math.round(rect.width * dpr);
   const H = Math.round(rect.height * dpr);
