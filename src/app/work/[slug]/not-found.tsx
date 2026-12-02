@@ -19,13 +19,13 @@ export default function CaseStudyNotFound() {
             match a published case study. Browse all available work on the homepage.
           </p>
           <div className="cs-404__actions">
-            <Link href="/#work" className="btn btn--lime">
+            <Link href="/#work" prefetch={false} className="btn btn--lime">
               Back to Selected Work{' '}
               <span className="arr" aria-hidden="true">
                 →
               </span>
             </Link>
-            <Link href="/" className="btn btn--ghost">
+            <Link href="/" prefetch={false} className="btn btn--ghost">
               Return Home
             </Link>
           </div>

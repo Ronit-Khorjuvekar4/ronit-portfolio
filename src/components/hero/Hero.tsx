@@ -3,7 +3,7 @@
 import { IstClock } from '@/components/ui/IstClock';
 import { MagneticLink } from '@/components/ui/MagneticLink';
 import { HERO_FORM } from '@/lib/ribbon';
-import { HeroPauseButton } from './HeroSculpture';
+import { HeroPauseButton } from './HeroPauseButton';
 import { HeroSculptureLazy } from './HeroSculptureLazy';
 
 export function Hero() {
@@ -31,17 +31,17 @@ export function Hero() {
         </div>
         <h1 className="hero__title">
           <span className="ln">
-            <span data-knock="1" style={{ animationDelay: '.15s' }}>
+            <span data-knock="1">
               I build
             </span>
-          </span>
+          </span>{' '}
           <span className="ln ln--r">
-            <span data-knock="1" style={{ animationDelay: '.28s' }}>
+            <span data-knock="1">
               websites
             </span>
-          </span>
+          </span>{' '}
           <span className="ln">
-            <span data-knock="1" style={{ animationDelay: '.41s' }}>
+            <span data-knock="1">
               with <span className="hl">character</span>.
             </span>
           </span>

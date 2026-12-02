@@ -4,7 +4,7 @@
 //  - Canvas overlay draws dashed lime cubic béziers (dash [6, 8], offset −40px/s · t) from the active
 //    row's right edge to each mapped tool rail, with 6px square anchors. Hidden <=699px by CSS.
 //  - Respects both prefers-reduced-motion and global MotionProvider pause state (time t freezes).
-import { useCallback, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { services, tools } from '@/content/services';
 import { prepCanvas } from '@/lib/canvas';
 import { useAnimationLoop, useMotion } from '@/lib/motion';
@@ -12,12 +12,23 @@ import { TechnologyExplorer } from './TechnologyExplorer';
 
 const PANEL_ID = 'svc-tools-panel';
 
+interface CachedCurves {
+  sel: number;
+  scrollY: number;
+  width: number;
+  height: number;
+  x1: number;
+  y1: number;
+  targets: Array<[number, number]>;
+}
+
 export function ServicesExplorer() {
   const [sel, setSel] = useState(0);
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const rows = useRef<(HTMLButtonElement | null)[]>([]);
   const toolEls = useRef<(HTMLLIElement | null)[]>([]);
+  const curveCacheRef = useRef<CachedCurves | null>(null);
   const { paused } = useMotion();
 
   const activeService = services[sel];
@@ -38,49 +49,79 @@ export function ServicesExplorer() {
     rows.current[nextIndex]?.focus();
   }, []);
 
-  useAnimationLoop(
+  const wake = useAnimationLoop(
     box,
     (_dt, t) => {
       const prepared = prepCanvas(canvas.current);
       if (!prepared) return;
       const { ctx, rect: r } = prepared;
-      const row = rows.current[sel];
-      if (!row) return;
+      const scrollY = window.scrollY;
+      let cached = curveCacheRef.current;
 
-      const ra = row.getBoundingClientRect();
-      const x1 = ra.right - r.left + 12;
-      const y1 = ra.top + ra.height / 2 - r.top;
-      const ends: [number, number][] = [];
+      if (
+        !cached ||
+        cached.sel !== sel ||
+        cached.scrollY !== scrollY ||
+        cached.width !== r.width ||
+        cached.height !== r.height
+      ) {
+        const row = rows.current[sel];
+        if (!row) return;
+        const ra = row.getBoundingClientRect();
+        const x1 = ra.right - r.left + 12;
+        const y1 = ra.top + ra.height / 2 - r.top;
+        const targets: Array<[number, number]> = [];
+        for (const toolIndex of activeToolIndices) {
+          const el = toolEls.current[toolIndex];
+          if (!el) continue;
+          const tb = el.getBoundingClientRect();
+          targets.push([tb.left - r.left - 4, tb.top + 26 - r.top]);
+        }
+        cached = { sel, scrollY, width: r.width, height: r.height, x1, y1, targets };
+        curveCacheRef.current = cached;
+      }
 
+      const { x1, y1, targets } = cached;
       ctx.lineWidth = 1.4;
       ctx.strokeStyle = '#D2FA75';
       ctx.setLineDash([6, 8]);
       ctx.lineDashOffset = -t * 40;
 
-      for (const toolIndex of activeToolIndices) {
-        const el = toolEls.current[toolIndex];
-        if (!el) continue;
-        const tb = el.getBoundingClientRect();
-        const x2 = tb.left - r.left - 4;
-        const y2 = tb.top + 26 - r.top;
+      for (const [x2, y2] of targets) {
         const mx = (x1 + x2) / 2;
-
         ctx.beginPath();
         ctx.moveTo(x1, y1);
         ctx.bezierCurveTo(mx, y1, mx, y2, x2, y2);
         ctx.stroke();
-        ends.push([x2, y2]);
       }
 
       ctx.setLineDash([]);
       ctx.fillStyle = '#D2FA75';
       ctx.fillRect(x1 - 3, y1 - 3, 6, 6);
-      for (const [x, y] of ends) {
-        ctx.fillRect(x - 3, y - 3, 6, 6);
+      for (const [x2, y2] of targets) {
+        ctx.fillRect(x2 - 3, y2 - 3, 6, 6);
       }
     },
     !paused,
+    { stopWhenPaused: true, wakeKey: sel },
   );
+
+  useEffect(() => {
+    const onScrollOrResize = () => {
+      curveCacheRef.current = null;
+      if (paused) wake();
+    };
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    const ro =
+      typeof ResizeObserver !== 'undefined' && box.current
+        ? new ResizeObserver(onScrollOrResize)
+        : null;
+    if (ro && box.current) ro.observe(box.current);
+    return () => {
+      window.removeEventListener('scroll', onScrollOrResize);
+      ro?.disconnect();
+    };
+  }, [paused, wake]);
 
   return (
     <div ref={box} className="svc__body" data-svc-box>

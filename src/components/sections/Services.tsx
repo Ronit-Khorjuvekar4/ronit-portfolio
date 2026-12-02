@@ -1,5 +1,9 @@
-// RONIT — Concept D · Services section (server component; interactive row/canvas explorer is a client island).
-import { ServicesExplorer } from '@/components/services/ServicesExplorer';
+// RONIT — Concept D · Services section (server component; interactive row/canvas explorer is code-split with SSR intact).
+import dynamic from 'next/dynamic';
+
+const ServicesExplorer = dynamic(() =>
+  import('@/components/services/ServicesExplorer').then((m) => m.ServicesExplorer),
+);
 
 export function Services() {
   return (

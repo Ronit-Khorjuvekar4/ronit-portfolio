@@ -23,13 +23,13 @@ export function CaseStudyCTA() {
         </div>
 
         <div className="cs-cta__actions">
-          <MagneticLink href="/#contact" className="btn btn--ink">
+          <MagneticLink href="/#contact" prefetch={false} className="btn btn--ink">
             Start a Project{' '}
             <span className="arr" aria-hidden="true">
               →
             </span>
           </MagneticLink>
-          <Link href="/#work" className="btn btn--line">
+          <Link href="/#work" prefetch={false} className="btn btn--line">
             Back to All Projects
           </Link>
         </div>

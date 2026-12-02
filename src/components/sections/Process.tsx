@@ -1,6 +1,10 @@
 // RONIT — Concept D · Process section (#process, ivory band).
-import { ProcessTrack } from '@/components/process/ProcessTrack';
+import dynamic from 'next/dynamic';
 import { processContent } from '@/content/process';
+
+const ProcessTrack = dynamic(() =>
+  import('@/components/process/ProcessTrack').then((m) => m.ProcessTrack),
+);
 
 export function Process() {
   return (

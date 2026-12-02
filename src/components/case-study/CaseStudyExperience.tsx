@@ -41,7 +41,7 @@ export function CaseStudyExperience({ study }: { study: CaseStudyRecord }) {
                       alt={screenshots.mobile.alt}
                       width={screenshots.mobile.width}
                       height={screenshots.mobile.height}
-                      sizes="(min-width: 1100px) 310px, 60vw"
+                      sizes="(min-width: 1100px) 310px, (min-width: 700px) 240px, 190px"
                     />
                   </div>
                   <figcaption className="cs-shot__cap">{screenshots.mobile.caption}</figcaption>

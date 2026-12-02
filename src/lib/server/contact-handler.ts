@@ -10,10 +10,11 @@ import {
 import { sendEnquiryNotification, type ResendLikeClient } from '@/lib/server/email';
 import {
   checkContactRateLimit,
-  claimSubmissionId,
+  claimSubmissionLock,
   extractTrustedClientIp,
   hashClientIdentifier,
-  releaseSubmissionId,
+  markSubmissionLockStateIfOwned,
+  releaseSubmissionLockIfOwned,
   type RateLimitStore,
 } from '@/lib/server/rate-limit';
 import {
@@ -98,13 +99,27 @@ function createNonProductionMockStore(config: ContactServerConfig): RateLimitSto
         reset: Date.now() + config.rateLimit.windowSeconds * 1000,
       };
     },
-    async claimSubmission() {
+    async limitGlobal() {
+      return {
+        success: true,
+        limit: config.globalRateLimit.max,
+        remaining: Math.max(0, config.globalRateLimit.max - 1),
+        reset: Date.now() + config.globalRateLimit.windowSeconds * 1000,
+      };
+    },
+    async claimLock(_key, _owner, submittedAtIso) {
+      return { claimed: true, submittedAtIso };
+    },
+    async updateLockStateIfOwned() {
+      return true;
+    },
+    async releaseLockIfOwned() {
       return true;
     },
   };
 }
 
-/** Handles incoming POST /api/contact enquiries with strict validation, rate limits, Turnstile, and Resend. */
+/** Handles incoming POST /api/contact enquiries with platform IP verification, rate limits, Turnstile, idempotency locks, and Resend. */
 export async function handleContactSubmission(
   request: Request,
   deps?: ContactHandlerDeps,
@@ -140,7 +155,7 @@ export async function handleContactSubmission(
     });
   }
 
-  // 3. Fail closed cleanly whenever delivery is disabled or server secrets are incomplete.
+  // 3. Fail closed cleanly whenever delivery is disabled, secrets are missing, or proxy trust is unconfigured.
   if (config.mode === 'disabled') {
     logContactEvent('warn', 'contact.disabled', {
       requestId,
@@ -189,8 +204,28 @@ export async function handleContactSubmission(
     );
   }
 
-  // 6. Distributed rate limiting BEFORE JSON/schema/Turnstile work so malformed/fuzz traffic still counts against quota.
-  const clientIp = extractTrustedClientIp(request.headers);
+  // 6. Platform-verified client IP resolution (fails closed in production when trusted identity is absent).
+  const clientIp = extractTrustedClientIp(request.headers, {
+    platform: config.trustedProxyPlatform,
+    isProduction: config.isProduction,
+  });
+
+  if (!clientIp) {
+    logContactEvent('warn', 'contact.client_ip_untrusted', {
+      requestId,
+      status: 503,
+      code: 'UNAVAILABLE',
+      detail: `platform:${config.trustedProxyPlatform}`,
+    });
+    return errorJson(
+      503,
+      'UNAVAILABLE',
+      'Enquiry protection could not verify request source. Please reach Ronit directly via Email or WhatsApp.',
+      { requestId },
+    );
+  }
+
+  // 7. Distributed per-IP & bounded global rate limiting BEFORE JSON/schema/Turnstile work.
   const ipHash = hashClientIdentifier(clientIp);
   const ipHashPrefix = ipHash.slice(0, 8);
   const activeRateLimitStore =
@@ -224,11 +259,14 @@ export async function handleContactSubmission(
       status: 429,
       code: 'RATE_LIMITED',
       ipHashPrefix,
+      detail: rateLimit.scope ? `scope:${rateLimit.scope}` : undefined,
     });
     return errorJson(
       429,
       'RATE_LIMITED',
-      `Too many enquiries received from this network. Please wait ${rateLimit.retryAfterSeconds} seconds or email Ronit directly.`,
+      rateLimit.scope === 'global'
+        ? `High enquiry volume right now. Please wait ${rateLimit.retryAfterSeconds} seconds or reach Ronit via Email or WhatsApp.`
+        : `Too many enquiries received from this network. Please wait ${rateLimit.retryAfterSeconds} seconds or email Ronit directly.`,
       {
         requestId,
         retryAfterSeconds: rateLimit.retryAfterSeconds,
@@ -241,7 +279,7 @@ export async function handleContactSubmission(
     );
   }
 
-  // 7. Parse JSON safely and ensure a non-array plain JSON object.
+  // 8. Parse JSON safely and ensure a non-array plain JSON object.
   let rawPayload: unknown;
   try {
     rawPayload = JSON.parse(bodyRead.text);
@@ -269,7 +307,7 @@ export async function handleContactSubmission(
     });
   }
 
-  // 8. Strict Zod validation (shared rules + unexpected key rejection + control-char blocking).
+  // 9. Strict Zod validation (shared rules + unexpected key rejection + control-char blocking).
   const parsed = contactPayloadSchema.safeParse(rawPayload);
   if (!parsed.success) {
     const fieldErrors = extractFieldErrors(parsed.error);
@@ -289,7 +327,7 @@ export async function handleContactSubmission(
 
   const enquiry = parsed.data;
 
-  // 9. Honeypot trap: bots filling the off-screen website field are stopped quietly.
+  // 10. Honeypot trap: bots filling the off-screen website field are stopped quietly.
   if (enquiry.website.trim().length > 0) {
     logContactEvent('warn', 'contact.honeypot_triggered', {
       requestId,
@@ -305,7 +343,7 @@ export async function handleContactSubmission(
     );
   }
 
-  // 10. Server-side Cloudflare Turnstile verification in live mode.
+  // 11. Server-side Cloudflare Turnstile verification in live mode.
   if (config.mode === 'live') {
     if (!enquiry.turnstileToken) {
       logContactEvent('warn', 'contact.turnstile_missing', {
@@ -353,14 +391,14 @@ export async function handleContactSubmission(
     }
   }
 
-  // 11. Submission deduplication lock before outbound email delivery.
-  const dedup = await claimSubmissionId({
+  // 12. Owner-locked atomic deduplication claim before outbound email delivery.
+  const lockClaim = await claimSubmissionLock({
     submissionId: enquiry.submissionId,
     config,
     store: activeRateLimitStore,
   });
 
-  if (!dedup.ok) {
+  if (!lockClaim.ok) {
     logContactEvent('error', 'contact.dedup_unavailable', {
       requestId,
       status: 503,
@@ -375,7 +413,7 @@ export async function handleContactSubmission(
     );
   }
 
-  if (dedup.duplicate) {
+  if (lockClaim.duplicate) {
     logContactEvent('warn', 'contact.duplicate_submission', {
       requestId,
       status: 409,
@@ -392,8 +430,15 @@ export async function handleContactSubmission(
 
   const projectTypeLabel = enquiry.type || 'General Enquiry';
 
-  // 12. Explicit non-production mock delivery (blocked cleanly in NODE_ENV=production).
+  // 13. Explicit non-production mock delivery (blocked cleanly in NODE_ENV=production).
   if (config.mode === 'mock') {
+    await markSubmissionLockStateIfOwned({
+      submissionId: enquiry.submissionId,
+      ownerToken: lockClaim.ownerToken,
+      nextState: 'delivered',
+      config,
+      store: activeRateLimitStore,
+    });
     logContactEvent('info', 'contact.mock_delivered', {
       requestId,
       status: 200,
@@ -412,7 +457,7 @@ export async function handleContactSubmission(
     );
   }
 
-  // 13. Live Resend delivery strictly to configured owner inbox.
+  // 14. Live Resend delivery strictly to configured owner inbox with deterministic timestamp & Idempotency-Key.
   const delivery = await sendEnquiryNotification({
     config,
     enquiry: {
@@ -424,15 +469,28 @@ export async function handleContactSubmission(
     },
     requestId,
     submissionId: enquiry.submissionId || undefined,
+    submittedAtIso: lockClaim.submittedAtIso,
     client: deps?.resendClient,
   });
 
   if (!delivery.ok) {
-    await releaseSubmissionId({
-      submissionId: enquiry.submissionId,
-      config,
-      store: activeRateLimitStore,
-    });
+    if (delivery.outcome === 'definitive_rejected') {
+      await releaseSubmissionLockIfOwned({
+        submissionId: enquiry.submissionId,
+        ownerToken: lockClaim.ownerToken,
+        config,
+        store: activeRateLimitStore,
+      });
+    } else {
+      await markSubmissionLockStateIfOwned({
+        submissionId: enquiry.submissionId,
+        ownerToken: lockClaim.ownerToken,
+        nextState: 'ambiguous',
+        config,
+        store: activeRateLimitStore,
+      });
+    }
+
     logContactEvent('error', 'contact.delivery_failed', {
       requestId,
       status: 503,
@@ -440,15 +498,25 @@ export async function handleContactSubmission(
       mode: 'live',
       projectType: projectTypeLabel,
       ipHashPrefix,
-      detail: delivery.errorCode,
+      detail: `${delivery.outcome}:${delivery.errorCode ?? 'unknown'}`,
     });
     return errorJson(
       503,
       'DELIVERY_FAILED',
-      'Unable to send your enquiry right now. Your details remain in the form — please try again or reach Ronit directly via Email or WhatsApp.',
+      delivery.outcome === 'ambiguous'
+        ? 'Could not confirm email delivery before the connection timed out. Your note is still in the form — retry without retyping or reach Ronit via Email or WhatsApp.'
+        : 'Unable to send your enquiry right now. Your details remain in the form — please try again or reach Ronit directly via Email or WhatsApp.',
       { requestId },
     );
   }
+
+  await markSubmissionLockStateIfOwned({
+    submissionId: enquiry.submissionId,
+    ownerToken: lockClaim.ownerToken,
+    nextState: 'delivered',
+    config,
+    store: activeRateLimitStore,
+  });
 
   logContactEvent('info', 'contact.delivered', {
     requestId,

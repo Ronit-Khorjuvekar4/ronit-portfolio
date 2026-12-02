@@ -1,57 +1,55 @@
 'use client';
-// RONIT — Concept D · Restrained GSAP scroll entrance controller for Case Study figures/lists.
-// Keeps every element visible (`opacity: 1`) immediately at all scroll positions while adding a subtle `y` glide on reveal.
-import { useGSAP } from '@gsap/react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+// RONIT — Concept D · Zero-GSAP scroll entrance controller for Case Study figures and lists.
+// Uses native IntersectionObserver (no synchronous layout reads or GSAP bundle) while keeping opacity: 1 at all times.
+import { useEffect } from 'react';
 import { useMotion } from '@/lib/motion';
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export function CaseStudyMotion() {
   const { paused, reduced } = useMotion();
   const motionDisabled = paused || reduced;
 
-  useGSAP(
-    () => {
-      const targets = gsap.utils.toArray<HTMLElement>('[data-cs-reveal]');
-      if (targets.length === 0) return;
+  useEffect(() => {
+    const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-cs-reveal]'));
+    if (targets.length === 0) return;
 
-      if (motionDisabled) {
-        gsap.set(targets, { clearProps: 'transform' });
-        return;
-      }
+    if (motionDisabled || typeof IntersectionObserver === 'undefined') {
+      targets.forEach((el) => el.removeAttribute('data-cs-state'));
+      return;
+    }
 
-      const mm = gsap.matchMedia();
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
-        targets.forEach((el) => {
-          const rect = el.getBoundingClientRect();
-          if (rect.top < window.innerHeight * 0.92) return;
+    const seen = new WeakSet<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        const thresholdY = window.innerHeight * 0.92;
+        for (const entry of entries) {
+          const el = entry.target as HTMLElement;
+          if (!seen.has(el)) {
+            seen.add(el);
+            if (!entry.isIntersecting && entry.boundingClientRect.top > thresholdY) {
+              el.setAttribute('data-cs-state', 'waiting');
+            } else {
+              el.setAttribute('data-cs-state', 'shown');
+              io.unobserve(el);
+            }
+            continue;
+          }
 
-          gsap.fromTo(
-            el,
-            { y: 18 },
-            {
-              y: 0,
-              duration: 0.6,
-              ease: 'power3.out',
-              clearProps: 'transform',
-              scrollTrigger: {
-                trigger: el,
-                start: 'top 92%',
-                once: true,
-              },
-            },
-          );
-        });
-      });
+          if (entry.isIntersecting || entry.boundingClientRect.top <= thresholdY) {
+            el.setAttribute('data-cs-state', 'shown');
+            io.unobserve(el);
+          }
+        }
+      },
+      { rootMargin: '0px 0px -6% 0px', threshold: 0.01 },
+    );
 
-      return () => {
-        mm.revert();
-      };
-    },
-    { dependencies: [motionDisabled], revertOnUpdate: true },
-  );
+    targets.forEach((el) => io.observe(el));
+
+    return () => {
+      io.disconnect();
+      targets.forEach((el) => el.removeAttribute('data-cs-state'));
+    };
+  }, [motionDisabled]);
 
   return null;
 }

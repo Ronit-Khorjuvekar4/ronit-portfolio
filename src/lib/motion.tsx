@@ -82,6 +82,8 @@ export interface AnimationLoopOptions {
   stopWhenPaused?: boolean;
   /** Any primitive/serializable token whose change should render a fresh static frame while paused. */
   wakeKey?: unknown;
+  /** Minimum interval in ms between rendered frames (e.g. ~32ms for 30fps mobile throttle without losing smoothness). */
+  minFrameMs?: number | (() => number);
 }
 
 /**
@@ -98,16 +100,19 @@ export function useAnimationLoop(
 ): () => void {
   const stopWhenPaused = options?.stopWhenPaused ?? false;
   const wakeKey = options?.wakeKey;
+  const minFrameMs = options?.minFrameMs ?? 0;
 
   const frameRef = useRef(frame);
   const runningRef = useRef(running);
   const stopWhenPausedRef = useRef(stopWhenPaused);
+  const minFrameMsRef = useRef(minFrameMs);
   const wakeImplRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     frameRef.current = frame;
     runningRef.current = running;
     stopWhenPausedRef.current = stopWhenPaused;
+    minFrameMsRef.current = minFrameMs;
   });
 
   useEffect(() => {
@@ -122,7 +127,14 @@ export function useAnimationLoop(
       raf = 0;
       if (!inView || document.hidden) return;
       const isRunning = runningRef.current;
-      const dt = Math.min(now - last, 50) / 1000;
+      const elapsedMs = now - last;
+      const minOpt = minFrameMsRef.current;
+      const minMs = typeof minOpt === 'function' ? minOpt() : minOpt;
+      if (minMs > 0 && elapsedMs < minMs && isRunning) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
+      const dt = Math.min(elapsedMs, 50) / 1000;
       last = now;
       if (isRunning) t += dt;
       frameRef.current(dt, t, isRunning);

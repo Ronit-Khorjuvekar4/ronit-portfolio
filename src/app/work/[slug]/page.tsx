@@ -13,12 +13,15 @@ import { CaseStudyOutcomes } from '@/components/case-study/CaseStudyOutcomes';
 import { CaseStudyOverview } from '@/components/case-study/CaseStudyOverview';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteNav } from '@/components/layout/SiteNav';
+import { JsonLd } from '@/components/seo/JsonLd';
 import {
   getAllCaseStudySlugs,
   getCaseStudyBySlug,
   getNextPublishedCaseStudy,
   getPublishedCaseStudyCount,
 } from '@/content/case-studies';
+import { buildCaseStudyMetadata } from '@/lib/seo/metadata';
+import { buildCaseStudyStructuredData } from '@/lib/seo/structured-data';
 
 export const dynamicParams = false;
 
@@ -33,21 +36,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const study = getCaseStudyBySlug(slug);
-  if (!study) {
-    return {
-      title: 'Case Study Not Found | Ronit Khorjuvekar',
-    };
-  }
-
-  return {
-    title: study.metadata.title,
-    description: study.metadata.description,
-    openGraph: {
-      title: study.metadata.title,
-      description: study.metadata.description,
-      type: 'article',
-    },
-  };
+  return buildCaseStudyMetadata(study);
 }
 
 export default async function CaseStudyPage({
@@ -66,6 +55,7 @@ export default async function CaseStudyPage({
 
   return (
     <>
+      <JsonLd data={buildCaseStudyStructuredData(study)} />
       <a className="skip" href="#top">
         Skip to case study
       </a>

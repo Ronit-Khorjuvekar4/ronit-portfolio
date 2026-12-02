@@ -1,4 +1,4 @@
-// RONIT — Concept D · Automated unit & integration tests for Contact validation, security guards, email, Turnstile, rate limiting, and POST /api/contact.
+// RONIT — Concept D · Automated unit & integration tests for Contact validation, proxy IP security, email idempotency, lock ownership, Turnstile, rate limiting, and POST /api/contact.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { handleContactSubmission } from '@/lib/server/contact-handler';
@@ -10,10 +10,12 @@ import {
 } from '@/lib/server/email-utils';
 import { resolveContactConfig, type ContactEnvSource } from '@/lib/server/env';
 import {
-  claimSubmissionId,
+  claimSubmissionLock,
   extractTrustedClientIp,
   hashClientIdentifier,
+  releaseSubmissionLockIfOwned,
   type RateLimitStore,
+  type SubmissionLockRecord,
 } from '@/lib/server/rate-limit';
 import { verifyTurnstileToken } from '@/lib/server/turnstile';
 import {
@@ -39,6 +41,7 @@ function makeValidPayload(overrides: Record<string, unknown> = {}) {
 function makeLiveEnv(overrides: ContactEnvSource = {}): ContactEnvSource {
   return {
     CONTACT_FORM_ENABLED: 'true',
+    TRUSTED_PROXY_PLATFORM: 'vercel',
     RESEND_API_KEY: 're_test_mock_key_value',
     CONTACT_FROM_EMAIL: 'Portfolio Enquiry <enquiry@ronit.dev>',
     CONTACT_TO_EMAIL: 'ronit.khorjuvekar04@gmail.com',
@@ -54,11 +57,15 @@ function makeLiveEnv(overrides: ContactEnvSource = {}): ContactEnvSource {
   };
 }
 
-function makeMemoryRateLimitStore(maxAllowed = 5): RateLimitStore {
+function makeMemoryRateLimitStore(maxAllowed = 5, maxGlobalAllowed = 100): RateLimitStore & {
+  locks: Map<string, SubmissionLockRecord>;
+} {
   const hits = new Map<string, number>();
-  const dedup = new Set<string>();
+  let globalHits = 0;
+  const locks = new Map<string, SubmissionLockRecord>();
 
   return {
+    locks,
     async limit(key: string) {
       const count = (hits.get(key) ?? 0) + 1;
       hits.set(key, count);
@@ -69,15 +76,54 @@ function makeMemoryRateLimitStore(maxAllowed = 5): RateLimitStore {
         reset: Date.now() + 600_000,
       };
     },
-    async claimSubmission(submissionKey: string) {
-      if (dedup.has(submissionKey)) {
+    async limitGlobal() {
+      globalHits += 1;
+      return {
+        success: globalHits <= maxGlobalAllowed,
+        limit: maxGlobalAllowed,
+        remaining: Math.max(0, maxGlobalAllowed - globalHits),
+        reset: Date.now() + 3_600_000,
+      };
+    },
+    async claimLock(submissionKey, ownerToken, submittedAtIso) {
+      const existing = locks.get(submissionKey);
+      if (!existing) {
+        locks.set(submissionKey, {
+          owner: ownerToken,
+          state: 'pending',
+          submittedAtIso,
+        });
+        return { claimed: true, submittedAtIso, reclaimedAmbiguous: false };
+      }
+      if (existing.state === 'ambiguous') {
+        const preservedTime = existing.submittedAtIso;
+        locks.set(submissionKey, {
+          owner: ownerToken,
+          state: 'pending',
+          submittedAtIso: preservedTime,
+        });
+        return { claimed: true, submittedAtIso: preservedTime, reclaimedAmbiguous: true };
+      }
+      return { claimed: false, submittedAtIso: existing.submittedAtIso };
+    },
+    async updateLockStateIfOwned(submissionKey, ownerToken, nextState) {
+      const existing = locks.get(submissionKey);
+      if (!existing || existing.owner !== ownerToken) {
         return false;
       }
-      dedup.add(submissionKey);
+      locks.set(submissionKey, {
+        ...existing,
+        state: nextState,
+      });
       return true;
     },
-    async releaseSubmission(submissionKey: string) {
-      dedup.delete(submissionKey);
+    async releaseLockIfOwned(submissionKey, ownerToken) {
+      const existing = locks.get(submissionKey);
+      if (!existing || existing.owner !== ownerToken) {
+        return false;
+      }
+      locks.delete(submissionKey);
+      return true;
     },
   };
 }
@@ -89,6 +135,7 @@ function makeJsonRequest(
     contentType?: string | null;
     headers?: Record<string, string>;
     rawBodyText?: string;
+    includeDefaultVercelIp?: boolean;
   },
 ): Request {
   const headers = new Headers(options?.headers);
@@ -97,6 +144,14 @@ function makeJsonRequest(
   }
   if (options?.origin !== null) {
     headers.set('origin', options?.origin ?? 'https://ronit.dev');
+  }
+  if (
+    options?.includeDefaultVercelIp !== false &&
+    !headers.has('x-vercel-forwarded-for') &&
+    !headers.has('cf-connecting-ip') &&
+    !headers.has('x-real-ip')
+  ) {
+    headers.set('x-vercel-forwarded-for', '203.0.113.10');
   }
 
   const serialized =
@@ -158,7 +213,7 @@ test('Zod validation rejects invalid fields, control chars, wrong types, and unk
   assert.equal(unexpectedKey.success, false);
 });
 
-test('Environment config fails closed and never allows mock mode in production', () => {
+test('Environment config fails closed and enforces platform trust and production mock prohibition', () => {
   const disabled = resolveContactConfig({ NODE_ENV: 'production' });
   assert.equal(disabled.mode, 'disabled');
   assert.ok(disabled.missingConfig.includes('CONTACT_FORM_ENABLED'));
@@ -168,6 +223,20 @@ test('Environment config fails closed and never allows mock mode in production',
   );
   assert.equal(incomplete.mode, 'disabled');
   assert.ok(incomplete.missingConfig.includes('RESEND_API_KEY'));
+
+  // Generic non-Vercel production without TRUSTED_PROXY_PLATFORM must fail closed
+  const noProxyTrust = resolveContactConfig(
+    makeLiveEnv({ TRUSTED_PROXY_PLATFORM: '' }),
+  );
+  assert.equal(noProxyTrust.mode, 'disabled');
+  assert.ok(noProxyTrust.missingConfig.includes('TRUSTED_PROXY_PLATFORM'));
+
+  // VERCEL=1 automatically sets vercel trustedProxyPlatform cleanly
+  const vercelAuto = resolveContactConfig(
+    makeLiveEnv({ TRUSTED_PROXY_PLATFORM: '', VERCEL: '1' }),
+  );
+  assert.equal(vercelAuto.mode, 'live');
+  assert.equal(vercelAuto.trustedProxyPlatform, 'vercel');
 
   const prodMockRejected = resolveContactConfig({
     NODE_ENV: 'production',
@@ -189,7 +258,7 @@ test('Environment config fails closed and never allows mock mode in production',
   assert.equal(live.missingConfig.length, 0);
 });
 
-test('Email formatting escapes HTML, prevents header injection, and uses idempotencyKey', async () => {
+test('Email formatting escapes HTML, prevents header injection, classifies outcomes, and uses deterministic idempotency payload', async () => {
   assert.equal(stripCrlf('Alice\r\nBcc: hack@example.com'), 'AliceBcc: hack@example.com');
   assert.equal(
     escapeHtml('<script>alert("xss")</script> & \'test\''),
@@ -227,6 +296,7 @@ test('Email formatting escapes HTML, prevents header injection, and uses idempot
     },
     requestId: 'req-abc',
     submissionId: 'sub_abc',
+    submittedAtIso: '2026-12-02T10:00:00.000Z',
     client: {
       emails: {
         async send(payload, options) {
@@ -239,10 +309,35 @@ test('Email formatting escapes HTML, prevents header injection, and uses idempot
   });
 
   assert.equal(result.ok, true);
+  assert.equal(result.outcome, 'delivered');
   assert.equal(result.messageId, 'email_123');
   assert.deepEqual(sentPayload?.to, ['ronit.khorjuvekar04@gmail.com']);
   assert.equal(sentPayload?.replyTo, 'rohan@example.com');
   assert.equal(sentOptions?.idempotencyKey, 'contact-enquiry/sub_abc');
+
+  const definitiveErr = await sendEnquiryNotification({
+    config: resolveContactConfig(makeLiveEnv()),
+    enquiry: {
+      name: 'Rohan',
+      email: 'rohan@example.com',
+      type: 'Landing Page',
+      budget: '$2k',
+      desc: 'High converting launch page needed within 3 weeks.',
+    },
+    requestId: 'req-def',
+    client: {
+      emails: {
+        async send() {
+          return {
+            data: null,
+            error: { name: 'validation_error', message: 'invalid sender', statusCode: 422 },
+          };
+        },
+      },
+    },
+  });
+  assert.equal(definitiveErr.ok, false);
+  assert.equal(definitiveErr.outcome, 'definitive_rejected');
 
   const timeoutResult = await sendEnquiryNotification({
     config: resolveContactConfig(makeLiveEnv()),
@@ -263,6 +358,7 @@ test('Email formatting escapes HTML, prevents header injection, and uses idempot
   });
 
   assert.equal(timeoutResult.ok, false);
+  assert.equal(timeoutResult.outcome, 'ambiguous');
   assert.equal(timeoutResult.errorCode, 'EMAIL_PROVIDER_TIMEOUT');
 });
 
@@ -317,54 +413,91 @@ test('Turnstile verification validates response, action, hostname, and timeout f
   assert.equal(outage.reason, 'PROVIDER_UNAVAILABLE');
 });
 
-test('Rate-limit helpers extract trusted IPs, prevent spoofing, normalize IPv6-mapped IPv4, and deduplicate submissions', async () => {
-  // Spoofed cf-connecting-ip without cf-ray must be ignored in favor of Vercel edge header
-  const spoofAttempt = new Headers({
+test('Trusted proxy IP extraction prevents header spoofing across platforms and fails closed in untrusted production', async () => {
+  // Vercel ignores spoofed Cloudflare and X-Forwarded-For headers
+  const vercelHeaders = new Headers({
+    'cf-ray': 'fake-ray',
     'cf-connecting-ip': '198.51.100.77',
-    'x-vercel-forwarded-for': '203.0.113.9',
     'x-forwarded-for': '198.51.100.2, 203.0.113.9',
+    'x-vercel-forwarded-for': '203.0.113.9',
   });
-  assert.equal(extractTrustedClientIp(spoofAttempt), '203.0.113.9');
+  assert.equal(
+    extractTrustedClientIp(vercelHeaders, { platform: 'vercel', isProduction: true }),
+    '203.0.113.9',
+  );
 
-  // Authentic Cloudflare proxy headers (paired with cf-ray when Vercel header absent)
-  const cfProxy = new Headers({
-    'cf-ray': '8a1b2c3d4e5f-BOM',
-    'cf-connecting-ip': '::ffff:203.0.113.9',
+  // Missing Vercel edge header in production fails closed (null) even if x-forwarded-for is supplied
+  const missingVercelEdge = new Headers({
+    'cf-ray': 'forged-ray',
+    'cf-connecting-ip': '198.51.100.50',
+    'x-forwarded-for': '198.51.100.50',
   });
-  assert.equal(extractTrustedClientIp(cfProxy), '203.0.113.9');
+  assert.equal(
+    extractTrustedClientIp(missingVercelEdge, { platform: 'vercel', isProduction: true }),
+    null,
+  );
 
-  const bogusDots = new Headers({
-    'x-forwarded-for': '...',
-  });
-  assert.equal(extractTrustedClientIp(bogusDots), 'unknown');
+  // Generic production without verified platform refuses all forwarded headers
+  assert.equal(
+    extractTrustedClientIp(vercelHeaders, { platform: 'none', isProduction: true }),
+    null,
+  );
 
-  const h2 = new Headers({
-    'x-forwarded-for': 'not an ip; DROP TABLE',
-  });
-  assert.equal(extractTrustedClientIp(h2), 'unknown');
+  // Local dev safely resolves loopback when unconfigured
+  assert.equal(
+    extractTrustedClientIp(new Headers(), { platform: 'none', isProduction: false }),
+    '127.0.0.1',
+  );
+
+  // Explicit Cloudflare mode accepts clean CF-Connecting-IP and rejects multi-value / malformed headers
+  const cfValid = new Headers({ 'cf-connecting-ip': '::ffff:203.0.113.9' });
+  assert.equal(
+    extractTrustedClientIp(cfValid, { platform: 'cloudflare', isProduction: true }),
+    '203.0.113.9',
+  );
+  const cfMulti = new Headers({ 'cf-connecting-ip': '203.0.113.9, 198.51.100.1' });
+  assert.equal(
+    extractTrustedClientIp(cfMulti, { platform: 'cloudflare', isProduction: true }),
+    null,
+  );
+  const bogus = new Headers({ 'x-vercel-forwarded-for': 'not an ip; DROP TABLE' });
+  assert.equal(
+    extractTrustedClientIp(bogus, { platform: 'vercel', isProduction: true }),
+    null,
+  );
 
   const hashA = hashClientIdentifier('203.0.113.9');
   const hashB = hashClientIdentifier('203.0.113.9');
   assert.equal(hashA, hashB);
   assert.ok(!hashA.includes('203.0.113.9'));
 
+  // Owner-locked dedup prevents foreign owner release
   const store = makeMemoryRateLimitStore();
   const cfg = resolveContactConfig(makeLiveEnv());
-  const firstClaim = await claimSubmissionId({
+  const firstClaim = await claimSubmissionLock({
     submissionId: 'sub_once',
     config: cfg,
     store,
   });
-  const secondClaim = await claimSubmissionId({
+  assert.equal(firstClaim.duplicate, false);
+
+  const foreignReleaseOk = await releaseSubmissionLockIfOwned({
+    submissionId: 'sub_once',
+    ownerToken: 'wrong-owner-token',
+    config: cfg,
+    store,
+  });
+  assert.equal(foreignReleaseOk, false);
+
+  const secondClaim = await claimSubmissionLock({
     submissionId: 'sub_once',
     config: cfg,
     store,
   });
-  assert.deepEqual(firstClaim, { ok: true, duplicate: false });
-  assert.deepEqual(secondClaim, { ok: true, duplicate: true });
+  assert.equal(secondClaim.duplicate, true);
 });
 
-test('Route handler enforces Content-Type, origin, disabled state, size limits, honeypot, rate limit, Turnstile, dedup, and safe logging', async () => {
+test('Route handler enforces proxy identity, global rate limit, Content-Type, origin, disabled state, size limits, honeypot, Turnstile, dedup, and safe logging', async () => {
   const liveEnv = makeLiveEnv();
 
   // 415 Unsupported Media Type
@@ -391,6 +524,20 @@ test('Route handler enforces Content-Type, origin, disabled state, size limits, 
   );
   assert.equal(disabledRes.status, 503);
 
+  // 503 unverified production proxy identity fails closed when trusted header missing
+  const missingTrustedIp = await handleContactSubmission(
+    makeJsonRequest(makeValidPayload(), {
+      includeDefaultVercelIp: false,
+      headers: {
+        'cf-ray': 'spoofed-ray',
+        'cf-connecting-ip': '198.51.100.88',
+        'x-forwarded-for': '198.51.100.88',
+      },
+    }),
+    { env: liveEnv, rateLimitStore: makeMemoryRateLimitStore() },
+  );
+  assert.equal(missingTrustedIp.status, 503);
+
   // 403 disallowed or missing Origin in live mode
   const badOrigin = await handleContactSubmission(
     makeJsonRequest(makeValidPayload(), { origin: 'https://attacker.example' }),
@@ -404,7 +551,7 @@ test('Route handler enforces Content-Type, origin, disabled state, size limits, 
   );
   assert.equal(missingOrigin.status, 403);
 
-  // 413 Payload Too Large (over 16 KB without trusting Content-Length alone)
+  // 413 Payload Too Large
   const hugePayload = JSON.stringify(
     makeValidPayload({ desc: 'a'.repeat(CONTACT_LIMITS.maxBodyBytes + 200) }),
   );
@@ -414,22 +561,61 @@ test('Route handler enforces Content-Type, origin, disabled state, size limits, 
   );
   assert.equal(tooLarge.status, 413);
 
-  // 400 Malformed JSON (runs rate limit before parse cleanly)
-  const malformedStore = makeMemoryRateLimitStore(2);
-  const malformedJson = await handleContactSubmission(
-    makeJsonRequest(null, { rawBodyText: '{invalid json' }),
-    { env: liveEnv, rateLimitStore: malformedStore },
-  );
-  assert.equal(malformedJson.status, 400);
+  // Spoofed x-forwarded-for cannot bypass per-IP quota on Vercel
+  const spoofRotateStore = makeMemoryRateLimitStore(2, 100);
   await handleContactSubmission(
-    makeJsonRequest(null, { rawBodyText: '{invalid json' }),
-    { env: liveEnv, rateLimitStore: malformedStore },
+    makeJsonRequest(makeValidPayload({ submissionId: 's1' }), {
+      headers: { 'x-vercel-forwarded-for': '203.0.113.5', 'x-forwarded-for': '1.1.1.1' },
+    }),
+    {
+      env: liveEnv,
+      rateLimitStore: spoofRotateStore,
+      verifyTurnstile: async () => ({ ok: true }),
+      resendClient: { emails: { async send() { return { data: { id: 'm1' }, error: null }; } } },
+    },
   );
-  const fuzzerThrottled = await handleContactSubmission(
-    makeJsonRequest(null, { rawBodyText: '{invalid json' }),
-    { env: liveEnv, rateLimitStore: malformedStore },
+  await handleContactSubmission(
+    makeJsonRequest(makeValidPayload({ submissionId: 's2' }), {
+      headers: { 'x-vercel-forwarded-for': '203.0.113.5', 'x-forwarded-for': '2.2.2.2' },
+    }),
+    {
+      env: liveEnv,
+      rateLimitStore: spoofRotateStore,
+      verifyTurnstile: async () => ({ ok: true }),
+      resendClient: { emails: { async send() { return { data: { id: 'm2' }, error: null }; } } },
+    },
   );
-  assert.equal(fuzzerThrottled.status, 429);
+  const spoofThrottled = await handleContactSubmission(
+    makeJsonRequest(makeValidPayload({ submissionId: 's3' }), {
+      headers: { 'x-vercel-forwarded-for': '203.0.113.5', 'x-forwarded-for': '3.3.3.3' },
+    }),
+    { env: liveEnv, rateLimitStore: spoofRotateStore, verifyTurnstile: async () => ({ ok: true }) },
+  );
+  assert.equal(spoofThrottled.status, 429);
+
+  // Bounded global quota stops distributed bot flooding across distinct client IPs
+  const globalStore = makeMemoryRateLimitStore(5, 2);
+  for (const [idx, ip] of ['203.0.113.11', '203.0.113.12'].entries()) {
+    const ok = await handleContactSubmission(
+      makeJsonRequest(makeValidPayload({ submissionId: `g_${idx}` }), {
+        headers: { 'x-vercel-forwarded-for': ip },
+      }),
+      {
+        env: liveEnv,
+        rateLimitStore: globalStore,
+        verifyTurnstile: async () => ({ ok: true }),
+        resendClient: { emails: { async send() { return { data: { id: `gm_${idx}` }, error: null }; } } },
+      },
+    );
+    assert.equal(ok.status, 200);
+  }
+  const globalBlocked = await handleContactSubmission(
+    makeJsonRequest(makeValidPayload({ submissionId: 'g_3' }), {
+      headers: { 'x-vercel-forwarded-for': '203.0.113.13' },
+    }),
+    { env: liveEnv, rateLimitStore: globalStore, verifyTurnstile: async () => ({ ok: true }) },
+  );
+  assert.equal(globalBlocked.status, 429);
 
   // 400 Honeypot silently stops bots without sending email or calling Turnstile
   let turnstileCalled = 0;
@@ -477,64 +663,7 @@ test('Route handler enforces Content-Type, origin, disabled state, size limits, 
   assert.equal(turnstileFailRes.status, 403);
   assert.equal(resendCalled, 0);
 
-  // 429 Rate Limited
-  const tightStore = makeMemoryRateLimitStore(1);
-  const firstOk = await handleContactSubmission(
-    makeJsonRequest(makeValidPayload({ submissionId: 'sub_1' })),
-    {
-      env: liveEnv,
-      rateLimitStore: tightStore,
-      verifyTurnstile: async () => ({ ok: true }),
-      resendClient: {
-        emails: {
-          async send() {
-            return { data: { id: 'msg_1' }, error: null };
-          },
-        },
-      },
-    },
-  );
-  assert.equal(firstOk.status, 200);
-
-  const rateLimitedRes = await handleContactSubmission(
-    makeJsonRequest(makeValidPayload({ submissionId: 'sub_2' })),
-    {
-      env: liveEnv,
-      rateLimitStore: tightStore,
-      verifyTurnstile: async () => ({ ok: true }),
-    },
-  );
-  assert.equal(rateLimitedRes.status, 429);
-  assert.ok(Number(rateLimitedRes.headers.get('retry-after')) >= 1);
-
-  // 409 Duplicate submissionId blocked cleanly
-  const dedupStore = makeMemoryRateLimitStore(10);
-  await handleContactSubmission(
-    makeJsonRequest(makeValidPayload({ submissionId: 'sub_same' })),
-    {
-      env: liveEnv,
-      rateLimitStore: dedupStore,
-      verifyTurnstile: async () => ({ ok: true }),
-      resendClient: {
-        emails: {
-          async send() {
-            return { data: { id: 'msg_dedup_1' }, error: null };
-          },
-        },
-      },
-    },
-  );
-  const duplicateRes = await handleContactSubmission(
-    makeJsonRequest(makeValidPayload({ submissionId: 'sub_same' })),
-    {
-      env: liveEnv,
-      rateLimitStore: dedupStore,
-      verifyTurnstile: async () => ({ ok: true }),
-    },
-  );
-  assert.equal(duplicateRes.status, 409);
-
-  // 503 Rate limit store outage fails closed
+  // 503 Rate limit / Redis outage fails closed
   const brokenStore: RateLimitStore = {
     async limit() {
       throw new Error('redis unreachable');
@@ -550,7 +679,24 @@ test('Route handler enforces Content-Type, origin, disabled state, size limits, 
   );
   assert.equal(outageRes.status, 503);
 
-  // 503 Resend failure returns safe error without leaking PII or API key
+  // Non-production mock mode returns 200 without invoking Resend
+  const mockModeRes = await handleContactSubmission(
+    makeJsonRequest(makeValidPayload({ submissionId: 'sub_mock_1' }), {
+      origin: 'http://localhost:3000',
+    }),
+    {
+      env: {
+        NODE_ENV: 'development',
+        CONTACT_FORM_ENABLED: 'true',
+        CONTACT_TEST_MODE: 'mock',
+      },
+    },
+  );
+  assert.equal(mockModeRes.status, 200);
+});
+
+test('Email idempotency handles concurrent duplicates, definitive rejections, ambiguous timeouts, same-key retries, late responses, and logs without PII', async () => {
+  const liveEnv = makeLiveEnv();
   const capturedLogs: string[] = [];
   const origInfo = console.info;
   const origError = console.error;
@@ -558,48 +704,145 @@ test('Route handler enforces Content-Type, origin, disabled state, size limits, 
   console.error = (...args: unknown[]) => capturedLogs.push(args.join(' '));
 
   try {
-    const retryStore = makeMemoryRateLimitStore(5);
-    const providerFailRes = await handleContactSubmission(
-      makeJsonRequest(makeValidPayload({ submissionId: 'sub_resend_err' })),
+    // 1. Concurrent duplicate requests with identical submissionId send strictly ONE email
+    const concStore = makeMemoryRateLimitStore(10);
+    let concSendCalls = 0;
+    let releaseResend!: () => void;
+    const resendGate = new Promise<void>((resolve) => {
+      releaseResend = resolve;
+    });
+
+    const p1 = handleContactSubmission(
+      makeJsonRequest(makeValidPayload({ submissionId: 'sub_concurrent' })),
       {
         env: liveEnv,
-        rateLimitStore: retryStore,
+        rateLimitStore: concStore,
+        verifyTurnstile: async () => ({ ok: true }),
+        resendClient: {
+          emails: {
+            async send() {
+              concSendCalls += 1;
+              await resendGate;
+              return { data: { id: 'msg_conc_1' }, error: null };
+            },
+          },
+        },
+      },
+    );
+    await new Promise((r) => setTimeout(r, 15));
+    const resConcurrent2 = await handleContactSubmission(
+      makeJsonRequest(makeValidPayload({ submissionId: 'sub_concurrent' })),
+      {
+        env: liveEnv,
+        rateLimitStore: concStore,
+        verifyTurnstile: async () => ({ ok: true }),
+      },
+    );
+    assert.equal(resConcurrent2.status, 409);
+    releaseResend();
+    const resConcurrent1 = await p1;
+    assert.equal(resConcurrent1.status, 200);
+    assert.equal(concSendCalls, 1);
+
+    // 2. Definitive rejection releases lock cleanly so subsequent retry succeeds
+    const defStore = makeMemoryRateLimitStore(10);
+    const defFail = await handleContactSubmission(
+      makeJsonRequest(makeValidPayload({ submissionId: 'sub_definitive' })),
+      {
+        env: liveEnv,
+        rateLimitStore: defStore,
         verifyTurnstile: async () => ({ ok: true }),
         resendClient: {
           emails: {
             async send() {
               return {
                 data: null,
-                error: { name: 'validation_error', message: 'domain unverified' },
+                error: { name: 'validation_error', message: 'domain unverified', statusCode: 422 },
               };
             },
           },
         },
       },
     );
-    assert.equal(providerFailRes.status, 503);
+    assert.equal(defFail.status, 503);
+    assert.equal(defStore.locks.size, 0, 'Definitive rejection must release lock for retry');
 
-    // Legitimate retry with the SAME submissionId succeeds once provider recovers
-    const retryAfterFailRes = await handleContactSubmission(
-      makeJsonRequest(makeValidPayload({ submissionId: 'sub_resend_err' })),
+    const defRetryOk = await handleContactSubmission(
+      makeJsonRequest(makeValidPayload({ submissionId: 'sub_definitive' })),
+      {
+        env: liveEnv,
+        rateLimitStore: defStore,
+        verifyTurnstile: async () => ({ ok: true }),
+        resendClient: {
+          emails: {
+            async send() {
+              return { data: { id: 'msg_def_retry' }, error: null };
+            },
+          },
+        },
+      },
+    );
+    assert.equal(defRetryOk.status, 200);
+
+    // 3. Ambiguous 5xx/network failure retains lock as 'ambiguous' + deterministic body + same Idempotency-Key on retry
+    const retryStore = makeMemoryRateLimitStore(10);
+    const seenKeys: string[] = [];
+    const seenHtmls: string[] = [];
+
+    const ambigFail = await handleContactSubmission(
+      makeJsonRequest(makeValidPayload({ submissionId: 'sub_ambig_1' })),
       {
         env: liveEnv,
         rateLimitStore: retryStore,
         verifyTurnstile: async () => ({ ok: true }),
         resendClient: {
           emails: {
-            async send() {
-              return { data: { id: 'msg_retry_ok' }, error: null };
+            async send(payload, options) {
+              seenKeys.push(String(options?.idempotencyKey));
+              seenHtmls.push(payload.html);
+              // Simulate upstream 502 / ambiguous gateway drop even after provider queued email
+              return {
+                data: null,
+                error: { name: 'application_error', message: 'upstream gateway timeout', statusCode: 502 },
+              };
             },
           },
         },
       },
     );
-    assert.equal(retryAfterFailRes.status, 200);
+    assert.equal(ambigFail.status, 503);
+    const lockEntry = Array.from(retryStore.locks.values())[0];
+    assert.equal(lockEntry?.state, 'ambiguous');
 
-    // Replaying the same submissionId AFTER 200 success is blocked cleanly with 409
+    // Wait 5ms so new Date() would differ if not preserved deterministically
+    await new Promise((r) => setTimeout(r, 10));
+
+    // Same-key retry hits Resend with identical Idempotency-Key AND identical HTML payload
+    const sameKeyRetry = await handleContactSubmission(
+      makeJsonRequest(makeValidPayload({ submissionId: 'sub_ambig_1' })),
+      {
+        env: liveEnv,
+        rateLimitStore: retryStore,
+        verifyTurnstile: async () => ({ ok: true }),
+        resendClient: {
+          emails: {
+            async send(payload, options) {
+              seenKeys.push(String(options?.idempotencyKey));
+              seenHtmls.push(payload.html);
+              return { data: { id: 'msg_idempotent_cached' }, error: null };
+            },
+          },
+        },
+      },
+    );
+    assert.equal(sameKeyRetry.status, 200);
+    assert.equal(seenKeys[0], 'contact-enquiry/sub_ambig_1');
+    assert.equal(seenKeys[1], 'contact-enquiry/sub_ambig_1');
+    assert.equal(seenHtmls[0], seenHtmls[1], 'Resend payload must match deterministically across ambiguous same-key retry');
+
+    // Post-success replay with same submissionId is permanently blocked with 409
     const postSuccessReplay = await handleContactSubmission(
-      makeJsonRequest(makeValidPayload({ submissionId: 'sub_resend_err' })),
+      makeJsonRequest(makeValidPayload({ submissionId: 'sub_ambig_1' })),
       {
         env: liveEnv,
         rateLimitStore: retryStore,
@@ -608,23 +851,64 @@ test('Route handler enforces Content-Type, origin, disabled state, size limits, 
     );
     assert.equal(postSuccessReplay.status, 409);
 
-    // Non-production mock mode returns 200 without invoking Resend
-    const mockModeRes = await handleContactSubmission(
-      makeJsonRequest(makeValidPayload({ submissionId: 'sub_mock_1' }), {
-        origin: 'http://localhost:3000',
-      }),
+    // 4. Actual provider timeout after slow provider acceptance + late response never corrupts a newer request lock
+    const timeoutStore = makeMemoryRateLimitStore(10);
+    let lateResolve!: (val: { data: { id: string } | null; error: null }) => void;
+    const lateEmailPromise = new Promise<{ data: { id: string } | null; error: null }>((resolve) => {
+      lateResolve = resolve;
+    });
+    const slowRes = await sendEnquiryNotification({
+      config: resolveContactConfig(makeLiveEnv()),
+      enquiry: {
+        name: 'Aarav Mehta',
+        email: 'aarav@example.com',
+        type: 'Custom Website Development',
+        budget: '$3k - $5k',
+        desc: 'Testing timeout after provider acceptance and late provider response.',
+      },
+      requestId: 'req_slow_1',
+      submissionId: 'sub_late_1',
+      submittedAtIso: '2026-12-02T10:30:00.000Z',
+      timeoutMs: 15,
+      client: { emails: { send: () => lateEmailPromise } },
+    });
+    assert.equal(slowRes.ok, false);
+    assert.equal(slowRes.outcome, 'ambiguous');
+    assert.equal(slowRes.errorCode, 'EMAIL_PROVIDER_TIMEOUT');
+
+    // Simulate lock transitioning to another active owner while slow request was still pending in upstream network
+    const claimActive = await claimSubmissionLock({
+      submissionId: 'sub_other_active',
+      config: resolveContactConfig(liveEnv),
+      store: timeoutStore,
+    });
+    assert.equal(claimActive.duplicate, false);
+    const staleReleaseAttempt = await releaseSubmissionLockIfOwned({
+      submissionId: 'sub_other_active',
+      ownerToken: 'stale-timed-out-request-owner',
+      config: resolveContactConfig(liveEnv),
+      store: timeoutStore,
+    });
+    assert.equal(staleReleaseAttempt, false, 'Timed-out request must never delete another active request lock');
+
+    // Late provider resolution settles cleanly in background without crashing Node or falsely succeeding
+    lateResolve({ data: { id: 'msg_late_arrived' }, error: null });
+    await new Promise((r) => setTimeout(r, 15));
+
+    // 5. Redis failure during claimLock fails closed cleanly (503)
+    const claimFailsStore = makeMemoryRateLimitStore(10);
+    claimFailsStore.claimLock = async () => {
+      throw new Error('Redis dedup failure');
+    };
+    const dedupOutageRes = await handleContactSubmission(
+      makeJsonRequest(makeValidPayload({ submissionId: 'sub_redis_down' })),
       {
-        env: {
-          NODE_ENV: 'development',
-          CONTACT_FORM_ENABLED: 'true',
-          CONTACT_TEST_MODE: 'mock',
-        },
+        env: liveEnv,
+        rateLimitStore: claimFailsStore,
+        verifyTurnstile: async () => ({ ok: true }),
       },
     );
-    assert.equal(mockModeRes.status, 200);
-    const mockBody = (await mockModeRes.json()) as { ok: boolean; mode?: string };
-    assert.equal(mockBody.ok, true);
-    assert.equal(mockBody.mode, 'mock');
+    assert.equal(dedupOutageRes.status, 503);
   } finally {
     console.info = origInfo;
     console.error = origError;

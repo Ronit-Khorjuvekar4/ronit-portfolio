@@ -23,7 +23,7 @@ export interface RibbonParams {
 
 export const PRESETS = {
   hero: { twist: 3, width: 0.42, strands: 4, N: 240, rung: 3, nodeEvery: 20, scale: 0.115, force: 34, scan: true },
-  heroSmall: { strands: 3, N: 150 },
+  heroSmall: { strands: 3, N: 120 },
   lab: { twist: 4, width: 0.45, strands: 4, N: 260, rung: 3, nodeEvery: 22, scale: 0.118, force: 44, scan: true },
   labSmall: { N: 180 },
 } as const;

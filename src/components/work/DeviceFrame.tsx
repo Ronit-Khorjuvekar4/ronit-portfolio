@@ -37,7 +37,7 @@ export function DeviceFrame({
               src={scroll}
               alt={scrollAlt ?? `${title} desktop website preview`}
               fill
-              sizes="(min-width: 1100px) 900px, (min-width: 700px) 85vw, 90vw"
+              sizes="(min-width: 1100px) 46vw, (min-width: 700px) 66vw, 66vw"
             />
           ) : (
             <div className="ph">
@@ -54,7 +54,7 @@ export function DeviceFrame({
             src={mobile}
             alt={mobileAlt ?? `${title} mobile website preview`}
             fill
-            sizes="(min-width: 1100px) 300px, 40vw"
+            sizes="(min-width: 1100px) 240px, (min-width: 700px) 22vw, 108px"
           />
         ) : (
           <div className="ph">

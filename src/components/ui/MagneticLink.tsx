@@ -7,15 +7,19 @@ import { useMagnetic } from '@/lib/useMagnetic';
 export function MagneticLink({
   className = '',
   href,
+  prefetch,
   children,
   ...rest
-}: AnchorHTMLAttributes<HTMLAnchorElement> & { children: ReactNode }) {
+}: AnchorHTMLAttributes<HTMLAnchorElement> & {
+  children: ReactNode;
+  prefetch?: boolean;
+}) {
   const ref = useMagnetic<HTMLAnchorElement>();
   const cls = `${className} mag`.trim();
 
   if (href && href.startsWith('/') && !href.startsWith('//')) {
     return (
-      <Link ref={ref} href={href} className={cls} {...rest}>
+      <Link ref={ref} href={href} prefetch={prefetch} className={cls} {...rest}>
         {children}
       </Link>
     );

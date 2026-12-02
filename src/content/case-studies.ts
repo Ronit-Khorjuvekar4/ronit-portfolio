@@ -228,9 +228,9 @@ const CASE_STUDY_DETAILS: Record<string, CaseStudyDetailDraft> = {
       ],
     },
     metadata: {
-      title: 'The Kerala Table — Website Case Study | Ronit Khorjuvekar',
+      title: 'The Kerala Table — Restaurant Website Case Study',
       description:
-        'Case study for The Kerala Table restaurant website in Vashi, Navi Mumbai — brand storytelling, signature dish presentation, catering flow and table reservations.',
+        'Case study for The Kerala Table restaurant website in Vashi, Navi Mumbai — hospitality storytelling, curated dishes, catering inquiries and table booking.',
     },
   },
   'practice-architects': {
@@ -321,9 +321,9 @@ const CASE_STUDY_DETAILS: Record<string, CaseStudyDetailDraft> = {
       ],
     },
     metadata: {
-      title: 'Practice Architects — Website Case Study | Ronit Khorjuvekar',
+      title: 'Practice Architects — Architecture Website Case Study',
       description:
-        'Case study for Practice Architects — multidisciplinary architectural studio portfolio across architecture, interior, planning and landscape.',
+        'Architecture portfolio website case study for Practice Architects showcasing architecture, interior design, urban planning and landscape projects.',
     },
   },
   'only-test-series': {
@@ -414,9 +414,9 @@ const CASE_STUDY_DETAILS: Record<string, CaseStudyDetailDraft> = {
       ],
     },
     metadata: {
-      title: 'Only Test Series — Website Case Study | Ronit Khorjuvekar',
+      title: 'Only Test Series — EdTech Web Application Case Study',
       description:
-        'Case study for Only Test Series — EdTech practice-test platform supporting NEET UG, JEE Main and MHT CET preparation.',
+        'EdTech web application case study for Only Test Series featuring NEET UG, JEE Main and MHT CET chapter drills, mock tests and exam analysis views.',
     },
   },
   'only-education': {
@@ -563,9 +563,9 @@ const CASE_STUDY_DETAILS: Record<string, CaseStudyDetailDraft> = {
       ],
     },
     metadata: {
-      title: 'Only Education — Website Case Study | Ronit Khorjuvekar',
+      title: 'Only Education — Education Website Case Study',
       description:
-        'Case study for Only Education — multi-stream college, exam, rankings and admissions discovery portal.',
+        'Education platform case study for Only Education featuring multi-stream college search, NIRF rankings, exam guides and student enquiry pathways.',
     },
   },
   'yes-its-pawsible': {
@@ -596,7 +596,7 @@ const CASE_STUDY_DETAILS: Record<string, CaseStudyDetailDraft> = {
       scrollHighlights: [],
     },
     metadata: {
-      title: "Yes It's Pawsible — Case Study Pending | Ronit Khorjuvekar",
+      title: "Yes It's Pawsible — Case Study Pending",
       description: "Yes It's Pawsible case study entry (unpublished pending asset confirmation).",
     },
   },

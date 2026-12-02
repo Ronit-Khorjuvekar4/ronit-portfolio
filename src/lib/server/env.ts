@@ -3,6 +3,7 @@ import 'server-only';
 import { extractHeaderAddress } from '@/lib/server/email-utils';
 
 export type ContactOperatingMode = 'disabled' | 'mock' | 'live';
+export type TrustedProxyPlatform = 'vercel' | 'cloudflare' | 'reverse-proxy' | 'none';
 
 export interface ContactRateLimitConfig {
   max: number;
@@ -14,6 +15,7 @@ export interface ContactServerConfig {
   mode: ContactOperatingMode;
   nodeEnv: string;
   isProduction: boolean;
+  trustedProxyPlatform: TrustedProxyPlatform;
   missingConfig: string[];
   resendApiKey: string;
   fromEmail: string;
@@ -24,12 +26,16 @@ export interface ContactServerConfig {
   upstashRedisUrl: string;
   upstashRedisToken: string;
   rateLimit: ContactRateLimitConfig;
+  globalRateLimit: ContactRateLimitConfig;
   allowedOrigins: string[];
 }
 
 const DEFAULT_RATE_LIMIT_MAX = 5;
 const DEFAULT_RATE_LIMIT_WINDOW = '10 m' as const;
 const DEFAULT_WINDOW_SECONDS = 600;
+const DEFAULT_GLOBAL_RATE_LIMIT_MAX = 40;
+const DEFAULT_GLOBAL_RATE_LIMIT_WINDOW = '1 h' as const;
+const DEFAULT_GLOBAL_WINDOW_SECONDS = 3600;
 const SIMPLE_EMAIL_RE = /^[^\s@<>]+@(?:[^\s@.<>]+\.)+[^\s@.]{2,}$/;
 
 function cleanEnvString(value: string | undefined): string {
@@ -68,10 +74,15 @@ export function normalizeOrigin(raw: string): string | null {
   }
 }
 
-function parseRateLimitMax(raw: string | undefined): number {
+function parseBoundedInt(
+  raw: string | undefined,
+  fallback: number,
+  min: number,
+  max: number,
+): number {
   const parsed = Number.parseInt(cleanEnvString(raw), 10);
-  if (!Number.isFinite(parsed) || parsed < 1 || parsed > 50) {
-    return DEFAULT_RATE_LIMIT_MAX;
+  if (!Number.isFinite(parsed) || parsed < min || parsed > max) {
+    return fallback;
   }
   return parsed;
 }
@@ -83,7 +94,11 @@ const DURATION_TO_SECONDS = {
   d: 86400,
 } as const;
 
-function parseRateLimitWindow(raw: string | undefined): {
+function parseRateLimitWindow(
+  raw: string | undefined,
+  fallbackWindow: `${number} ${'s' | 'm' | 'h' | 'd'}`,
+  fallbackSeconds: number,
+): {
   window: `${number} ${'s' | 'm' | 'h' | 'd'}`;
   windowSeconds: number;
 } {
@@ -91,24 +106,23 @@ function parseRateLimitWindow(raw: string | undefined): {
   const match = normalized.match(/^(\d+)\s*([smhd])$/);
   if (!match) {
     return {
-      window: DEFAULT_RATE_LIMIT_WINDOW,
-      windowSeconds: DEFAULT_WINDOW_SECONDS,
+      window: fallbackWindow,
+      windowSeconds: fallbackSeconds,
     };
   }
   const amount = Number.parseInt(match[1], 10);
   const unit = match[2] as 's' | 'm' | 'h' | 'd';
   if (!Number.isFinite(amount) || amount < 1) {
     return {
-      window: DEFAULT_RATE_LIMIT_WINDOW,
-      windowSeconds: DEFAULT_WINDOW_SECONDS,
+      window: fallbackWindow,
+      windowSeconds: fallbackSeconds,
     };
   }
   const windowSeconds = amount * DURATION_TO_SECONDS[unit];
-  // Bound rate window between 10 seconds and 24 hours to prevent misconfiguration
   if (windowSeconds < 10 || windowSeconds > 86400) {
     return {
-      window: DEFAULT_RATE_LIMIT_WINDOW,
-      windowSeconds: DEFAULT_WINDOW_SECONDS,
+      window: fallbackWindow,
+      windowSeconds: fallbackSeconds,
     };
   }
   return {
@@ -118,6 +132,22 @@ function parseRateLimitWindow(raw: string | undefined): {
 }
 
 export type ContactEnvSource = Record<string, string | undefined>;
+
+function resolveTrustedProxyPlatform(env: ContactEnvSource): TrustedProxyPlatform {
+  const explicit = cleanEnvString(env.TRUSTED_PROXY_PLATFORM).toLowerCase();
+  if (
+    explicit === 'vercel' ||
+    explicit === 'cloudflare' ||
+    explicit === 'reverse-proxy' ||
+    explicit === 'none'
+  ) {
+    return explicit;
+  }
+  if (!explicit && cleanEnvString(env.VERCEL) === '1') {
+    return 'vercel';
+  }
+  return 'none';
+}
 
 function resolveAllowedOrigins(env: ContactEnvSource, isProduction: boolean): string[] {
   const origins = new Set<string>();
@@ -152,7 +182,6 @@ function resolveAllowedOrigins(env: ContactEnvSource, isProduction: boolean): st
     }
   }
 
-  // Allow common local dev ports strictly outside production builds
   if (!isProduction) {
     for (const port of ['3000', '3001']) {
       origins.add(`http://localhost:${port}`);
@@ -175,13 +204,14 @@ function parseHostnameList(raw: string | undefined): string[] {
 /**
  * Resolves the contact backend configuration from environment variables.
  * Never activates `mock` mode when NODE_ENV === "production", and fails closed
- * into `disabled` whenever live mode is enabled without complete valid secrets.
+ * into `disabled` whenever live mode is enabled without complete secrets or trusted proxy identity.
  */
 export function resolveContactConfig(
   env: ContactEnvSource = process.env,
 ): ContactServerConfig {
   const nodeEnv = cleanEnvString(env.NODE_ENV) || 'development';
   const isProduction = nodeEnv === 'production';
+  const trustedProxyPlatform = resolveTrustedProxyPlatform(env);
 
   const enabled = cleanEnvString(env.CONTACT_FORM_ENABLED).toLowerCase() === 'true';
   const testModeRequested = cleanEnvString(env.CONTACT_TEST_MODE).toLowerCase() === 'mock';
@@ -195,17 +225,40 @@ export function resolveContactConfig(
   const upstashRedisUrl = cleanEnvString(env.UPSTASH_REDIS_REST_URL);
   const upstashRedisToken = cleanEnvString(env.UPSTASH_REDIS_REST_TOKEN);
 
-  const windowConfig = parseRateLimitWindow(env.CONTACT_RATE_LIMIT_WINDOW);
+  const windowConfig = parseRateLimitWindow(
+    env.CONTACT_RATE_LIMIT_WINDOW,
+    DEFAULT_RATE_LIMIT_WINDOW,
+    DEFAULT_WINDOW_SECONDS,
+  );
   const rateLimit: ContactRateLimitConfig = {
-    max: parseRateLimitMax(env.CONTACT_RATE_LIMIT_MAX),
+    max: parseBoundedInt(env.CONTACT_RATE_LIMIT_MAX, DEFAULT_RATE_LIMIT_MAX, 1, 50),
     window: windowConfig.window,
     windowSeconds: windowConfig.windowSeconds,
+  };
+
+  const globalWindowConfig = parseRateLimitWindow(
+    env.CONTACT_GLOBAL_RATE_LIMIT_WINDOW,
+    DEFAULT_GLOBAL_RATE_LIMIT_WINDOW,
+    DEFAULT_GLOBAL_WINDOW_SECONDS,
+  );
+  const globalRateLimit: ContactRateLimitConfig = {
+    max: parseBoundedInt(
+      env.CONTACT_GLOBAL_RATE_LIMIT_MAX,
+      DEFAULT_GLOBAL_RATE_LIMIT_MAX,
+      5,
+      500,
+    ),
+    window: globalWindowConfig.window,
+    windowSeconds: globalWindowConfig.windowSeconds,
   };
 
   const allowedOrigins = resolveAllowedOrigins(env, isProduction);
 
   const missingConfig: string[] = [];
   if (!enabled) missingConfig.push('CONTACT_FORM_ENABLED');
+  if (isProduction && trustedProxyPlatform === 'none') {
+    missingConfig.push('TRUSTED_PROXY_PLATFORM');
+  }
   if (!resendApiKey) missingConfig.push('RESEND_API_KEY');
   if (!fromEmail || !SIMPLE_EMAIL_RE.test(extractHeaderAddress(fromEmail))) {
     missingConfig.push('CONTACT_FROM_EMAIL');
@@ -221,7 +274,6 @@ export function resolveContactConfig(
   if (!upstashRedisToken) missingConfig.push('UPSTASH_REDIS_REST_TOKEN');
   if (allowedOrigins.length === 0) missingConfig.push('CONTACT_ALLOWED_ORIGINS');
 
-  // Strict production guard: testing mock mode can NEVER run under NODE_ENV=production.
   let mode: ContactOperatingMode = 'disabled';
   if (!isProduction && testModeRequested && enabled) {
     mode = 'mock';
@@ -233,6 +285,7 @@ export function resolveContactConfig(
     mode,
     nodeEnv,
     isProduction,
+    trustedProxyPlatform,
     missingConfig,
     resendApiKey,
     fromEmail,
@@ -243,6 +296,7 @@ export function resolveContactConfig(
     upstashRedisUrl,
     upstashRedisToken,
     rateLimit,
+    globalRateLimit,
     allowedOrigins,
   };
 }

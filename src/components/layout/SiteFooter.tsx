@@ -11,6 +11,7 @@ interface SiteFooterProps {
 export function SiteFooter({ homePrefix = '' }: SiteFooterProps) {
   const { directLinks } = contactContent;
   const hrefFor = (hash: string) => `${homePrefix}${hash}`;
+  const crossRoutePrefetch = homePrefix === '/' ? false : undefined;
 
   return (
     <footer className="foot">
@@ -23,16 +24,21 @@ export function SiteFooter({ homePrefix = '' }: SiteFooterProps) {
               <br />
               Powerful under the hood.
             </p>
-            <Link href={hrefFor('#contact')} className="link" style={{ width: 'fit-content' }}>
+            <Link
+              href={hrefFor('#contact')}
+              prefetch={crossRoutePrefetch}
+              className="link"
+              style={{ width: 'fit-content' }}
+            >
               Start a Project →
             </Link>
           </div>
           <nav className="foot__col" aria-label="Footer">
             <h3 className="label">Index</h3>
-            <Link href={hrefFor('#work')}>Work</Link>
-            <Link href={hrefFor('#about')}>About</Link>
-            <Link href={hrefFor('#services')}>Services</Link>
-            <Link href={hrefFor('#contact')}>Let&apos;s Talk</Link>
+            <Link href={hrefFor('#work')} prefetch={crossRoutePrefetch}>Work</Link>
+            <Link href={hrefFor('#about')} prefetch={crossRoutePrefetch}>About</Link>
+            <Link href={hrefFor('#services')} prefetch={crossRoutePrefetch}>Services</Link>
+            <Link href={hrefFor('#contact')} prefetch={crossRoutePrefetch}>Let&apos;s Talk</Link>
           </nav>
           <div className="foot__col">
             <h3 className="label">Contact</h3>

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import type { ReactNode } from 'react';
 import { MotionProvider } from '@/lib/motion';
+import { buildRootMetadata } from '@/lib/seo/metadata';
 import './globals.css';
 
 const spaceGrotesk = localFont({
@@ -38,11 +39,9 @@ const plexMono = localFont({
   variable: '--font-ibm-plex-mono',
 });
 
-export const metadata: Metadata = {
-  title: 'Ronit Khorjuvekar — Creative Full-Stack Developer',
-  description:
-    'Creative full-stack developer building distinctive websites, powerful web applications and intelligent automations for ambitious businesses.',
-};
+export function generateMetadata(): Metadata {
+  return buildRootMetadata();
+}
 
 type RootLayoutProps = Readonly<{
   children: ReactNode;

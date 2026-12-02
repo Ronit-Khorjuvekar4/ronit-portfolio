@@ -1,6 +1,10 @@
 // RONIT — Concept D · Contact section (#contact, lime band).
-import { ContactForm } from '@/components/contact/ContactForm';
+import dynamic from 'next/dynamic';
 import { contactContent } from '@/content/contact';
+
+const ContactForm = dynamic(() =>
+  import('@/components/contact/ContactForm').then((m) => m.ContactForm),
+);
 
 export function Contact() {
   const { sectionLabel, headline, lead, directLinks } = contactContent;

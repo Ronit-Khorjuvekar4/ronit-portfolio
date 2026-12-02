@@ -35,7 +35,7 @@ Fonts are self-hosted in `src/app/fonts/` (`.woff2` with bundled OFL licenses) a
 
 ### Navigation (`SiteNav`) & Hero (`#top`)
 - **SiteNav**: Single-row desktop navigation (`Work`, `About`, `Services`, `Let's Talk`), live IST indicator (`IstClock`), magnetic CTA, scroll hide/reveal (`> 520px`), and accessible mobile modal drawer (`#d-menu`).
-- **Hero**: Full-viewport dark section with interactive Canvas 2D torus-knot ribbon sculpture (`HeroSculpture`), `[data-knock]` luminance knock-out, and `MotionProvider` pause/resume control.
+- **Hero**: Full-viewport dark section with immediately visible `dHeroSettle`/`dHeroFade` typography, deferred interactive Canvas 2D torus-knot ribbon sculpture (`HeroSculptureLazy` / `HeroSculpture`, mobile `1.2x` DPR & `~30 fps` cadence), `[data-knock]` luminance knock-out, and split `HeroPauseButton` (`MotionProvider` pause/resume control).
 
 ### Selected Work (`#work`)
 - **Heading**: `Less talking.` / `More building.`
@@ -45,8 +45,9 @@ Fonts are self-hosted in `src/app/fonts/` (`.woff2` with bundled OFL licenses) a
 ### Case Study Pages (`/work/[slug]`, Shared Editorial Template)
 - **Visual System**: Extends Concept D tokens (`Ink`, `Ivory`, `Lime`, `Surface`) cleanly via scoped styles (`src/app/styles/concept-d-case-study.css`), paired with each project's card brand palette (`#1E3326` Kerala, `#ECEBE7` Practice, `#3337B4` Only Test Series, `#EE7D23` Only Education) with guaranteed WCAG contrast.
 - **Cross-Route Navbar Treatment**: On non-homepage routes (`.nav--case`), the top-left `ronit.` brand mark adopts an obsidian backdrop pill matching `.nav__bar` so it remains high-contrast across bright (`#ECEBE7`) and warm orange (`#EE7D23`) hero sections.
-- **Refined Horizontal Banner (`CaseStudyHero`)**: Asymmetric split typography/facts (`cs-title` at `clamp(38px, 6.2vw, 92px)`) sits cleanly above a compact side-by-side two-column device stage (`.cs-stage`: desktop preview `minmax(0, 1fr)` on the left, mobile preview `minmax(0, 0.28fr)` vertically centered beside it on the right at `>=700px`; desktop-only `--single` fallback when `mobile` is null; vertical stack on mobile `<=699px`).
+- **Refined Horizontal Banner (`CaseStudyHero`)**: Compact metadata header (`← BACK TO SELECTED WORK` beside subtle visible breadcrumb `Home / {study.title}` in `.cs-crumb__trail` matching JSON-LD `BreadcrumbList`) sits above asymmetric split typography/facts (`cs-title` at `clamp(38px, 6.2vw, 92px)`) and a compact side-by-side two-column device stage (`.cs-stage`: desktop preview `minmax(0, 1fr)` on the left, mobile preview `minmax(0, 0.28fr)` vertically centered beside it on the right at `>=700px`; desktop-only `--single` fallback when `mobile` is null; vertical stack on mobile `<=699px`).
 - **Editorial Section Flow**: Hero → `(01) Overview & Context` (ivory `#F3F3EC`) → `(02) Role & Capabilities` (ink `#101110`, transparently distinguishing portfolio attribution from publicly observable live capabilities) → `(03) Website Experience` (surface `#222420`, paired captures + sticky full-scroll architecture guide + Only Education 6-module screen grid) → Optional `(04) Outcomes` (omitted when unverified) → Lime Closing CTA (`Have a project like this in mind?`) → `Next Case Study` cycling published routes (`01 -> 02 -> 03 -> 04 -> 01`) + `SiteFooter`.
+- **Branded Icons & Social Previews (`src/app/` + `public/og/`)**: Concept D Ink/Ivory/Lime `r.` app icons (`icon.svg`, multi-frame `favicon.ico`, `apple-icon.png`) and five `1200×630` PNG social cards aligned to the homepage dark/lime canvas aesthetic and each case study's brand palette.
 
 ### About (`#about`, Ivory `#F3F3EC`)
 - **Label & Headline**: `(02) ABOUT` — `Curious by nature.` / `Creative by choice.` inside `.rail-head` with light/bold weight contrast.
@@ -77,10 +78,10 @@ Fonts are self-hosted in `src/app/fonts/` (`.woff2` with bundled OFL licenses) a
 
 ### Contact (`#contact`, Lime `#D2FA75`)
 - **Label & Headline**: `(06) CONTACT — LET'S TALK` — oversized display headline `LET'S MAKE / SOMETHING / GREAT.` on the left beside `#101110` direct contact rows (`ronit.khorjuvekar04@gmail.com`, `+91 98206 97345` WhatsApp).
-- **Enquiry Form (`ContactForm.tsx`)**: Underline-styled inputs (`Name`, `Email`, `Project type`, `Approximate budget`, `Project description`), accessible burgundy (`#8F1D18`) inline validation errors (`aria-invalid`, `aria-describedby`), focus movement to first invalid field, optional lazy Cloudflare Turnstile widget (`TurnstileWidget.tsx`), off-screen honeypot field, magnetic ink submit button (`Sending enquiry...` disabled lock), and high-contrast ink `role="status"` / `role="alert"` banners for `success`, `error`, `rate-limited`, and `unavailable` states preserving user input across failures.
+- **Enquiry Form (`ContactForm.tsx`)**: Underline-styled inputs (`Name`, `Email`, `Project type`, `Approximate budget`, `Project description`), accessible burgundy (`#8F1D18`) inline validation errors (`aria-invalid`, `aria-describedby`), focus movement to first invalid field, deferred interaction-triggered Cloudflare Turnstile widget (`TurnstileWidget.tsx` inside `role="group"` with `pagehide`/`pageshow` bf-cache cleanup), off-screen honeypot field, magnetic ink submit button (`Sending enquiry...` disabled lock), and high-contrast ink `role="status"` / `role="alert"` banners for `success`, `error`, `rate-limited`, and `unavailable` states preserving user input and retry `submissionId` across failures.
 
 ### Footer (`SiteFooter`)
-- **Dark Ground (`#101110`)**: Four-column grid (`Intro + Start a Project →`, `Index` links `#work`/`#about`/`#services`/`#contact`, confirmed `Contact` links + `Mumbai, India`, and non-link `Social — links pending` placeholders with zero `href="#"`), bar (`© 2026 Ronit Khorjuvekar`, `RONIT — Built different`, `Back to top ↑` via `BackToTopLink`), and `27.5vw` `ronit.` `.foot__mark` contained cleanly via `overflow: hidden`.
+- **Dark Ground (`#101110`)**: Four-column grid (`Intro + Start a Project →`, `Index` links `#work`/`#about`/`#services`/`#contact` with `prefetch={false}` on cross-route destinations, confirmed `Contact` links + `Mumbai, India`, and non-link `Social — links pending` placeholders with zero `href="#"`), bar (`© 2026 Ronit Khorjuvekar`, `RONIT — Built different`, `Back to top ↑` via `BackToTopLink`), and `27.5vw` `ronit.` `.foot__mark` (`#5F625B`, `>3.1:1` contrast) contained cleanly via `overflow: hidden`.
 
 ## 4. Responsive, Accessibility & Motion Summary
 

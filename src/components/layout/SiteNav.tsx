@@ -155,6 +155,7 @@ export function SiteNav() {
         <div className="wrap nav__in">
           <Link
             href={isHome ? '#top' : '/'}
+            prefetch={isHome ? undefined : false}
             className="brand"
             aria-label={isHome ? 'ronit — back to top' : 'ronit — homepage'}
           >
@@ -165,13 +166,18 @@ export function SiteNav() {
               <Link
                 key={l.id}
                 href={hrefFor(l.id)}
+                prefetch={isHome ? undefined : false}
                 className={`nav__link${active === l.id ? ' is-active' : ''}`}
               >
                 <span className="dot" aria-hidden="true" />
                 <Roll text={l.label} />
               </Link>
             ))}
-            <MagneticLink href={hrefFor('contact')} className="btn btn--lime nav__cta">
+            <MagneticLink
+              href={hrefFor('contact')}
+              prefetch={isHome ? undefined : false}
+              className="btn btn--lime nav__cta"
+            >
               Let&apos;s Talk{' '}
               <span className="arr" aria-hidden="true">
                 →
@@ -222,6 +228,7 @@ export function SiteNav() {
             <li key={l.id}>
               <Link
                 href={hrefFor(l.id)}
+                prefetch={isHome ? undefined : false}
                 className="menu__item"
                 onClick={() => setMenu(false)}
               >

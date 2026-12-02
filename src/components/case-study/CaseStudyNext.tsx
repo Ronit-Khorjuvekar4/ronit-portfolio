@@ -33,7 +33,7 @@ export function CaseStudyNext({ nextStudy }: { nextStudy: CaseStudyRecord | null
                 →
               </span>
             </Link>
-            <Link href="/#work" className="btn btn--ghost">
+            <Link href="/#work" prefetch={false} className="btn btn--ghost">
               All Projects
             </Link>
           </div>

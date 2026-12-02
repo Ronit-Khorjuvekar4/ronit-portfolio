@@ -50,6 +50,7 @@ export function ContactForm() {
   const [values, setValues] = useState<ContactFormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<ContactFormErrors>({});
   const [honeypot, setHoneypot] = useState('');
+  const [turnstileActivated, setTurnstileActivated] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusBanner, setStatusBanner] = useState<FormStatusBanner | null>(null);
@@ -116,6 +117,7 @@ export function ContactForm() {
     }
 
     if (hasTurnstileSiteKey && !turnstileToken) {
+      setTurnstileActivated(true);
       setErrors({});
       setStatusBanner({
         kind: 'error',
@@ -195,7 +197,10 @@ export function ContactForm() {
         errorBody?.code === 'UNAVAILABLE' ||
         errorBody?.code === 'DELIVERY_FAILED'
       ) {
-        submissionIdRef.current = '';
+        // Preserve original submissionId across ambiguous DELIVERY_FAILED retries so Resend Idempotency-Key deduplicates safely.
+        if (errorBody?.code === 'UNAVAILABLE') {
+          submissionIdRef.current = '';
+        }
         setStatusBanner({
           kind: 'unavailable',
           title: contactContent.form.unavailableTitle,
@@ -247,6 +252,12 @@ export function ContactForm() {
       noValidate
       aria-labelledby="form-h"
       aria-busy={isSubmitting}
+      onFocusCapture={() => {
+        if (!turnstileActivated) setTurnstileActivated(true);
+      }}
+      onPointerDownCapture={() => {
+        if (!turnstileActivated) setTurnstileActivated(true);
+      }}
       onSubmit={handleSubmit}
     >
       <h3 id="form-h" className="sr">
@@ -418,6 +429,8 @@ export function ContactForm() {
         ref={turnstileRef}
         siteKey={PUBLIC_TURNSTILE_SITE_KEY}
         action="contact_enquiry"
+        activated={turnstileActivated}
+        onActivate={() => setTurnstileActivated(true)}
         onTokenChange={handleTurnstileToken}
       />
 

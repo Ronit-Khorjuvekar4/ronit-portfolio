@@ -1,6 +1,6 @@
 'use client';
-// RONIT — Concept D · Lazy-loaded explicit Cloudflare Turnstile widget wrapper.
-// Only loads challenges.cloudflare.com when a public site key is configured and the form nears viewport or receives interaction.
+// RONIT — Concept D · Deferred explicit Cloudflare Turnstile widget wrapper.
+// Only loads challenges.cloudflare.com once activated (form focus/pointer/interaction) and cleans up on pagehide to keep bf-cache friendly.
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 
 const TURNSTILE_SCRIPT_SRC =
@@ -37,6 +37,8 @@ interface TurnstileWidgetProps {
   ref?: Ref<TurnstileWidgetHandle>;
   siteKey: string;
   action?: string;
+  activated?: boolean;
+  onActivate?: () => void;
   onTokenChange: (token: string) => void;
 }
 
@@ -105,15 +107,19 @@ export function TurnstileWidget({
   ref,
   siteKey,
   action = 'contact_enquiry',
+  activated = false,
+  onActivate,
   onTokenChange,
 }: TurnstileWidgetProps) {
-  const wrapperRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
   const onTokenChangeRef = useRef(onTokenChange);
 
-  const [shouldLoad, setShouldLoad] = useState(false);
+  const [manualLoad, setManualLoad] = useState(false);
+  const [mountNonce, setMountNonce] = useState(0);
   const [loadError, setLoadError] = useState<string | null>(null);
+
+  const shouldLoad = Boolean(siteKey) && (activated || manualLoad);
 
   useEffect(() => {
     onTokenChangeRef.current = onTokenChange;
@@ -132,28 +138,38 @@ export function TurnstileWidget({
     },
   }));
 
+  // Tear down any third-party Turnstile iframe on pagehide and re-render cleanly if restored from bf-cache.
   useEffect(() => {
-    if (!siteKey || shouldLoad) return;
+    if (!siteKey) return;
 
-    const target = wrapperRef.current;
-    if (!target || typeof IntersectionObserver === 'undefined') {
-      setShouldLoad(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setShouldLoad(true);
-          observer.disconnect();
+    const handlePageHide = () => {
+      onTokenChangeRef.current('');
+      if (widgetIdRef.current && window.turnstile) {
+        try {
+          window.turnstile.remove(widgetIdRef.current);
+        } catch {
+          // Ignore unmount errors during navigation.
         }
-      },
-      { rootMargin: '280px 0px' },
-    );
+        widgetIdRef.current = null;
+      }
+      if (slotRef.current) {
+        slotRef.current.innerHTML = '';
+      }
+    };
 
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [siteKey, shouldLoad]);
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setMountNonce((n) => n + 1);
+      }
+    };
+
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
+    return () => {
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
+    };
+  }, [siteKey]);
 
   useEffect(() => {
     if (!siteKey || !shouldLoad) return;
@@ -165,12 +181,9 @@ export function TurnstileWidget({
         if (cancelled || !slotRef.current) return;
         setLoadError(null);
 
-        // Avoid double rendering under React StrictMode remounts.
         slotRef.current.innerHTML = '';
         const sizeMode =
-          typeof window !== 'undefined' && window.innerWidth < 380
-            ? 'compact'
-            : 'flexible';
+          typeof window !== 'undefined' && window.innerWidth < 380 ? 'compact' : 'flexible';
 
         widgetIdRef.current = api.render(slotRef.current, {
           sitekey: siteKey,
@@ -212,19 +225,30 @@ export function TurnstileWidget({
         widgetIdRef.current = null;
       }
     };
-  }, [siteKey, shouldLoad, action]);
+  }, [siteKey, shouldLoad, action, mountNonce]);
 
   if (!siteKey) {
     return null;
   }
 
   return (
-    <div ref={wrapperRef} className="form__turnstile">
-      <div
-        ref={slotRef}
-        className="form__turnstile-slot"
-        aria-label="Human verification check"
-      />
+    <div className="form__turnstile" role="group" aria-label="Human verification check">
+      {shouldLoad ? (
+        <div ref={slotRef} className="form__turnstile-slot" />
+      ) : (
+        <div className="form__turnstile-slot">
+          <button
+            type="button"
+            className="form__turnstile-prompt"
+            onClick={() => {
+              setManualLoad(true);
+              onActivate?.();
+            }}
+          >
+            Click or focus any field to load human verification
+          </button>
+        </div>
+      )}
       {loadError ? (
         <p className="form__turnstile-err" role="alert">
           {loadError}

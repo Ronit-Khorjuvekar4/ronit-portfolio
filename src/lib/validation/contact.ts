@@ -2,6 +2,9 @@
 // Used by both the browser ContactForm and server POST /api/contact route handler.
 import { z } from 'zod';
 
+// Avoid dynamic Function('') JIT probes so strict CSP policies without 'unsafe-eval' stay clean.
+z.config({ jitless: true });
+
 export const PROJECT_TYPES = [
   'Custom Website Development',
   'E-commerce Development',

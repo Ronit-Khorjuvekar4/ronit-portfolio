@@ -77,6 +77,23 @@
   color: var(--cs-accent, var(--lime));
 }
 
+.cs-crumb__trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cs-crumb__trail a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--cs-fg, var(--ivory));
+  transition: opacity var(--dur-fast);
+}
+
+.cs-crumb__trail a:hover {
+  opacity: .75;
+}
+
 .cs-hero__grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -926,11 +943,27 @@
   }
 }
 
-/* ---------- Motion pause & Reduced Motion ---------- */
+/* ---------- Case study scroll reveal & Motion pause ---------- */
+[data-cs-reveal] {
+  opacity: 1;
+  transition: transform .6s var(--ease-out);
+}
+
+[data-cs-reveal][data-cs-state="waiting"] {
+  transform: translateY(18px);
+  transition: none;
+}
+
+[data-cs-reveal][data-cs-state="shown"] {
+  transform: translateY(0);
+}
+
 #d-root.is-paused .cs-btn,
 #d-root.is-paused .cs-btn .arr,
 #d-root.is-paused .cs-next__preview,
-#d-root.is-paused .cs-back {
+#d-root.is-paused .cs-back,
+#d-root.is-paused [data-cs-reveal] {
   transition-duration: .01ms !important;
   transition-delay: 0s !important;
+  transform: none !important;
 }

@@ -26,10 +26,15 @@ export function CaseStudyHero({ study, publishedTotal }: CaseStudyHeroProps) {
     <section className="cs-hero" style={heroVars} aria-labelledby="cs-hero-h">
       <div className="wrap">
         <div className="cs-crumb">
-          <Link href="/#work" className="cs-back">
+          <Link href="/#work" prefetch={false} className="cs-back">
             <span aria-hidden="true">←</span> Back to Selected Work
           </Link>
           <div className="cs-crumb__meta">
+            <nav className="cs-crumb__trail" aria-label="Breadcrumb">
+              <Link href="/" prefetch={false}>Home</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{study.title}</span>
+            </nav>
             <span>
               <b>{study.projectNumber}</b> / {String(publishedTotal).padStart(2, '0')} · Case Study
             </span>
@@ -59,7 +64,7 @@ export function CaseStudyHero({ study, publishedTotal }: CaseStudyHeroProps) {
                   </span>
                 </a>
               ) : null}
-              <MagneticLink href="/#contact" className="cs-btn cs-btn--outline">
+              <MagneticLink href="/#contact" prefetch={false} className="cs-btn cs-btn--outline">
                 Start a Project{' '}
                 <span className="arr" aria-hidden="true">
                   →
@@ -101,7 +106,7 @@ export function CaseStudyHero({ study, publishedTotal }: CaseStudyHeroProps) {
                   alt={screenshots.desktop.alt}
                   fill
                   priority
-                  sizes="(min-width: 1100px) 1000px, (min-width: 700px) 72vw, 94vw"
+                  sizes="(min-width: 1100px) 980px, (min-width: 700px) 68vw, 360px"
                 />
               </div>
             </div>
@@ -112,7 +117,7 @@ export function CaseStudyHero({ study, publishedTotal }: CaseStudyHeroProps) {
                   alt={screenshots.mobile.alt}
                   width={screenshots.mobile.width}
                   height={screenshots.mobile.height}
-                  sizes="(min-width: 1100px) 280px, (min-width: 700px) 24vw, 240px"
+                  sizes="(min-width: 1100px) 272px, (min-width: 700px) 22vw, 190px"
                 />
               </div>
             ) : null}

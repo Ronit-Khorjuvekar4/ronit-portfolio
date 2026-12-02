@@ -2,9 +2,10 @@
 
 All Concept D editorial copy and structured items are centralized in typed files under `src/content/`. No invented statistics, unconfirmed claims, client testimonials, or `href="#"` placeholders are used.
 
-## 1. Profile & About Content (`src/content/profile.ts`)
+## 1. Profile, Site Identity & About Content (`src/content/profile.ts`, `src/content/site.ts`)
 
 - **Identity**: `Ronit Khorjuvekar` — `Creative Full-Stack Developer` (`Mumbai`)
+- **Site SEO Defaults (`src/content/site.ts`)**: `defaultTitle` = `Ronit Khorjuvekar | Freelance Full-Stack Web Developer`, `titleTemplate` = `%s | Ronit Khorjuvekar`, `locale` = `en_IN`, `language` = `en`, `locationLabel` = `Mumbai, India`, and empty `verifiedSocialUrls` (`[]`) until verified links are confirmed.
 - **Experience**: `4+` Years of software development experience (`Years of software / development`)
 - **Portrait Config (`profile.portrait`)**:
   - Currently `src: null` (renders the Concept D `4:5` placeholder with four `.cm` corner crop marks).
@@ -43,7 +44,7 @@ Services are written in clear client-facing copy without guaranteeing commercial
 
 - **`Yes It's Pawsible` Pending Copy**: `"Website for a pet-services brand. URL and real screenshots are pending confirmation."` (`scroll: null`, `mobile: null`, `liveUrl: null`).
 
-## 4. Screenshot Assets (`public/work/`)
+## 4. Screenshot & Open Graph Assets (`public/work/`, `public/og/`)
 
 All 18 WebP captures in `public/work/`:
 
@@ -53,6 +54,9 @@ All 18 WebP captures in `public/work/`:
 | **02 Practice Architects** | `practice-desktop.webp`, `practice-mobile.webp`, `practice-scroll.webp` | `1920x1200`, `780x1688`, `1600x4000` | Hero banner + Experience gallery + Homepage card |
 | **03 Only Test Series** | `ots-desktop.webp`, `ots-mobile.webp`, `ots-scroll.webp` | `1920x1200`, `780x1688`, `1600x4000` | Hero banner + Experience gallery + Homepage card |
 | **04 Only Education** | `oe-desktop.webp`, `oe-mobile.webp`, `oe-scroll.webp`, `oe-screen-1..6.webp` | `1920x1200`, `780x1688`, `1600x4000`, `1280x800` | Recaptured header logo + Experience + 6-section module grid |
+
+Open Graph social cards (`public/og/*.png`, `1200×630` PNG):
+- `home.png`, `the-kerala-table.png`, `practice-architects.png`, `only-test-series.png`, `only-education.png` (advertised via `og:image` / `twitter:image` only when a verified HTTPS `SITE_URL` is configured).
 
 ## 5. Process (`#process`, `src/content/process.ts`) & Contact (`#contact`, `src/content/contact.ts`)
 
@@ -65,7 +69,7 @@ All 18 WebP captures in `public/work/`:
   - Email: `ronit.khorjuvekar04@gmail.com` (`mailto:ronit.khorjuvekar04@gmail.com`)
   - WhatsApp: `+91 98206 97345` (`https://wa.me/919820697345`)
   - Location: `Mumbai, India`
-- **Contact Enquiry Pipeline (`POST /api/contact`)**: Validates `name`, `email`, optional `type` (from `PROJECT_TYPES`), optional `budget`, and `desc` (`10–2000` normalized chars) with shared Zod v4 rules (`src/lib/validation/contact.ts`). Dispatches JSON over `fetch` to `POST /api/contact` protected by an off-screen `website` honeypot, Cloudflare Turnstile (`TurnstileWidget.tsx` + `siteverify`), Upstash Redis sliding-window rate limiting, and owner-only Resend delivery (`New Portfolio Enquiry — [Project Type]`). Preserves user inputs on all failures (`400`, `429`, `503`), clears fields only on accepted submission (`200`), and never uses client storage or visitor auto-replies.
+- **Contact Enquiry Pipeline (`POST /api/contact`)**: Validates `name`, `email`, optional `type` (from `PROJECT_TYPES`), optional `budget`, and `desc` (`10–2000` normalized chars) with shared jitless Zod v4 rules (`src/lib/validation/contact.ts`). Dispatches JSON over `fetch` to `POST /api/contact` protected by `TRUSTED_PROXY_PLATFORM` IP verification, off-screen `website` honeypot, deferred Cloudflare Turnstile (`TurnstileWidget.tsx` + `siteverify`), Upstash Redis per-IP + global sliding-window rate limiting + atomic 3-state Lua submission lock (`pending`/`ambiguous`/`delivered`), and owner-only Resend delivery (`New Portfolio Enquiry — [Project Type]`). Preserves user inputs on all failures (`400`, `429`, `503`), clears fields only on accepted submission (`200`), and never uses client storage or visitor auto-replies.
 - **Footer Social Links**: Rendered as non-link `[LinkedIn]`, `[GitHub]`, `[Instagram]` spans under `Social — links pending` until verified URLs are provided.
 
 ## 6. Case Study Content Verification Checklist & Pending Items
@@ -76,4 +80,4 @@ Publicly observable functionality is verified directly on live routes (`https://
 2. **Verified Outcomes & Client Testimonials (`verifiedOutcomes`)**: Quantitative results (traffic, conversions, revenue, Lighthouse scores) and client quotes are intentionally omitted until verified evidence is provided.
 3. **Yes It's Pawsible (`05`) Assets & Publication (`published: false`)**: Live URL, desktop/mobile/scroll screenshots, confirmed brand palette, and verified scope before enabling `/work/yes-its-pawsible`.
 4. **About Section Portrait (`profile.portrait.src`)**: High-resolution `4:5` natural-light photograph still pending from owner (`portrait.src` remains `null` using approved `.portrait__frame` placeholder).
-5. **Post-V2 Technical Integrations**: Verified social URLs (`LinkedIn`, `GitHub`, `Instagram`), provisioning live Resend / Cloudflare Turnstile / Upstash Redis environment credentials per `docs/CONTACT-SETUP.md`, and Task 10 comprehensive SEO / canonical / Open Graph image generation.
+5. **Domain Launch & Verified Social URLs**: Verified social URLs (`LinkedIn`, `GitHub`, `Instagram`) for Footer and Schema.org `Person.sameAs`, plus final production HTTPS domain confirmation (`SITE_URL` & `SITE_INDEXABLE="true"`) per `docs/SEO-SETUP.md` and `docs/LAUNCH-CHECKLIST.md`. (Live Resend sandbox delivery, Cloudflare Turnstile, and Upstash Redis `.env.local` verified in Task 09B; production custom sender domain verification and proxy config remain part of production launch.)

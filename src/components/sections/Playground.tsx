@@ -1,6 +1,12 @@
-// RONIT — Concept D · Creative Playground section (#lab, server component hosting interactive canvas experiments).
-import { GeometryLab } from '@/components/playground/GeometryLab';
-import { KineticType } from '@/components/playground/KineticType';
+// RONIT — Concept D · Creative Playground section (#lab, server component hosting code-split SSR canvas islands).
+import dynamic from 'next/dynamic';
+
+const GeometryLab = dynamic(() =>
+  import('@/components/playground/GeometryLab').then((m) => m.GeometryLab),
+);
+const KineticType = dynamic(() =>
+  import('@/components/playground/KineticType').then((m) => m.KineticType),
+);
 
 export function Playground() {
   return (

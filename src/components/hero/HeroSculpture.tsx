@@ -22,6 +22,7 @@ export function HeroSculpture({ form = HERO_FORM }: { form?: RibbonForm }) {
   const pointer = useRef<Pointer | null>(null);
   const rot = useRef(createRotation(0.42, 0.5));
   const buf = useRef<RibbonBuffers>({});
+  const knockCacheRef = useRef<{ width: number; height: number; rects: ReturnType<typeof knockRectsFor> } | null>(null);
   const { paused } = useMotion();
 
   useEffect(() => {
@@ -33,9 +34,23 @@ export function HeroSculpture({ form = HERO_FORM }: { form?: RibbonForm }) {
     const leave = () => {
       pointer.current = null;
     };
+    const invalidateKnock = () => {
+      knockCacheRef.current = null;
+    };
     section.addEventListener('pointermove', move);
     section.addEventListener('pointerleave', leave);
+    const ro =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(invalidateKnock) : null;
+    ro?.observe(section);
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled) invalidateKnock();
+    });
+    const settleTimer = window.setTimeout(invalidateKnock, 480);
     return () => {
+      cancelled = true;
+      window.clearTimeout(settleTimer);
+      ro?.disconnect();
       section.removeEventListener('pointermove', move);
       section.removeEventListener('pointerleave', leave);
     };
@@ -47,6 +62,10 @@ export function HeroSculpture({ form = HERO_FORM }: { form?: RibbonForm }) {
       const small = window.innerWidth < 700;
       const [p, q] = FORMS[form];
       const P = { ...PRESETS.hero, ...(small ? PRESETS.heroSmall : {}), p, q };
+      if (small && running) {
+        // Keep angular rotation velocity aligned with 60fps when drawing at ~30fps on compact viewports.
+        rot.current.spin += 0.0024;
+      }
       const section = canvas.current?.closest('section');
       drawRibbon(
         canvas.current,
@@ -56,26 +75,22 @@ export function HeroSculpture({ form = HERO_FORM }: { form?: RibbonForm }) {
         running,
         t,
         buf.current,
-        section ? (rect) => knockRectsFor(section, rect) : undefined,
+        section
+          ? (rect) => {
+              const cached = knockCacheRef.current;
+              if (cached && cached.width === rect.width && cached.height === rect.height) {
+                return cached.rects;
+              }
+              const rects = knockRectsFor(section, rect);
+              knockCacheRef.current = { width: rect.width, height: rect.height, rects };
+              return rects;
+            }
+          : undefined,
       );
     },
     !paused,
+    { minFrameMs: () => (window.innerWidth < 700 ? 32 : 0) },
   );
 
   return <canvas ref={canvas} className="hero__sculpt" aria-hidden="true" />;
-}
-
-/** The hero's figure note pause/resume control (WCAG 2.2.2). */
-export function HeroPauseButton() {
-  const { paused, setPaused } = useMotion();
-  return (
-    <button
-      type="button"
-      className="pause"
-      aria-pressed={paused}
-      onClick={() => setPaused(!paused)}
-    >
-      {paused ? 'Resume motion' : 'Pause motion'}
-    </button>
-  );
 }
