@@ -89,7 +89,7 @@ src/
 │   └── page.tsx                 # Skip link, SiteNav, Hero, SelectedWork, About, Services, Playground, Process, Contact, SiteFooter
 ├── components/
 │   ├── case-study/              # CaseStudyHero, Overview, Capabilities, Experience, Outcomes, CTA, Next, Motion
-│   ├── contact/                 # ContactForm, TurnstileWidget & FormField
+│   ├── contact/                 # ContactForm, TurnstileWidget, FormField & honeypot helper
 │   ├── hero/                    # Hero (server), HeroSculptureLazy, HeroSculpture + HeroPauseButton
 │   ├── layout/                  # SiteNav (pathname-aware), SiteFooter, BackToTopLink
 │   ├── playground/              # GeometryLab, KineticType & ExperimentControls (Canvas 2D)
@@ -110,7 +110,7 @@ src/
 ├── lib/
 │   ├── seo/                     # `config.ts`, `metadata.ts`, and `structured-data.ts` JSON-LD builders
 │   ├── server/                  # `server-only` contact handler, Resend email, Turnstile, Upstash rate limiter & env config
-│   ├── validation/contact.ts    # Shared Zod v4 validation schema, payload limits & API contract types
+│   ├── validation/              # `contact-constants.ts` (zero-dep types/limits) + `contact.ts` (jitless Zod v4 schema)
 │   ├── canvas.ts                # DPR-capped canvas prep & viewport culling
 │   ├── motion.tsx               # useReducedMotion, MotionProvider, useAnimationLoop
 │   ├── particles.ts             # Kinetic Type Canvas 2D particle engine

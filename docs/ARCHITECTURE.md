@@ -45,7 +45,7 @@ src/
 │   └── page.tsx                 # SiteNav, Hero, SelectedWork, About, Services, Playground, Process, Contact, SiteFooter + JSON-LD
 ├── components/
 │   ├── case-study/              # CaseStudyHero, Overview, Capabilities, Experience, Outcomes, CTA, Next, Motion
-│   ├── contact/                 # ContactForm (Client), TurnstileWidget (Client), FormField
+│   ├── contact/                 # ContactForm (Client), TurnstileWidget (Client), FormField, honeypot helper
 │   ├── hero/                    # Hero (Server), HeroSculptureLazy, HeroSculpture, HeroPauseButton
 │   ├── layout/                  # SiteNav (Client, pathname-aware), SiteFooter (Server), BackToTopLink (Client)
 │   ├── playground/              # GeometryLab, KineticType, ExperimentControls (Client)

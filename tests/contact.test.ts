@@ -1,6 +1,12 @@
 // RONIT — Concept D · Automated unit & integration tests for Contact validation, proxy IP security, email idempotency, lock ownership, Turnstile, rate limiting, and POST /api/contact.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
+import {
+  isBrowserAutofilled,
+  resolveSafeHoneypotValue,
+} from '@/components/contact/honeypot';
 import { handleContactSubmission } from '@/lib/server/contact-handler';
 import { sendEnquiryNotification } from '@/lib/server/email';
 import {
@@ -918,4 +924,66 @@ test('Email idempotency handles concurrent duplicates, definitive rejections, am
   assert.ok(!combinedLogs.includes('aarav@example.com'), 'Logs must never expose visitor email');
   assert.ok(!combinedLogs.includes('Aarav Mehta'), 'Logs must never expose visitor name');
   assert.ok(!combinedLogs.includes('re_test_mock_key_value'), 'Logs must never expose Resend key');
+});
+
+test('ContactForm honeypot prevents browser autofill false positives while preserving bot rejection', async () => {
+  const formSource = fs.readFileSync(
+    path.join(process.cwd(), 'src', 'components', 'contact', 'ContactForm.tsx'),
+    'utf8',
+  );
+
+  assert.equal(
+    /id="f-website"|name="website"/.test(formSource),
+    false,
+    'Honeypot DOM input must avoid autofill-magnet id/name="website" attributes',
+  );
+  assert.match(formSource, /name="hp_guard"/);
+  assert.match(formSource, /autoComplete="one-time-code"/);
+  assert.match(formSource, /inert=\{true\}/);
+
+  // Native browser :autofill on the hidden control clears cleanly so valid human submits succeed
+  const autofilledControl = {
+    value: 'https://personal-site.example',
+    matches: (sel: string) => sel === ':autofill' || sel === ':-webkit-autofill',
+  };
+  assert.equal(isBrowserAutofilled(autofilledControl), true);
+  assert.equal(
+    resolveSafeHoneypotValue(autofilledControl, 'https://personal-site.example'),
+    '',
+  );
+
+  // Programmatic bot DOM fill (without native :autofill) still forwards payload & triggers server 400
+  const botFilledControl = {
+    value: 'https://spam-bot.invalid',
+    matches: () => false,
+  };
+  const outgoingWebsite = resolveSafeHoneypotValue(botFilledControl, '');
+  assert.equal(outgoingWebsite, 'https://spam-bot.invalid');
+
+  let turnstileCalled = 0;
+  let resendCalled = 0;
+  const botBlocked = await handleContactSubmission(
+    makeJsonRequest(makeValidPayload({ website: outgoingWebsite })),
+    {
+      env: makeLiveEnv(),
+      rateLimitStore: makeMemoryRateLimitStore(),
+      verifyTurnstile: async () => {
+        turnstileCalled += 1;
+        return { ok: true };
+      },
+      resendClient: {
+        emails: {
+          async send() {
+            resendCalled += 1;
+            return { data: { id: 'should_not_send' }, error: null };
+          },
+        },
+      },
+    },
+  );
+  assert.equal(botBlocked.status, 400);
+  const botJson = (await botBlocked.json()) as { code: string; message: string };
+  assert.equal(botJson.code, 'VALIDATION_ERROR');
+  assert.equal(turnstileCalled, 0);
+  assert.equal(resendCalled, 0);
 });

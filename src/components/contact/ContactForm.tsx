@@ -4,6 +4,10 @@
 import dynamic from 'next/dynamic';
 import { useCallback, useRef, useState, type FormEvent } from 'react';
 import { FormField } from '@/components/contact/FormField';
+import {
+  isBrowserAutofilled,
+  resolveSafeHoneypotValue,
+} from '@/components/contact/honeypot';
 import type { TurnstileWidgetHandle } from '@/components/contact/TurnstileWidget';
 import {
   CONTACT_LIMITS,
@@ -55,10 +59,15 @@ let cachedValidateFn: ValidateContactFn | null = null;
 function loadValidator(): Promise<ValidateContactFn> {
   if (cachedValidateFn) return Promise.resolve(cachedValidateFn);
   if (!validatePromise) {
-    validatePromise = import('@/lib/validation/contact').then((m) => {
-      cachedValidateFn = m.validateContactForm;
-      return m.validateContactForm;
-    });
+    validatePromise = import('@/lib/validation/contact')
+      .then((m) => {
+        cachedValidateFn = m.validateContactForm;
+        return m.validateContactForm;
+      })
+      .catch((err) => {
+        validatePromise = null;
+        throw err;
+      });
   }
   return validatePromise;
 }
@@ -84,6 +93,7 @@ export function ContactForm() {
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
   const submitRef = useMagnetic<HTMLButtonElement>();
+  const honeypotRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const typeRef = useRef<HTMLSelectElement>(null);
@@ -147,7 +157,17 @@ export function ContactForm() {
       return;
     }
 
-    const validateFn = cachedValidateFn ?? (await loadValidator());
+    let validateFn: ValidateContactFn;
+    try {
+      validateFn = cachedValidateFn ?? (await loadValidator());
+    } catch {
+      setStatusBanner({
+        kind: 'error',
+        title: contactContent.form.errorTitle,
+        message: contactContent.form.networkErrorMessage,
+      });
+      return;
+    }
     if (submittingLockRef.current || isSubmitting) {
       return;
     }
@@ -192,7 +212,7 @@ export function ContactForm() {
           budget: values.budget,
           desc: values.desc,
           turnstileToken,
-          website: honeypot,
+          website: resolveSafeHoneypotValue(honeypotRef.current, honeypot),
           submissionId: submissionIdRef.current,
         }),
       });
@@ -204,6 +224,7 @@ export function ContactForm() {
         setValues(INITIAL_VALUES);
         setErrors({});
         setHoneypot('');
+        if (honeypotRef.current) honeypotRef.current.value = '';
         setTurnstileToken('');
         submissionIdRef.current = '';
         turnstileRef.current?.reset();
@@ -350,16 +371,30 @@ export function ContactForm() {
         ) : null}
       </div>
 
-      <div className="fld--hp" aria-hidden="true">
-        <label htmlFor="f-website">Leave this field empty</label>
+      <div className="fld--hp" aria-hidden="true" inert={true}>
+        <label htmlFor="f-hp-guard">Do not fill this control field</label>
         <input
-          id="f-website"
-          name="website"
+          ref={honeypotRef}
+          id="f-hp-guard"
+          name="hp_guard"
           type="text"
           tabIndex={-1}
-          autoComplete="off"
+          autoComplete="one-time-code"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          data-lpignore="true"
+          data-1p-ignore="true"
+          data-bwignore="true"
+          data-form-type="other"
           value={honeypot}
-          onChange={(e) => setHoneypot(e.target.value)}
+          onChange={(e) => {
+            if (isBrowserAutofilled(e.currentTarget)) {
+              if (honeypot) setHoneypot('');
+              return;
+            }
+            setHoneypot(e.target.value);
+          }}
         />
       </div>
 
