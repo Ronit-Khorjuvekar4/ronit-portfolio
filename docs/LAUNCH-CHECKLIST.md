@@ -11,8 +11,8 @@ This checklist tracks everything **verified in local pre-production QA** versus 
 - [x] **Production SSG Build**: `npm run build` completes cleanly with `/` (`○ Static`), all 4 published `/work/[slug]` pages (`● SSG`), `/sitemap.xml`, `/robots.txt`, `/api/contact` (`ƒ`), and `/work/yes-its-pawsible` returning HTTP `404`.
 - [x] **Security Headers & Bundle Hygiene**: Verified `nosniff`, `DENY`, `strict-origin-when-cross-origin`, `Permissions-Policy`, `COOP`, enforced structural CSP, `X-Robots-Tag: noindex` in Config A / preview mode & permanently on `/api/contact`, and `0` server secret strings in `.next/static/chunks/*.js`.
 - [x] **Cross-Browser & Responsive Matrix**: Passed headless Playwright QA across **Chromium**, **Firefox**, and **WebKit**, `10` viewports (`1920×1080` down to `320×640` + `1440×600`) with `0 px` horizontal overflow, reduced-motion pause sync, no-JS fallback, keyboard `Escape` mobile-menu focus restore, and form validation.
-- [x] **Lighthouse Benchmarks (`Config B` Local `next start`, 3-Run Medians)**: `100 / 100 / 100 / 100` across all 5 desktop routes; `100` Accessibility, `100` Best Practices, `100` SEO, and `0` CLS across all 10 desktop & mobile targets.
-- [x] **Fail-Closed SEO & Contact Protections**: Verified Config A (`noindex`, empty sitemap), Config B (`canonical`, OG cards, JSON-LD), `VERCEL_ENV=preview` safety override, `TRUSTED_PROXY_PLATFORM` spoofing protection, global + IP quotas, and atomic Resend lock state machine (`pending` / `ambiguous` / `delivered`).
+- [x] **Lighthouse Benchmarks (`Config B` Local `next start`, 3-Run Medians — Task 11B Final)**: `100 / 100 / 100 / 100` across all 5 desktop routes; **`92–93`** Mobile Performance across all 5 routes (`92` Homepage [`-15.6%` JS], `92` Kerala, `93` Practice Architects, `93` Only Test Series, `92` Only Education), with **`100`** Accessibility, **`100`** Best Practices, **`100`** SEO, and **`0`** CLS across all 10 targets.
+- [x] **Fail-Closed SEO & Contact Protections**: Verified Config A (`noindex`, empty sitemap), Config B (`canonical`, OG cards, JSON-LD), `VERCEL_ENV=preview` safety override, `TRUSTED_PROXY_PLATFORM` spoofing protection, global + IP quotas, and atomic Resend `86400 s` (`24 h`) lock state machine (`pending` / `ambiguous` / `delivered`).
 
 ---
 
@@ -51,7 +51,18 @@ This checklist tracks everything **verified in local pre-production QA** versus 
 
 ---
 
-## 4. Post-Deploy Smoke Checks (Immediately After Live Deploy)
+## 4. Pre-Launch Manual Contact & Device Verification Guide
+
+Run this manual check once approved to test with a real email inbox (zero automated test emails were sent during Task 11 / 11B):
+
+1. **Local Pre-Deploy Live Check (Optional)**: If running `npm run start` (`NODE_ENV=production`) locally against `.env.local`, ensure `TRUSTED_PROXY_PLATFORM="reverse-proxy"` (or `"vercel"` on Vercel preview/production) is configured alongside a test origin allowlisted in `CONTACT_ALLOWED_ORIGINS` and Turnstile hostname allowlist; otherwise `POST /api/contact` fails closed (`503`) by design.
+2. **Client Validation Check**: Submit `#contact` empty -> confirm field-level `aria-invalid="true"` errors appear without firing `/api/contact`, and activating any field loads Turnstile without shifting the Submit button (`.form__turnstile-slot` stays `65 px` minimum height).
+3. **Single Live Delivery Verification**: Fill realistic fields, complete Cloudflare Turnstile, click `Send Enquiry`, and verify:
+   - HTTP `200` status banner displays with sender name while clearing form inputs.
+   - Exactly one notification arrives at `CONTACT_TO_EMAIL` with matching `Reply-To` header and green SPF/DKIM/DMARC authentication.
+   - Repeated identical rapid submits trigger HTTP `409` (`DUPLICATE_SUBMISSION`) cleanly.
+
+## 5. Post-Deploy Smoke Checks (Immediately After Live Deploy)
 
 - [ ] Confirm `curl -I https://<domain>/` returns HTTP `200`, security headers (`X-Frame-Options: DENY`, `nosniff`, CSP, `Strict-Transport-Security`), and **no** `X-Robots-Tag: noindex`.
 - [ ] Confirm `https://<domain>/robots.txt` advertises `Sitemap: https://<domain>/sitemap.xml` and `https://<domain>/sitemap.xml` contains all `5` canonical URLs.

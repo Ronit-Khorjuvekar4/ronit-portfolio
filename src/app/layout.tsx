@@ -36,7 +36,6 @@ const plexMono = localFont({
     },
   ],
   display: 'swap',
-  preload: false,
   variable: '--font-ibm-plex-mono',
 });
 

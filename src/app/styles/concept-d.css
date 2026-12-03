@@ -2171,11 +2171,10 @@ body {
   }
 }
 
-/* Defer off-screen below-the-fold layout/paint work (never applied to sticky #work stack). */
+/* Defer off-screen dark sections below the fold without touching sticky #work or light-surface .contact contrast sampling. */
 @supports (content-visibility: auto) {
   .lab,
   .proc,
-  .contact,
   .foot {
     content-visibility: auto;
     contain-intrinsic-size: auto 720px;

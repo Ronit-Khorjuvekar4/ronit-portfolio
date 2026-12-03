@@ -26,7 +26,9 @@ src/
 │   ├── fonts/                   # Self-hosted .woff2 fonts + OFL licenses
 │   ├── styles/
 │   │   ├── concept-d.css        # Complete Concept D nav, hero, about, services, lab, process, contact & footer rules
+│   │   ├── work-layer.css       # `@layer components` wrapper loaded by `SelectedWork` (`concept-d-work.css`)
 │   │   ├── concept-d-work.css   # Selected Work sticky stack, rail & card themes
+│   │   ├── case-study-layer.css # `@layer components` wrapper loaded by `/work/[slug]` (`concept-d-case-study.css`)
 │   │   └── concept-d-case-study.css # Scoped Concept D /work/[slug] & 404 case study layout styles
 │   ├── work/
 │   │   └── [slug]/
@@ -75,7 +77,8 @@ src/
 │   │   ├── request-guard.ts     # JSON Content-Type, 16 KB byte limit, Origin check & non-PII structured logging (`server-only`)
 │   │   └── turnstile.ts         # Cloudflare Turnstile siteverify verifier (`server-only`)
 │   ├── validation/
-│   │   └── contact.ts           # Shared Zod v4 schema, bounds, API contract types & client/server error extractor
+│   │   ├── contact-constants.ts # Zero-dependency project type options, payload limits & shared TypeScript types
+│   │   └── contact.ts           # Shared Zod v4 schema (`jitless: true`), strict object rules & error extractor
 │   ├── canvas.ts                # DPR-capped canvas helper & viewport culling
 │   ├── motion.tsx               # MotionProvider, useReducedMotion, useAnimationLoop (stopWhenPaused)
 │   ├── particles.ts             # KineticType ParticleText offscreen sampler & physics engine
