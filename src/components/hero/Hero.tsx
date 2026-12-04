@@ -20,7 +20,7 @@ export function Hero() {
               Mumbai, India · <IstClock /> IST
             </span>
             <span>
-              <span className="on">●</span> Available for freelance projects
+              <span className="on">●</span> Open to professional opportunities
             </span>
           </div>
         </div>
@@ -49,8 +49,7 @@ export function Hero() {
         <div className="hero__foot">
           <p className="hero__lead">
             Creative full-stack developer building distinctive websites,
-            powerful web applications and intelligent automations for ambitious
-            businesses.
+            full-stack web applications and intelligent software experiences.
           </p>
           <div className="hero__ctas">
             <MagneticLink href="#work" className="btn btn--lime">
@@ -60,7 +59,7 @@ export function Hero() {
               </span>
             </MagneticLink>
             <MagneticLink href="#contact" className="btn btn--ghost">
-              Start a Project
+              Get in Touch
             </MagneticLink>
           </div>
         </div>

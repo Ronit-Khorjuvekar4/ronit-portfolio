@@ -65,7 +65,7 @@ export function CaseStudyHero({ study, publishedTotal }: CaseStudyHeroProps) {
                 </a>
               ) : null}
               <MagneticLink href="/#contact" prefetch={false} className="cs-btn cs-btn--outline">
-                Start a Project{' '}
+                Let&apos;s Connect{' '}
                 <span className="arr" aria-hidden="true">
                   →
                 </span>

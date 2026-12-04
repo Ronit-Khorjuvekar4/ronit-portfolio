@@ -30,15 +30,15 @@ export function SiteFooter({ homePrefix = '' }: SiteFooterProps) {
               className="link"
               style={{ width: 'fit-content' }}
             >
-              Start a Project →
+              Let&apos;s Connect →
             </Link>
           </div>
           <nav className="foot__col" aria-label="Footer">
             <h3 className="label">Index</h3>
             <Link href={hrefFor('#work')} prefetch={crossRoutePrefetch}>Work</Link>
             <Link href={hrefFor('#about')} prefetch={crossRoutePrefetch}>About</Link>
-            <Link href={hrefFor('#services')} prefetch={crossRoutePrefetch}>Services</Link>
-            <Link href={hrefFor('#contact')} prefetch={crossRoutePrefetch}>Let&apos;s Talk</Link>
+            <Link href={hrefFor('#services')} prefetch={crossRoutePrefetch}>Expertise</Link>
+            <Link href={hrefFor('#contact')} prefetch={crossRoutePrefetch}>Let&apos;s Connect</Link>
           </nav>
           <div className="foot__col">
             <h3 className="label">Contact</h3>

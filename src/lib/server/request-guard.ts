@@ -87,7 +87,7 @@ export interface SafeContactLogDetails {
   code?: string;
   mode?: string;
   ipHashPrefix?: string;
-  projectType?: string;
+  topic?: string;
   detail?: string;
 }
 

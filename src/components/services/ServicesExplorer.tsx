@@ -177,7 +177,7 @@ export function ServicesExplorer() {
   return (
     <div ref={box} className="svc__body" data-svc-box>
       <canvas ref={canvas} className="svc__map" aria-hidden="true" data-svc-canvas />
-      <div className="svc__list" role="group" aria-label="Services">
+      <div className="svc__list" role="group" aria-label="Expertise">
         {services.map((service, index) => {
           const isSelected = index === sel;
           return (
@@ -200,7 +200,7 @@ export function ServicesExplorer() {
               <span className="srow__t">{service.title}</span>
               <span className="srow__d">{service.desc}</span>
               <span className="label srow__tools">
-                Typical tools: {service.tools.map((k) => tools[k].name).join(' · ')}
+                Core stack: {service.tools.map((k) => tools[k].name).join(' · ')}
               </span>
             </button>
           );

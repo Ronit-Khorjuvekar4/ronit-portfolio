@@ -16,10 +16,10 @@ import { MagneticLink } from '@/components/ui/MagneticLink';
 const LINKS = [
   { id: 'work', label: 'Work' },
   { id: 'about', label: 'About' },
-  { id: 'services', label: 'Services' },
+  { id: 'services', label: 'Expertise' },
 ] as const;
 
-const MENU = [...LINKS, { id: 'contact', label: "Let's Talk" }] as const;
+const MENU = [...LINKS, { id: 'contact', label: "Let's Connect" }] as const;
 const OBSERVED = ['top', 'work', 'about', 'services', 'lab', 'contact'];
 
 function Roll({ text }: { text: string }) {
@@ -178,7 +178,7 @@ export function SiteNav() {
               prefetch={isHome ? undefined : false}
               className="btn btn--lime nav__cta"
             >
-              Let&apos;s Talk{' '}
+              Let&apos;s Connect{' '}
               <span className="arr" aria-hidden="true">
                 →
               </span>
@@ -239,7 +239,7 @@ export function SiteNav() {
           ))}
         </ul>
         <div className="menu__foot">
-          <span className="label subtle">Start a project</span>
+          <span className="label subtle">Get in touch</span>
           <a href="mailto:ronit.khorjuvekar04@gmail.com">
             ronit.khorjuvekar04@gmail.com
           </a>

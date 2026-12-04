@@ -34,9 +34,9 @@ export function SelectedWork() {
       </div>
       <div className="wrap">
         <div className="work__cta">
-          <p>Have a project like these in mind?</p>
+          <p>Curious how something was built or want to connect?</p>
           <MagneticLink href="#contact" className="btn btn--lime">
-            Start a Project{' '}
+            Let&apos;s Connect{' '}
             <span className="arr" aria-hidden="true">
               →
             </span>

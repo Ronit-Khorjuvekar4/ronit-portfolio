@@ -8,10 +8,10 @@ import {
   resolveSafeHoneypotValue,
 } from '@/components/contact/honeypot';
 import { handleContactSubmission } from '@/lib/server/contact-handler';
-import { sendEnquiryNotification } from '@/lib/server/email';
+import { sendContactNotification } from '@/lib/server/email';
 import {
   escapeHtml,
-  formatEnquiryEmail,
+  formatContactEmail,
   stripCrlf,
 } from '@/lib/server/email-utils';
 import { resolveContactConfig, type ContactEnvSource } from '@/lib/server/env';
@@ -34,9 +34,8 @@ function makeValidPayload(overrides: Record<string, unknown> = {}) {
   return {
     name: 'Aarav Mehta',
     email: 'aarav@example.com',
-    type: 'Custom Website Development',
-    budget: '$3k - $5k',
-    desc: 'We need a fast Next.js portfolio redesign focused on conversions.',
+    topic: 'Technical Discussion',
+    message: 'Curious about how the Canvas 2D hero ribbon performs across mobile viewports.',
     turnstileToken: 'test-turnstile-token-value',
     website: '',
     submissionId: 'sub_test123456',
@@ -49,7 +48,7 @@ function makeLiveEnv(overrides: ContactEnvSource = {}): ContactEnvSource {
     CONTACT_FORM_ENABLED: 'true',
     TRUSTED_PROXY_PLATFORM: 'vercel',
     RESEND_API_KEY: 're_test_mock_key_value',
-    CONTACT_FROM_EMAIL: 'Portfolio Enquiry <enquiry@ronit.dev>',
+    CONTACT_FROM_EMAIL: 'Portfolio Contact <contact@ronit.dev>',
     CONTACT_TO_EMAIL: 'ronit.khorjuvekar04@gmail.com',
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
     TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
@@ -175,33 +174,30 @@ test('Zod validation accepts valid trimmed data and normalizes line breaks', () 
     makeValidPayload({
       name: '  Maya Kapoor  ',
       email: '  maya@studio.in  ',
-      type: '',
-      budget: '  Flexible ',
-      desc: 'Line one.\r\nLine two with sufficient project detail.',
+      topic: '',
+      message: 'Line one.\r\nLine two with sufficient discussion detail.',
     }),
   );
 
   assert.equal(parsed.success, true);
   assert.equal(parsed.data.name, 'Maya Kapoor');
   assert.equal(parsed.data.email, 'maya@studio.in');
-  assert.equal(parsed.data.budget, 'Flexible');
-  assert.equal(parsed.data.desc, 'Line one.\nLine two with sufficient project detail.');
+  assert.equal(parsed.data.topic, '');
+  assert.equal(parsed.data.message, 'Line one.\nLine two with sufficient discussion detail.');
 });
 
-test('Zod validation rejects invalid fields, control chars, wrong types, and unknown keys', () => {
+test('Zod validation rejects invalid fields, control chars, wrong types, and removed/unknown keys', () => {
   const emptyErrors = validateContactForm({
     name: '   ',
     email: 'invalid-email',
-    type: 'Invalid Option',
-    budget: 'x'.repeat(CONTACT_LIMITS.budgetMax + 1),
-    desc: 'short',
+    topic: 'Invalid Option',
+    message: 'short',
   });
 
   assert.ok(emptyErrors.name);
   assert.ok(emptyErrors.email);
-  assert.ok(emptyErrors.type);
-  assert.ok(emptyErrors.budget);
-  assert.ok(emptyErrors.desc);
+  assert.ok(emptyErrors.topic);
+  assert.ok(emptyErrors.message);
 
   const crlfAttempt = contactPayloadSchema.safeParse(
     makeValidPayload({ name: 'Eve\r\nBcc: victim@example.com' }),
@@ -209,9 +205,14 @@ test('Zod validation rejects invalid fields, control chars, wrong types, and unk
   assert.equal(crlfAttempt.success, false);
 
   const wrongType = contactPayloadSchema.safeParse(
-    makeValidPayload({ budget: 5000 }),
+    makeValidPayload({ topic: 5000 }),
   );
   assert.equal(wrongType.success, false);
+
+  const removedBudgetKey = contactPayloadSchema.safeParse(
+    makeValidPayload({ budget: '$5k' }),
+  );
+  assert.equal(removedBudgetKey.success, false, 'Removed budget field must be rejected');
 
   const unexpectedKey = contactPayloadSchema.safeParse(
     makeValidPayload({ role: 'admin' }),
@@ -271,34 +272,34 @@ test('Email formatting escapes HTML, prevents header injection, classifies outco
     '&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt; &amp; &#39;test&#39;',
   );
 
-  const formatted = formatEnquiryEmail({
-    enquiry: {
+  const formatted = formatContactEmail({
+    message: {
       name: '<img src=x onerror=alert(1)>',
       email: 'visitor@example.com',
-      type: 'Full-Stack Web Application',
-      budget: '$5k+',
-      desc: 'Line 1 <script>bad</script>\nLine 2',
+      topic: 'Career Opportunities',
+      message: 'Line 1 <script>bad</script>\nLine 2',
     },
     requestId: 'req-123',
     submittedAtIso: '2026-12-01T12:00:00.000Z',
   });
 
-  assert.equal(formatted.subject, 'New Portfolio Enquiry — Full-Stack Web Application');
+  assert.equal(formatted.subject, 'New Portfolio Message — Career Opportunities');
   assert.ok(!formatted.html.includes('<script>'));
   assert.ok(!formatted.html.includes('<img '));
+  assert.ok(!/budget/i.test(formatted.html));
+  assert.ok(!/budget/i.test(formatted.text));
   assert.ok(formatted.html.includes('&lt;script&gt;bad&lt;/script&gt;<br />Line 2'));
 
   let sentPayload: Record<string, unknown> | undefined;
   let sentOptions: Record<string, unknown> | undefined;
 
-  const result = await sendEnquiryNotification({
+  const result = await sendContactNotification({
     config: resolveContactConfig(makeLiveEnv()),
-    enquiry: {
+    message: {
       name: 'Rohan',
       email: 'rohan@example.com',
-      type: 'Landing Page',
-      budget: '$2k',
-      desc: 'High converting launch page needed within 3 weeks.',
+      topic: 'Feedback on My Work',
+      message: 'Really admired the geometry playground and scroll choreography.',
     },
     requestId: 'req-abc',
     submissionId: 'sub_abc',
@@ -319,16 +320,15 @@ test('Email formatting escapes HTML, prevents header injection, classifies outco
   assert.equal(result.messageId, 'email_123');
   assert.deepEqual(sentPayload?.to, ['ronit.khorjuvekar04@gmail.com']);
   assert.equal(sentPayload?.replyTo, 'rohan@example.com');
-  assert.equal(sentOptions?.idempotencyKey, 'contact-enquiry/sub_abc');
+  assert.equal(sentOptions?.idempotencyKey, 'contact-message/sub_abc');
 
-  const definitiveErr = await sendEnquiryNotification({
+  const definitiveErr = await sendContactNotification({
     config: resolveContactConfig(makeLiveEnv()),
-    enquiry: {
+    message: {
       name: 'Rohan',
       email: 'rohan@example.com',
-      type: 'Landing Page',
-      budget: '$2k',
-      desc: 'High converting launch page needed within 3 weeks.',
+      topic: 'Feedback on My Work',
+      message: 'Really admired the geometry playground and scroll choreography.',
     },
     requestId: 'req-def',
     client: {
@@ -345,14 +345,13 @@ test('Email formatting escapes HTML, prevents header injection, classifies outco
   assert.equal(definitiveErr.ok, false);
   assert.equal(definitiveErr.outcome, 'definitive_rejected');
 
-  const timeoutResult = await sendEnquiryNotification({
+  const timeoutResult = await sendContactNotification({
     config: resolveContactConfig(makeLiveEnv()),
-    enquiry: {
+    message: {
       name: 'Rohan',
       email: 'rohan@example.com',
-      type: 'Landing Page',
-      budget: '$2k',
-      desc: 'High converting launch page needed within 3 weeks.',
+      topic: 'Feedback on My Work',
+      message: 'Really admired the geometry playground and scroll choreography.',
     },
     requestId: 'req-timeout',
     timeoutMs: 15,
@@ -386,7 +385,7 @@ test('Turnstile verification validates response, action, hostname, and timeout f
         JSON.stringify({
           success: true,
           hostname: 'ronit.dev',
-          action: 'contact_enquiry',
+          action: 'contact_message',
         }),
         { status: 200 },
       ),
@@ -402,7 +401,7 @@ test('Turnstile verification validates response, action, hostname, and timeout f
         JSON.stringify({
           success: true,
           hostname: 'evil.example',
-          action: 'contact_enquiry',
+          action: 'contact_message',
         }),
         { status: 200 },
       ),
@@ -559,7 +558,7 @@ test('Route handler enforces proxy identity, global rate limit, Content-Type, or
 
   // 413 Payload Too Large
   const hugePayload = JSON.stringify(
-    makeValidPayload({ desc: 'a'.repeat(CONTACT_LIMITS.maxBodyBytes + 200) }),
+    makeValidPayload({ message: 'a'.repeat(CONTACT_LIMITS.maxBodyBytes + 200) }),
   );
   const tooLarge = await handleContactSubmission(
     makeJsonRequest(null, { rawBodyText: hugePayload }),
@@ -842,8 +841,8 @@ test('Email idempotency handles concurrent duplicates, definitive rejections, am
       },
     );
     assert.equal(sameKeyRetry.status, 200);
-    assert.equal(seenKeys[0], 'contact-enquiry/sub_ambig_1');
-    assert.equal(seenKeys[1], 'contact-enquiry/sub_ambig_1');
+    assert.equal(seenKeys[0], 'contact-message/sub_ambig_1');
+    assert.equal(seenKeys[1], 'contact-message/sub_ambig_1');
     assert.equal(seenHtmls[0], seenHtmls[1], 'Resend payload must match deterministically across ambiguous same-key retry');
 
     // Post-success replay with same submissionId is permanently blocked with 409
@@ -863,14 +862,13 @@ test('Email idempotency handles concurrent duplicates, definitive rejections, am
     const lateEmailPromise = new Promise<{ data: { id: string } | null; error: null }>((resolve) => {
       lateResolve = resolve;
     });
-    const slowRes = await sendEnquiryNotification({
+    const slowRes = await sendContactNotification({
       config: resolveContactConfig(makeLiveEnv()),
-      enquiry: {
+      message: {
         name: 'Aarav Mehta',
         email: 'aarav@example.com',
-        type: 'Custom Website Development',
-        budget: '$3k - $5k',
-        desc: 'Testing timeout after provider acceptance and late provider response.',
+        topic: 'Technical Discussion',
+        message: 'Testing timeout after provider acceptance and late provider response.',
       },
       requestId: 'req_slow_1',
       submissionId: 'sub_late_1',

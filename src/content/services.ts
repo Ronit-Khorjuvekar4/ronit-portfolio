@@ -1,4 +1,4 @@
-// RONIT — Concept D · Services and illustrative technology capabilities ("every project gets the tools that fit it").
+// RONIT — Concept D · Technical expertise and stack capabilities.
 
 export interface TechnologyItem {
   name: string;
@@ -13,49 +13,49 @@ export interface ServiceItem {
 }
 
 export const tools: readonly TechnologyItem[] = [
-  { name: 'Next.js', desc: 'Fast, search-friendly pages — what your visitors see.' },
-  { name: 'Node.js', desc: 'The engine behind forms, logins, payments and integrations.' },
-  { name: 'Python', desc: 'Data processing and the logic behind AI features.' },
-  { name: 'MySQL', desc: 'Where products, bookings or customer records are stored.' },
-  { name: 'AI Integration & Automation', desc: 'Connecting AI to your tools to cut repetitive work.' },
-  { name: 'Technical SEO', desc: 'Helping Google find, read and rank your site.' },
+  { name: 'Next.js', desc: 'Server-rendered React architecture built for speed, routing and technical SEO.' },
+  { name: 'Node.js', desc: 'APIs, authentication, server validation and backend integrations.' },
+  { name: 'Python', desc: 'Data pipelines, automation scripts and the logic behind AI workflows.' },
+  { name: 'MySQL', desc: 'Relational schemas, structured records and dependable data storage.' },
+  { name: 'AI Integration & Automation', desc: 'Connecting language models and APIs into practical software workflows.' },
+  { name: 'Technical SEO', desc: 'Semantic HTML, metadata, structured data and crawlable site architecture.' },
 ];
 
 export const services: readonly ServiceItem[] = [
   {
     n: '01',
-    title: 'Custom Website Development',
-    desc: 'A website designed around your brand, content and customers — not a template.',
+    title: 'Custom Web Development',
+    desc: 'Bespoke websites engineered around content architecture, responsive craft and distinctive visual systems.',
     tools: [0, 1, 5],
   },
   {
     n: '02',
-    title: 'E-commerce Development',
-    desc: 'An online store with clear product pages, a smooth checkout and room to grow.',
+    title: 'E-commerce Systems',
+    desc: 'Storefront experiences with structured product catalogs, cart state and reliable checkout integrations.',
     tools: [0, 1, 3, 5],
   },
   {
     n: '03',
-    title: 'Landing Pages',
-    desc: 'One focused page for a launch, campaign or offer, built around a single action.',
+    title: 'High-Impact Web Experiences',
+    desc: 'Interactive showcases, editorial pages and focused web experiences built around clarity and motion.',
     tools: [0, 5],
   },
   {
     n: '04',
-    title: 'Premium Portfolio Websites',
-    desc: 'A distinctive showcase for studios, creatives and professionals.',
+    title: 'Creative & Portfolio Interfaces',
+    desc: 'Distinctive, typography-led showcases with interactive canvas experiments and fluid choreography.',
     tools: [0, 5],
   },
   {
     n: '05',
     title: 'Full-Stack Web Applications',
-    desc: 'Custom tools such as dashboards, portals and booking systems, from database to screen.',
+    desc: 'End-to-end applications such as dashboards, portals and assessment platforms, from database to UI.',
     tools: [0, 1, 2, 3],
   },
   {
     n: '06',
     title: 'AI Integration & Automation',
-    desc: 'Practical AI that answers, sorts or drafts for you, connected to tools you already use.',
+    desc: 'Practical AI pipelines, structured content workflows and intelligent tooling built into web stacks.',
     tools: [2, 1, 4],
   },
 ];

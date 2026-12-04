@@ -21,7 +21,7 @@ export function TechnologyExplorer({
     <aside id={id} className="tools" aria-labelledby="tools-h">
       <div className="tools__head">
         <span id="tools-h" className="label subtle">
-          Typical tools for
+          Core stack for
         </span>
         <strong aria-live="polite" data-svc-active>
           {activeServiceTitle}
@@ -40,14 +40,14 @@ export function TechnologyExplorer({
               <span className="tool__name">
                 <i aria-hidden="true" />
                 {tool.name}
-                {isActive ? <span className="sr"> (highlighted for selected service)</span> : null}
+                {isActive ? <span className="sr"> (highlighted for selected discipline)</span> : null}
               </span>
               <span className="tool__desc">{tool.desc}</span>
             </li>
           );
         })}
       </ul>
-      <p className="tools__note">Illustrative only — every project gets the tools that fit it.</p>
+      <p className="tools__note">Representative stack — every build uses the architecture best suited to the problem.</p>
     </aside>
   );
 }

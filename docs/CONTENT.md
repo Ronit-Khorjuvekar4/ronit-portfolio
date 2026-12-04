@@ -5,32 +5,32 @@ All Concept D editorial copy and structured items are centralized in typed files
 ## 1. Profile, Site Identity & About Content (`src/content/profile.ts`, `src/content/site.ts`)
 
 - **Identity**: `Ronit Khorjuvekar` — `Creative Full-Stack Developer` (`Mumbai`)
-- **Site SEO Defaults (`src/content/site.ts`)**: `defaultTitle` = `Ronit Khorjuvekar | Freelance Full-Stack Web Developer`, `titleTemplate` = `%s | Ronit Khorjuvekar`, `locale` = `en_IN`, `language` = `en`, `locationLabel` = `Mumbai, India`, and empty `verifiedSocialUrls` (`[]`) until verified links are confirmed.
+- **Site SEO Defaults (`src/content/site.ts`)**: `defaultTitle` = `Ronit Khorjuvekar — Creative Full-Stack Developer`, `titleTemplate` = `%s | Ronit Khorjuvekar`, `locale` = `en_IN`, `language` = `en`, `locationLabel` = `Mumbai, India`, and empty `verifiedSocialUrls` (`[]`) until verified links are confirmed.
 - **Experience**: `4+` Years of software development experience (`Years of software / development`)
 - **Portrait Config (`profile.portrait`)**:
   - Currently `src: null` (renders the Concept D `4:5` placeholder with four `.cm` corner crop marks).
   - *Inspection note*: The legacy cutout PNG (`public/images/ronit/rk.png`, `314×795` with white transparent cutout edges) was inspected and rejected because its resolution and aspect ratio do not fit the approved `4:5` natural-light editorial portrait. Setting `profile.portrait.src` in `src/content/profile.ts` swaps in `<Image fill className="object-cover" />` with no layout changes once the final photo is supplied.
 - **How I Work Principles (`ol.principles`)**:
-  - `i — Listen`: **Business first** — *"Every build starts with your goals, your customers and your content."*
-  - `ii — Shape`: **A point of view** — *"A look that belongs to your brand, not to a template."*
-  - `iii — Build`: **Made to last** — *"Clean, fast and accessible, so the site keeps growing with you."*
+  - `i — Listen`: **Purpose first** — *"Every build starts with clear goals, real users and the content it needs to serve."*
+  - `ii — Shape`: **A point of view** — *"A distinct visual direction and interface crafted around the subject — never a generic template."*
+  - `iii — Build`: **Made to last** — *"Clean architecture, strong performance and accessibility baked in from the start."*
 - **Positioning Statement**: *"Beautiful on the outside. **Powerful under the hood.**"*
-- **Expertise Tags (typed in `profile.ts`)**: `Custom website development`, `Landing page development`, `Dynamic websites`, `Backend development`, `Web applications`, `Technical SEO`, `AI integration and automation`.
+- **Expertise Tags (typed in `profile.ts`)**: `Custom web development`, `E-commerce systems`, `Dynamic websites`, `Backend & API engineering`, `Full-stack web applications`, `Technical SEO`, `AI integration & automation`.
 
-## 2. Services & Illustrative Tool Mapping (`src/content/services.ts`)
+## 2. Expertise & Core Stack Mapping (`#services`, `src/content/services.ts`)
 
-Services are written in clear client-facing copy without guaranteeing commercial outcomes, paired with six illustrative capabilities (`Next.js`, `Node.js`, `Python`, `MySQL`, `AI Integration & Automation`, `Technical SEO`):
+Technical capabilities are written in portfolio-focused engineering language without commercial promises, paired with six stack areas (`Next.js`, `Node.js`, `Python`, `MySQL`, `AI Integration & Automation`, `Technical SEO`):
 
-| # | Service | Description | Mapped Capabilities |
+| # | Expertise | Description | Mapped Capabilities |
 | --- | --- | --- | --- |
-| `01` | **Custom Website Development** | *"A website designed around your brand, content and customers — not a template."* | `Next.js`, `Node.js`, `Technical SEO` |
-| `02` | **E-commerce Development** | *"An online store with clear product pages, a smooth checkout and room to grow."* | `Next.js`, `Node.js`, `MySQL`, `Technical SEO` |
-| `03` | **Landing Pages** | *"One focused page for a launch, campaign or offer, built around a single action."* | `Next.js`, `Technical SEO` |
-| `04` | **Premium Portfolio Websites** | *"A distinctive showcase for studios, creatives and professionals."* | `Next.js`, `Technical SEO` |
-| `05` | **Full-Stack Web Applications** | *"Custom tools such as dashboards, portals and booking systems, from database to screen."* | `Next.js`, `Node.js`, `Python`, `MySQL` |
-| `06` | **AI Integration & Automation** | *"Practical AI that answers, sorts or drafts for you, connected to tools you already use."* | `Node.js`, `Python`, `AI Integration & Automation` |
+| `01` | **Custom Web Development** | *"Bespoke websites engineered around content architecture, responsive craft and distinctive visual systems."* | `Next.js`, `Node.js`, `Technical SEO` |
+| `02` | **E-commerce Systems** | *"Storefront experiences with structured product catalogs, cart state and reliable checkout integrations."* | `Next.js`, `Node.js`, `MySQL`, `Technical SEO` |
+| `03` | **High-Impact Web Experiences** | *"Interactive showcases, editorial pages and focused web experiences built around clarity and motion."* | `Next.js`, `Technical SEO` |
+| `04` | **Creative & Portfolio Interfaces** | *"Distinctive, typography-led showcases with interactive canvas experiments and fluid choreography."* | `Next.js`, `Technical SEO` |
+| `05` | **Full-Stack Web Applications** | *"End-to-end applications such as dashboards, portals and assessment platforms, from database to UI."* | `Next.js`, `Node.js`, `Python`, `MySQL` |
+| `06` | **AI Integration & Automation** | *"Practical AI pipelines, structured content workflows and intelligent tooling built into web stacks."* | `Node.js`, `Python`, `AI Integration & Automation` |
 
-*Note shown in explorer*: `"Illustrative only — every project gets the tools that fit it."`
+*Note shown in explorer*: `"Representative stack — every build uses the architecture best suited to the problem."`
 
 ## 3. Featured Work (`#work`, `src/content/projects.ts`)
 
@@ -58,18 +58,18 @@ All 18 WebP captures in `public/work/`:
 Open Graph social cards (`public/og/*.png`, `1200×630` PNG):
 - `home.png`, `the-kerala-table.png`, `practice-architects.png`, `only-test-series.png`, `only-education.png` (advertised via `og:image` / `twitter:image` only when a verified HTTPS `SITE_URL` is configured).
 
-## 5. Process (`#process`, `src/content/process.ts`) & Contact (`#contact`, `src/content/contact.ts`)
+## 5. How I Build (`#process`, `src/content/process.ts`) & Contact (`#contact`, `src/content/contact.ts`)
 
-- **Process Stages (`01`–`04`)**:
-  - `01` **Discover** — *"Goals, audience and content, mapped before anything is drawn."*
-  - `02` **Design** — *"Structure and visual direction, shared as a clickable prototype."*
-  - `03` **Develop** — *"Built, connected and tested on real devices and real content."*
-  - `04` **Launch** — *"Deployed, checked and refined once real visitors arrive."*
+- **How I Build Stages (`01`–`04`)**:
+  - `01` **Discover** — *"Understanding the problem space, content model and user workflows before writing code."*
+  - `02` **Design** — *"Structuring layout hierarchy, typography and interaction details in tight prototype loops."*
+  - `03` **Develop** — *"Building modular frontend interfaces, APIs and validation with accessibility and speed in mind."*
+  - `04` **Launch** — *"Testing across real viewports, auditing performance and shipping clean production builds."*
 - **Verified Contact Channels**:
   - Email: `ronit.khorjuvekar04@gmail.com` (`mailto:ronit.khorjuvekar04@gmail.com`)
   - WhatsApp: `+91 98206 97345` (`https://wa.me/919820697345`)
   - Location: `Mumbai, India`
-- **Contact Enquiry Pipeline (`POST /api/contact`)**: Validates `name`, `email`, optional `type` (from `PROJECT_TYPES`), optional `budget`, and `desc` (`10–2000` normalized chars) with shared jitless Zod v4 rules (`src/lib/validation/contact.ts`). Dispatches JSON over `fetch` to `POST /api/contact` protected by `TRUSTED_PROXY_PLATFORM` IP verification, off-screen `website` honeypot, deferred Cloudflare Turnstile (`TurnstileWidget.tsx` + `siteverify`), Upstash Redis per-IP + global sliding-window rate limiting + atomic 3-state Lua submission lock (`pending`/`ambiguous`/`delivered`), and owner-only Resend delivery (`New Portfolio Enquiry — [Project Type]`). Preserves user inputs on all failures (`400`, `429`, `503`), clears fields only on accepted submission (`200`), and never uses client storage or visitor auto-replies.
+- **Contact Pipeline (`POST /api/contact`)**: Validates `name`, `email`, optional `topic` (from `CONTACT_TOPICS`), and `message` (`10–2000` normalized chars; budget fields removed completely) with shared jitless Zod v4 rules (`src/lib/validation/contact.ts`). Dispatches JSON over `fetch` to `POST /api/contact` protected by `TRUSTED_PROXY_PLATFORM` IP verification, autofill-safe `hp_guard` / server `website` honeypot, deferred Cloudflare Turnstile (`TurnstileWidget.tsx` + `siteverify`), Upstash Redis per-IP + global sliding-window rate limiting + atomic 3-state Lua submission lock (`pending`/`ambiguous`/`delivered`), and owner-only Resend delivery (`New Portfolio Message — [Topic]`). Preserves user inputs on all failures (`400`, `429`, `503`), clears fields only on accepted submission (`200`), and never uses client storage or visitor auto-replies.
 - **Footer Social Links**: Rendered as non-link `[LinkedIn]`, `[GitHub]`, `[Instagram]` spans under `Social — links pending` until verified URLs are provided.
 
 ## 6. Case Study Content Verification Checklist & Pending Items

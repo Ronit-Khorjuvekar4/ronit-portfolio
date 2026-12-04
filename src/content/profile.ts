@@ -59,29 +59,29 @@ export const profile: Profile = {
   lead: "Hey, I'm Ronit Khorjuvekar, a creative full-stack developer with over four years of experience building websites, digital platforms and intelligent solutions.",
   bio: 'I bring together thoughtful design, modern development and creative technology to build experiences that look distinctive and work beautifully.',
   expertise: [
-    'Custom website development',
-    'Landing page development',
+    'Custom web development',
+    'E-commerce systems',
     'Dynamic websites',
-    'Backend development',
-    'Web applications',
+    'Backend & API engineering',
+    'Full-stack web applications',
     'Technical SEO',
-    'AI integration and automation',
+    'AI integration & automation',
   ],
   principles: [
     {
       step: 'i — Listen',
-      title: 'Business first',
-      description: 'Every build starts with your goals, your customers and your content.',
+      title: 'Purpose first',
+      description: 'Every build starts with clear goals, real users and the content it needs to serve.',
     },
     {
       step: 'ii — Shape',
       title: 'A point of view',
-      description: 'A look that belongs to your brand, not to a template.',
+      description: 'A distinct visual direction and interface crafted around the subject — never a generic template.',
     },
     {
       step: 'iii — Build',
       title: 'Made to last',
-      description: 'Clean, fast and accessible, so the site keeps growing with you.',
+      description: 'Clean architecture, strong performance and accessibility baked in from the start.',
     },
   ],
   statement: {

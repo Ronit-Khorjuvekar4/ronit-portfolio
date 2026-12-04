@@ -8,7 +8,6 @@ import {
   getCaseStudyBySlug,
   getPublishedCaseStudies,
 } from '@/content/case-studies';
-import { services } from '@/content/services';
 import { siteConfig } from '@/content/site';
 import {
   parseCanonicalSiteUrl,
@@ -103,6 +102,12 @@ test('metadata builders omit fake URLs in Config A and produce full canonical + 
   const homeB = buildHomeMetadata(CONFIG_B);
   assert.equal(homeB.alternates?.canonical, '/');
   assert.deepEqual(homeB.twitter?.images, ['https://ronitkhorjuvekar.dev/og/home.png']);
+  assert.equal(siteConfig.defaultTitle, 'Ronit Khorjuvekar — Creative Full-Stack Developer');
+  assert.equal(/freelance/i.test(siteConfig.defaultTitle), false);
+  assert.equal(/freelance/i.test(siteConfig.defaultDescription), false);
+  assert.match(siteConfig.defaultDescription, /Next\.js/i);
+  assert.match(siteConfig.defaultDescription, /Node\.js/i);
+  assert.match(siteConfig.defaultDescription, /Python/i);
 
   const study = getCaseStudyBySlug('only-test-series');
   assert.ok(study);
@@ -157,7 +162,7 @@ test('JSON-LD graphs omit unconfirmed domain entities in Config A, build valid g
   assert.ok(types.includes('Person'));
   assert.ok(types.includes('ProfilePage'));
   assert.equal(types.filter((t) => t === 'Person').length, 1);
-  assert.equal(types.filter((t) => t === 'Service').length, services.length);
+  assert.equal(types.filter((t) => t === 'Service').length, 0);
 
   const personNode = homeGraph['@graph'].find((n) => n['@type'] === 'Person');
   assert.ok(personNode);

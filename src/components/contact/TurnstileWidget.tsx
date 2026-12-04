@@ -106,7 +106,7 @@ function loadTurnstileApi(): Promise<TurnstileApi> {
 export function TurnstileWidget({
   ref,
   siteKey,
-  action = 'contact_enquiry',
+  action = 'contact_message',
   activated = false,
   onActivate,
   onTokenChange,

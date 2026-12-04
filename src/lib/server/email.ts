@@ -1,9 +1,9 @@
 // RONIT — Concept D · Server-only Resend email sender with idempotency, outcome classification, and zero auto-replies.
 import 'server-only';
 import { Resend } from 'resend';
-import { formatEnquiryEmail, stripCrlf } from '@/lib/server/email-utils';
+import { formatContactEmail, stripCrlf } from '@/lib/server/email-utils';
 import type { ContactServerConfig } from '@/lib/server/env';
-import type { ContactEnquiryData } from '@/lib/validation/contact';
+import type { ContactMessageData } from '@/lib/validation/contact';
 
 export interface ResendSendPayload {
   from: string;
@@ -105,37 +105,37 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T
 }
 
 /**
- * Sends a single project enquiry notification strictly to the owner's configured inbox.
+ * Sends a single contact message notification strictly to the owner's configured inbox.
  * Distinguishes definitive rejections (lock can be safely released) from ambiguous failures/timeouts
  * (must retain submission identity + Idempotency-Key and keep submittedAtIso identical across retries).
  */
-export async function sendEnquiryNotification(params: {
+export async function sendContactNotification(params: {
   config: ContactServerConfig;
-  enquiry: ContactEnquiryData;
+  message: ContactMessageData;
   requestId: string;
   submissionId?: string;
   submittedAtIso?: string;
   timeoutMs?: number;
   client?: ResendLikeClient;
 }): Promise<EmailDeliveryResult> {
-  const { config, enquiry, requestId, submissionId, timeoutMs = DEFAULT_EMAIL_TIMEOUT_MS } =
+  const { config, message, requestId, submissionId, timeoutMs = DEFAULT_EMAIL_TIMEOUT_MS } =
     params;
 
   const client: ResendLikeClient =
     params.client ?? new Resend(config.resendApiKey);
 
-  const formatted = formatEnquiryEmail({
-    enquiry,
+  const formatted = formatContactEmail({
+    message,
     requestId: submissionId ? stripCrlf(submissionId) : requestId,
     submittedAtIso: params.submittedAtIso ?? new Date().toISOString(),
   });
 
   const cleanFrom = stripCrlf(config.fromEmail);
   const cleanTo = stripCrlf(config.toEmail);
-  const cleanReplyTo = stripCrlf(enquiry.email);
+  const cleanReplyTo = stripCrlf(message.email);
   const idempotencyKey = submissionId
-    ? `contact-enquiry/${stripCrlf(submissionId)}`
-    : `contact-enquiry/${stripCrlf(requestId)}`;
+    ? `contact-message/${stripCrlf(submissionId)}`
+    : `contact-message/${stripCrlf(requestId)}`;
 
   try {
     const response = await withTimeout(

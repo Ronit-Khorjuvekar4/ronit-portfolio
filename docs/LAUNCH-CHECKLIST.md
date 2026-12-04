@@ -48,7 +48,10 @@ This checklist tracks everything **verified in local pre-production QA** versus 
 - [ ] **Verified Social Links (`src/content/site.ts`, Footer & JSON-LD `sameAs`)**: Confirm real LinkedIn, GitHub, and Instagram URLs so placeholders transition to verified links.
 - [ ] **Granular Case Study Proof (`src/content/case-studies.ts`)**: Confirm exact role breakdowns, stack versions, and measurable outcomes (`verifiedOutcomes`) before publishing outcome claims.
 - [ ] **Clean Legacy `public/images/`**: Remove unused V1 SVG placeholders and `rk.png` (`8` unreferenced files) once confirmed unneeded.
-- [ ] **Optional Privacy / Data Notice**: Consider adding a concise disclosure noting Cloudflare Turnstile, SHA-256 Upstash rate-limit hashing, and Resend email delivery before heavy marketing.
+- [ ] **Owner-Approved Privacy / Data Notice**: Consider adding the draft notice below (no legal advice implied) noting Turnstile, SHA-256 Upstash rate-limit hashing, and Resend delivery before public traffic.
+
+#### Draft Privacy / Data Notice (Pending Owner Approval)
+> **Privacy & Contact Data Notice:** This personal portfolio does not run third-party advertising trackers, behavioral analytics, or marketing cookies. When you submit the contact form (`Name`, `Email`, optional `Topic`, and `Message`), **Cloudflare Turnstile** verifies the submission against automated abuse, **Upstash Redis** stores only a temporary one-way cryptographic (SHA-256) hash of your network address and submission key to prevent spam/duplicates, and **Resend** delivers your message to Ronit Khorjuvekar's inbox (`Reply-To` set to your email). Messages are not added to any mailing list or sold to third parties. To request deletion of a message or ask a privacy question, email **ronit.khorjuvekar04@gmail.com** or message **+91 98206 97345**.
 
 ---
 
@@ -58,14 +61,14 @@ Live local end-to-end form delivery (`next dev` with `.env.local`) is confirmed 
 
 1. **Physical Mobile & Desktop Hardware Checks**: Test hero rendering, mobile drawer menu, native scroll & Selected Work fallback, compact Case Study banner symmetry, Services selection, Playground touch (`GeometryLab` + `KineticType`), Contact validation & Turnstile, Footer, and Pause toggle on **Android Chrome**, **iPhone iOS Safari**, and desktop browsers (**Chrome**, **Firefox**, **Edge**).
    - *(Note: If testing `next dev` on another phone over LAN IP such as `http://<LAN-IP>:3001`, add that exact LAN origin to `CONTACT_ALLOWED_ORIGINS` and host IP to Cloudflare Turnstile's allowed hostnames temporarily—never expose the local dev server to the public internet.)*
-2. **Production Domain & Live Email Verification**: Immediately after deploying to production with confirmed domain (`SITE_URL`), verified custom `CONTACT_FROM_EMAIL`, and production `TURNSTILE_ALLOWED_HOSTNAMES` / `CONTACT_ALLOWED_ORIGINS`, submit one live enquiry from an external email, confirm inbox arrival, click Reply to verify `Reply-To` header alignment on the live MIME message, and check SPF/DKIM/DMARC headers.
-3. **Owner Privacy Notice Decision**: Review and approve adding the draft Privacy / Data Notice (covering Turnstile, hashed Upstash IP/dedup keys, Resend inbox delivery, direct Email/WhatsApp contact for data deletion/privacy requests, and zero analytics/ad trackers) before public launch.
+2. **Production Domain & Live Email Verification**: Immediately after deploying to production with confirmed domain (`SITE_URL`), verified custom `CONTACT_FROM_EMAIL`, and production `TURNSTILE_ALLOWED_HOSTNAMES` / `CONTACT_ALLOWED_ORIGINS`, submit one live contact message from an external email, confirm inbox arrival (`New Portfolio Message — [Topic]`), click Reply to verify `Reply-To` header alignment on the live MIME message, and check SPF/DKIM/DMARC headers.
+3. **Owner Privacy Notice Decision**: Review and approve adding the draft Privacy / Data Notice above before public launch.
 
 ## 5. Post-Deploy Smoke Checks (Immediately After Live Deploy)
 
 - [ ] Confirm `curl -I https://<domain>/` returns HTTP `200`, security headers (`X-Frame-Options: DENY`, `nosniff`, CSP, `Strict-Transport-Security`), and **no** `X-Robots-Tag: noindex`.
 - [ ] Confirm `https://<domain>/robots.txt` advertises `Sitemap: https://<domain>/sitemap.xml` and `https://<domain>/sitemap.xml` contains all `5` canonical URLs.
-- [ ] Submit one real live enquiry through `#contact` on the live domain, confirm Cloudflare Turnstile completes, confirm Gmail inbox delivery + `Reply-To` header alignment + DMARC pass, and verify Redis rate-limit/dedup telemetry cleanly.
+- [ ] Submit one real live contact message through `#contact` on the live domain, confirm Cloudflare Turnstile completes, confirm Gmail inbox delivery + `Reply-To` header alignment + DMARC pass, and verify Redis rate-limit/dedup telemetry cleanly.
 - [ ] Test on **physical mobile hardware** (iPhone iOS Safari + Android Chrome) for keyboard focus, touch Playground interactions, sticky cards, Case Study banner layout, and real-user Core Web Vitals (`LCP` / `INP` / `CLS` in Search Console & PageSpeed Insights).
 - [ ] Submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 

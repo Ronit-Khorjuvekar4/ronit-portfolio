@@ -77,7 +77,7 @@ src/
 │   │   ├── request-guard.ts     # JSON Content-Type, 16 KB byte limit, Origin check & non-PII structured logging (`server-only`)
 │   │   └── turnstile.ts         # Cloudflare Turnstile siteverify verifier (`server-only`)
 │   ├── validation/
-│   │   ├── contact-constants.ts # Zero-dependency project type options, payload limits & shared TypeScript types
+│   │   ├── contact-constants.ts # Zero-dependency topic options, message payload limits & TypeScript types
 │   │   └── contact.ts           # Shared Zod v4 schema (`jitless: true`), strict object rules & error extractor
 │   ├── canvas.ts                # DPR-capped canvas helper & viewport culling
 │   ├── motion.tsx               # MotionProvider, useReducedMotion, useAnimationLoop (stopWhenPaused)
@@ -111,7 +111,7 @@ Content and static markup remain server-rendered; `"use client"` is limited to c
   - `src/components/services/ServicesExplorer.tsx` (+ `TechnologyExplorer.tsx` helper) — manages selected service (`01`–`06`), pointer/focus/click/keyboard navigation (`ArrowUp`/`ArrowDown` + `aria-pressed` + `aria-controls`), and `useAnimationLoop`-driven (`stopWhenPaused`) Canvas 2D bézier connectors with cached anchor geometry (culled when off-screen or hidden on mobile, frozen under global pause / reduced motion).
   - `src/components/work/ProjectStack.tsx` + `attachProjectStackMotion.ts` — CSS `position: sticky` wrapper that dynamically imports GSAP `ScrollTrigger` on scroll/approach (`focusin` uncover + depth/counter scrub + `MotionProvider` pause fallback).
   - `src/components/process/ProcessTrack.tsx` + `attachProcessTrackMotion.ts` — dynamically imports GSAP `ScrollTrigger` + `gsap.matchMedia()` near `#process` (`scaleX` desktop / `scaleY` mobile) integrated with `MotionProvider`.
-  - `src/components/contact/ContactForm.tsx` & `TurnstileWidget.tsx` — Production project enquiry form (`useMagnetic` submit CTA, jitless Zod validation, deferred interaction-triggered Cloudflare Turnstile widget with `role="group"` & `pagehide`/`pageshow` bf-cache cleanup, same-`submissionId` retry preservation, input preservation across errors, `<noscript>` direct-contact fallback, and zero client storage/query leaks).
+  - `src/components/contact/ContactForm.tsx` & `TurnstileWidget.tsx` — Production portfolio contact form (`useMagnetic` submit CTA, jitless Zod validation, deferred interaction-triggered Cloudflare Turnstile widget with `role="group"` & `pagehide`/`pageshow` bf-cache cleanup, same-`submissionId` retry preservation, input preservation across errors, `<noscript>` direct-contact fallback, and zero client storage/query leaks).
   - `src/app/api/contact/route.ts` & `src/lib/server/` (`server-only`) — Node.js `POST /api/contact` pipeline enforcing `application/json`, `16 KB` ceiling, strict `Origin` / `Sec-Fetch-Site`, `TRUSTED_PROXY_PLATFORM` verified IP extraction, fail-closed config resolution, Upstash Redis per-IP + global sliding-window rate limits + owner-locked atomic Lua 3-state deduplication (`pending`/`ambiguous`/`delivered`), Cloudflare Turnstile `siteverify`, escaped HTML/plain-text Resend delivery with `Idempotency-Key` & deterministic timestamps, `Cache-Control: no-store`, and non-PII structured logs.
   - `src/lib/motion.tsx` (`MotionProvider`), `SiteNav.tsx` (`usePathname` cross-route `prefetch={false}` links + `.nav--case`), `BackToTopLink.tsx`, `HeroSculptureLazy.tsx` (post-load idle dynamic import), `HeroSculpture.tsx`, `HeroPauseButton.tsx`, `MagneticLink.tsx` (Next.js `<Link>` for internal routes), `IstClock.tsx`.
 
