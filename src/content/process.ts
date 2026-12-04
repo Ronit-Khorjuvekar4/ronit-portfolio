@@ -16,7 +16,7 @@ export interface ProcessContent {
 }
 
 export const processContent: ProcessContent = {
-  sectionLabel: '(05) Process',
+  sectionLabel: '(05) How I Build',
   heading: {
     line1: 'From idea',
     line2Bold: 'to experience.',
@@ -25,22 +25,22 @@ export const processContent: ProcessContent = {
     {
       number: '01',
       title: 'Discover',
-      description: 'Goals, audience and content, mapped before anything is drawn.',
+      description: 'Understanding the problem space, content model and user workflows before writing code.',
     },
     {
       number: '02',
       title: 'Design',
-      description: 'Structure and visual direction, shared as a clickable prototype.',
+      description: 'Structuring layout hierarchy, typography and interaction details in tight prototype loops.',
     },
     {
       number: '03',
       title: 'Develop',
-      description: 'Built, connected and tested on real devices and real content.',
+      description: 'Building modular frontend interfaces, APIs and validation with accessibility and speed in mind.',
     },
     {
       number: '04',
       title: 'Launch',
-      description: 'Deployed, checked and refined once real visitors arrive.',
+      description: 'Testing across real viewports, auditing performance and shipping clean production builds.',
     },
   ],
 };

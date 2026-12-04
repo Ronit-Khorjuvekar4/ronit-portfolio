@@ -1,6 +1,6 @@
 // RONIT — Concept D · Centralized site identity & SEO baseline derived from single-source content modules.
 import { profile } from '@/content/profile';
-import { services } from '@/content/services';
+import { services as expertise } from '@/content/services';
 
 export const siteConfig = {
   siteName: profile.name,
@@ -10,10 +10,10 @@ export const siteConfig = {
   locationLabel: 'Mumbai, India',
   language: 'en',
   locale: 'en_IN',
-  defaultTitle: 'Ronit Khorjuvekar | Freelance Full-Stack Web Developer',
+  defaultTitle: 'Ronit Khorjuvekar — Creative Full-Stack Developer',
   titleTemplate: `%s | ${profile.name}`,
   defaultDescription:
-    'Creative full-stack developer in Mumbai with 4+ years of experience building custom websites, web applications, e-commerce experiences and AI automations.',
+    'Personal portfolio of Ronit Khorjuvekar, a creative full-stack developer in Mumbai with 4+ years of experience building Next.js websites, Node.js and Python web platforms, interactive experiences and AI automations.',
   homePath: '/',
   ogImages: {
     home: '/og/home.png',
@@ -26,13 +26,13 @@ export const siteConfig = {
     'Node.js',
     'Python',
     'MySQL',
-    'Custom Website Development',
-    'E-commerce Development',
-    'Landing Page Development',
-    'Premium Portfolio Websites',
+    'Custom Web Development',
+    'E-commerce Systems',
+    'High-Impact Web Experiences',
+    'Creative & Portfolio Interfaces',
     'Full-Stack Web Applications',
     'Technical SEO',
-    'AI Integration and Automation',
+    'AI Integration & Automation',
   ] as const,
-  services,
+  expertise,
 } as const;

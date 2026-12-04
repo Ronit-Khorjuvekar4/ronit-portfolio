@@ -7,7 +7,7 @@ import {
   type ContactEnvSource,
   type ContactServerConfig,
 } from '@/lib/server/env';
-import { sendEnquiryNotification, type ResendLikeClient } from '@/lib/server/email';
+import { sendContactNotification, type ResendLikeClient } from '@/lib/server/email';
 import {
   checkContactRateLimit,
   claimSubmissionLock,
@@ -199,7 +199,7 @@ export async function handleContactSubmission(
       code,
       bodyRead.reason === 'TOO_LARGE'
         ? 'Request payload exceeds maximum allowed size.'
-        : 'Unable to read enquiry request body.',
+        : 'Unable to read contact request body.',
       { requestId },
     );
   }
@@ -220,7 +220,7 @@ export async function handleContactSubmission(
     return errorJson(
       503,
       'UNAVAILABLE',
-      'Enquiry protection could not verify request source. Please reach Ronit directly via Email or WhatsApp.',
+      'Contact protection could not verify request source. Please reach Ronit directly via Email or WhatsApp.',
       { requestId },
     );
   }
@@ -248,7 +248,7 @@ export async function handleContactSubmission(
     return errorJson(
       503,
       'UNAVAILABLE',
-      'Enquiry protection is temporarily unavailable. Please reach Ronit directly via Email or WhatsApp.',
+      'Contact protection is temporarily unavailable. Please reach Ronit directly via Email or WhatsApp.',
       { requestId },
     );
   }
@@ -265,8 +265,8 @@ export async function handleContactSubmission(
       429,
       'RATE_LIMITED',
       rateLimit.scope === 'global'
-        ? `High enquiry volume right now. Please wait ${rateLimit.retryAfterSeconds} seconds or reach Ronit via Email or WhatsApp.`
-        : `Too many enquiries received from this network. Please wait ${rateLimit.retryAfterSeconds} seconds or email Ronit directly.`,
+        ? `High message volume right now. Please wait ${rateLimit.retryAfterSeconds} seconds or reach Ronit via Email or WhatsApp.`
+        : `Too many messages received from this network. Please wait ${rateLimit.retryAfterSeconds} seconds or email Ronit directly.`,
       {
         requestId,
         retryAfterSeconds: rateLimit.retryAfterSeconds,
@@ -302,7 +302,7 @@ export async function handleContactSubmission(
       code: 'VALIDATION_ERROR',
       ipHashPrefix,
     });
-    return errorJson(400, 'VALIDATION_ERROR', 'Expected a JSON enquiry object.', {
+    return errorJson(400, 'VALIDATION_ERROR', 'Expected a JSON message object.', {
       requestId,
     });
   }
@@ -325,10 +325,10 @@ export async function handleContactSubmission(
     );
   }
 
-  const enquiry = parsed.data;
+  const contactMessage = parsed.data;
 
   // 10. Honeypot trap: bots filling the off-screen website field are stopped quietly.
-  if (enquiry.website.trim().length > 0) {
+  if (contactMessage.website.trim().length > 0) {
     logContactEvent('warn', 'contact.honeypot_triggered', {
       requestId,
       status: 400,
@@ -345,7 +345,7 @@ export async function handleContactSubmission(
 
   // 11. Server-side Cloudflare Turnstile verification in live mode.
   if (config.mode === 'live') {
-    if (!enquiry.turnstileToken) {
+    if (!contactMessage.turnstileToken) {
       logContactEvent('warn', 'contact.turnstile_missing', {
         requestId,
         status: 400,
@@ -355,13 +355,13 @@ export async function handleContactSubmission(
       return errorJson(
         400,
         'TURNSTILE_REQUIRED',
-        'Please complete the verification check before sending your enquiry.',
+        'Please complete the verification check before sending your message.',
         { requestId },
       );
     }
 
     const turnstileResult = await (deps?.verifyTurnstile ?? verifyTurnstileToken)({
-      token: enquiry.turnstileToken,
+      token: contactMessage.turnstileToken,
       secretKey: config.turnstileSecretKey,
       remoteIp: clientIp,
       idempotencyKey: requestId,
@@ -393,7 +393,7 @@ export async function handleContactSubmission(
 
   // 12. Owner-locked atomic deduplication claim before outbound email delivery.
   const lockClaim = await claimSubmissionLock({
-    submissionId: enquiry.submissionId,
+    submissionId: contactMessage.submissionId,
     config,
     store: activeRateLimitStore,
   });
@@ -423,17 +423,17 @@ export async function handleContactSubmission(
     return errorJson(
       409,
       'DUPLICATE_SUBMISSION',
-      'This enquiry was already submitted. Please wait before sending another note.',
+      'This message was already submitted. Please wait before sending another note.',
       { requestId },
     );
   }
 
-  const projectTypeLabel = enquiry.type || 'General Enquiry';
+  const topicLabel = contactMessage.topic || 'General Conversation';
 
   // 13. Explicit non-production mock delivery (blocked cleanly in NODE_ENV=production).
   if (config.mode === 'mock') {
     await markSubmissionLockStateIfOwned({
-      submissionId: enquiry.submissionId,
+      submissionId: contactMessage.submissionId,
       ownerToken: lockClaim.ownerToken,
       nextState: 'delivered',
       config,
@@ -443,7 +443,7 @@ export async function handleContactSubmission(
       requestId,
       status: 200,
       mode: 'mock',
-      projectType: projectTypeLabel,
+      topic: topicLabel,
       ipHashPrefix,
     });
     return NextResponse.json<ContactApiSuccess>(
@@ -451,24 +451,23 @@ export async function handleContactSubmission(
         ok: true,
         requestId,
         mode: 'mock',
-        message: 'Enquiry received in local mock mode (no email sent).',
+        message: 'Message received in local mock mode (no email sent).',
       },
       { status: 200, headers: NO_STORE_HEADERS },
     );
   }
 
   // 14. Live Resend delivery strictly to configured owner inbox with deterministic timestamp & Idempotency-Key.
-  const delivery = await sendEnquiryNotification({
+  const delivery = await sendContactNotification({
     config,
-    enquiry: {
-      name: enquiry.name,
-      email: enquiry.email,
-      type: enquiry.type,
-      budget: enquiry.budget,
-      desc: enquiry.desc,
+    message: {
+      name: contactMessage.name,
+      email: contactMessage.email,
+      topic: contactMessage.topic,
+      message: contactMessage.message,
     },
     requestId,
-    submissionId: enquiry.submissionId || undefined,
+    submissionId: contactMessage.submissionId || undefined,
     submittedAtIso: lockClaim.submittedAtIso,
     client: deps?.resendClient,
   });
@@ -476,14 +475,14 @@ export async function handleContactSubmission(
   if (!delivery.ok) {
     if (delivery.outcome === 'definitive_rejected') {
       await releaseSubmissionLockIfOwned({
-        submissionId: enquiry.submissionId,
+        submissionId: contactMessage.submissionId,
         ownerToken: lockClaim.ownerToken,
         config,
         store: activeRateLimitStore,
       });
     } else {
       await markSubmissionLockStateIfOwned({
-        submissionId: enquiry.submissionId,
+        submissionId: contactMessage.submissionId,
         ownerToken: lockClaim.ownerToken,
         nextState: 'ambiguous',
         config,
@@ -496,7 +495,7 @@ export async function handleContactSubmission(
       status: 503,
       code: 'DELIVERY_FAILED',
       mode: 'live',
-      projectType: projectTypeLabel,
+      topic: topicLabel,
       ipHashPrefix,
       detail: `${delivery.outcome}:${delivery.errorCode ?? 'unknown'}`,
     });
@@ -504,14 +503,14 @@ export async function handleContactSubmission(
       503,
       'DELIVERY_FAILED',
       delivery.outcome === 'ambiguous'
-        ? 'Could not confirm email delivery before the connection timed out. Your note is still in the form — retry without retyping or reach Ronit via Email or WhatsApp.'
-        : 'Unable to send your enquiry right now. Your details remain in the form — please try again or reach Ronit directly via Email or WhatsApp.',
+        ? 'Could not confirm email delivery before the connection timed out. Your message is still in the form — retry without retyping or reach Ronit via Email or WhatsApp.'
+        : 'Unable to send your message right now. Your details remain in the form — please try again or reach Ronit directly via Email or WhatsApp.',
       { requestId },
     );
   }
 
   await markSubmissionLockStateIfOwned({
-    submissionId: enquiry.submissionId,
+    submissionId: contactMessage.submissionId,
     ownerToken: lockClaim.ownerToken,
     nextState: 'delivered',
     config,
@@ -522,7 +521,7 @@ export async function handleContactSubmission(
     requestId,
     status: 200,
     mode: 'live',
-    projectType: projectTypeLabel,
+    topic: topicLabel,
     ipHashPrefix,
     detail: delivery.messageId,
   });
@@ -532,7 +531,7 @@ export async function handleContactSubmission(
       ok: true,
       requestId,
       mode: 'live',
-      message: 'Enquiry delivered successfully.',
+      message: 'Message delivered successfully.',
     },
     { status: 200, headers: NO_STORE_HEADERS },
   );

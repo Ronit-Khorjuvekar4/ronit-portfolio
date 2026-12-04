@@ -19,9 +19,9 @@ export function Services() {
             </span>
           </h2>
           <div className="sec-head__aside">
-            <span className="label lime-t">(03) Services</span>
+            <span className="label lime-t">(03) Expertise</span>
             <p>
-              Six ways to work together. Select a service to see the tools it usually involves —
+              Six areas of technical focus. Select a discipline to inspect the stack behind it —
               explained in plain words.
             </p>
           </div>

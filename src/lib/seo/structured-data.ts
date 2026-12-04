@@ -9,14 +9,7 @@ export interface JsonLdGraph {
   '@graph': Record<string, unknown>[];
 }
 
-function slugifyFragment(input: string): string {
-  return input
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-}
-
-/** Builds homepage WebSite, Person, ProfilePage, and Service entities when canonicalBaseUrl is confirmed. */
+/** Builds homepage WebSite, Person, and ProfilePage entities when canonicalBaseUrl is confirmed. */
 export function buildHomeStructuredData(
   env: SeoEnvSource = process.env,
 ): JsonLdGraph | null {
@@ -67,18 +60,9 @@ export function buildHomeStructuredData(
     mainEntity: { '@id': personId },
   };
 
-  const serviceEntities = siteConfig.services.map((service) => ({
-    '@type': 'Service',
-    '@id': `${canonicalBaseUrl}/#service-${slugifyFragment(service.title)}`,
-    name: service.title,
-    serviceType: service.title,
-    description: service.desc,
-    provider: { '@id': personId },
-  }));
-
   return {
     '@context': 'https://schema.org',
-    '@graph': [websiteEntity, personEntity, profilePageEntity, ...serviceEntities],
+    '@graph': [websiteEntity, personEntity, profilePageEntity],
   };
 }
 

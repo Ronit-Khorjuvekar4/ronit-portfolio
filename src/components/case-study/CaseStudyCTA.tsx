@@ -8,10 +8,10 @@ export function CaseStudyCTA() {
     <section className="cs-cta lime" aria-labelledby="cs-cta-h">
       <div className="wrap cs-cta__inner">
         <div className="cs-cta__copy">
-          <span className="label">Start a Conversation</span>
-          <h2 id="cs-cta-h">Have a project like this in mind?</h2>
+          <span className="label">Continue the Conversation</span>
+          <h2 id="cs-cta-h">Want to discuss this build or connect?</h2>
           <p>
-            Share what you&apos;re building through the project form or write directly at{' '}
+            Send a note through the contact form or write directly at{' '}
             <a
               href={contactContent.directLinks.emailHref}
               style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}
@@ -24,7 +24,7 @@ export function CaseStudyCTA() {
 
         <div className="cs-cta__actions">
           <MagneticLink href="/#contact" prefetch={false} className="btn btn--ink">
-            Start a Project{' '}
+            Let&apos;s Connect{' '}
             <span className="arr" aria-hidden="true">
               →
             </span>

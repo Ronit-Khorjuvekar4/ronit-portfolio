@@ -1,13 +1,17 @@
 'use client';
-// RONIT — Concept D · Production project enquiry form (#contact).
+// RONIT — Concept D · Production portfolio contact form (#contact).
 // Keeps SSR HTML + accessibility intact while deferring Zod validation & Cloudflare Turnstile chunks until form interaction.
 import dynamic from 'next/dynamic';
 import { useCallback, useRef, useState, type FormEvent } from 'react';
 import { FormField } from '@/components/contact/FormField';
+import {
+  isBrowserAutofilled,
+  resolveSafeHoneypotValue,
+} from '@/components/contact/honeypot';
 import type { TurnstileWidgetHandle } from '@/components/contact/TurnstileWidget';
 import {
   CONTACT_LIMITS,
-  PROJECT_TYPES,
+  CONTACT_TOPICS,
   contactContent,
   type ContactApiResponse,
   type ContactFormErrors,
@@ -31,9 +35,8 @@ const TurnstileWidget = dynamic(
 const INITIAL_VALUES: ContactFormValues = {
   name: '',
   email: '',
-  type: '',
-  budget: '',
-  desc: '',
+  topic: '',
+  message: '',
 };
 
 const PUBLIC_TURNSTILE_SITE_KEY =
@@ -55,10 +58,15 @@ let cachedValidateFn: ValidateContactFn | null = null;
 function loadValidator(): Promise<ValidateContactFn> {
   if (cachedValidateFn) return Promise.resolve(cachedValidateFn);
   if (!validatePromise) {
-    validatePromise = import('@/lib/validation/contact').then((m) => {
-      cachedValidateFn = m.validateContactForm;
-      return m.validateContactForm;
-    });
+    validatePromise = import('@/lib/validation/contact')
+      .then((m) => {
+        cachedValidateFn = m.validateContactForm;
+        return m.validateContactForm;
+      })
+      .catch((err) => {
+        validatePromise = null;
+        throw err;
+      });
   }
   return validatePromise;
 }
@@ -84,11 +92,11 @@ export function ContactForm() {
   const turnstileRef = useRef<TurnstileWidgetHandle>(null);
 
   const submitRef = useMagnetic<HTMLButtonElement>();
+  const honeypotRef = useRef<HTMLInputElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
-  const typeRef = useRef<HTMLSelectElement>(null);
-  const budgetRef = useRef<HTMLInputElement>(null);
-  const descRef = useRef<HTMLTextAreaElement>(null);
+  const topicRef = useRef<HTMLSelectElement>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
 
   const hasTurnstileSiteKey = PUBLIC_TURNSTILE_SITE_KEY.length > 0;
 
@@ -100,9 +108,8 @@ export function ContactForm() {
   const focusFirstInvalid = (nextErrors: ContactFormErrors) => {
     if (nextErrors.name) nameRef.current?.focus();
     else if (nextErrors.email) emailRef.current?.focus();
-    else if (nextErrors.type) typeRef.current?.focus();
-    else if (nextErrors.budget) budgetRef.current?.focus();
-    else if (nextErrors.desc) descRef.current?.focus();
+    else if (nextErrors.topic) topicRef.current?.focus();
+    else if (nextErrors.message) messageRef.current?.focus();
   };
 
   const updateField = (field: ContactFormField, value: string) => {
@@ -147,7 +154,17 @@ export function ContactForm() {
       return;
     }
 
-    const validateFn = cachedValidateFn ?? (await loadValidator());
+    let validateFn: ValidateContactFn;
+    try {
+      validateFn = cachedValidateFn ?? (await loadValidator());
+    } catch {
+      setStatusBanner({
+        kind: 'error',
+        title: contactContent.form.errorTitle,
+        message: contactContent.form.networkErrorMessage,
+      });
+      return;
+    }
     if (submittingLockRef.current || isSubmitting) {
       return;
     }
@@ -188,11 +205,10 @@ export function ContactForm() {
         body: JSON.stringify({
           name: values.name,
           email: values.email,
-          type: values.type,
-          budget: values.budget,
-          desc: values.desc,
+          topic: values.topic,
+          message: values.message,
           turnstileToken,
-          website: honeypot,
+          website: resolveSafeHoneypotValue(honeypotRef.current, honeypot),
           submissionId: submissionIdRef.current,
         }),
       });
@@ -204,6 +220,7 @@ export function ContactForm() {
         setValues(INITIAL_VALUES);
         setErrors({});
         setHoneypot('');
+        if (honeypotRef.current) honeypotRef.current.value = '';
         setTurnstileToken('');
         submissionIdRef.current = '';
         turnstileRef.current?.reset();
@@ -223,7 +240,7 @@ export function ContactForm() {
 
       if (response.status === 429 || errorBody?.code === 'RATE_LIMITED') {
         const waitHint = errorBody?.retryAfterSeconds
-          ? ` Please wait about ${errorBody.retryAfterSeconds} seconds before sending another enquiry.`
+          ? ` Please wait about ${errorBody.retryAfterSeconds} seconds before sending another message.`
           : '';
         setStatusBanner({
           kind: 'rate-limited',
@@ -268,7 +285,7 @@ export function ContactForm() {
         title: contactContent.form.errorTitle,
         message:
           errorBody?.message ||
-          'Something prevented your enquiry from going through. Please review your details or contact Ronit directly.',
+          'Something prevented your message from going through. Please review your details or contact Ronit directly.',
       });
     } catch {
       turnstileRef.current?.reset();
@@ -350,16 +367,30 @@ export function ContactForm() {
         ) : null}
       </div>
 
-      <div className="fld--hp" aria-hidden="true">
-        <label htmlFor="f-website">Leave this field empty</label>
+      <div className="fld--hp" aria-hidden="true" inert={true}>
+        <label htmlFor="f-hp-guard">Do not fill this control field</label>
         <input
-          id="f-website"
-          name="website"
+          ref={honeypotRef}
+          id="f-hp-guard"
+          name="hp_guard"
           type="text"
           tabIndex={-1}
-          autoComplete="off"
+          autoComplete="one-time-code"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          data-lpignore="true"
+          data-1p-ignore="true"
+          data-bwignore="true"
+          data-form-type="other"
           value={honeypot}
-          onChange={(e) => setHoneypot(e.target.value)}
+          onChange={(e) => {
+            if (isBrowserAutofilled(e.currentTarget)) {
+              if (honeypot) setHoneypot('');
+              return;
+            }
+            setHoneypot(e.target.value);
+          }}
         />
       </div>
 
@@ -400,19 +431,19 @@ export function ContactForm() {
         />
       </FormField>
 
-      <FormField id="f-type" label="Project type" error={errors.type} errorId="f-type-e">
+      <FormField id="f-topic" label="Topic" error={errors.topic} errorId="f-topic-e">
         <div className="sel">
           <select
-            ref={typeRef}
-            id="f-type"
-            name="type"
-            value={values.type}
-            onChange={(e) => updateField('type', e.target.value)}
-            aria-invalid={Boolean(errors.type)}
-            aria-describedby={errors.type ? 'f-type-e' : undefined}
+            ref={topicRef}
+            id="f-topic"
+            name="topic"
+            value={values.topic}
+            onChange={(e) => updateField('topic', e.target.value)}
+            aria-invalid={Boolean(errors.topic)}
+            aria-describedby={errors.topic ? 'f-topic-e' : undefined}
           >
-            <option value="">Choose one</option>
-            {PROJECT_TYPES.map((option) => (
+            <option value="">Choose a topic</option>
+            {CONTACT_TOPICS.map((option) => (
               <option key={option} value={option}>
                 {option}
               </option>
@@ -423,44 +454,23 @@ export function ContactForm() {
       </FormField>
 
       <FormField
-        id="f-budget"
-        label="Approximate budget"
-        hint="Optional"
-        error={errors.budget}
-        errorId="f-budget-e"
-      >
-        <input
-          ref={budgetRef}
-          id="f-budget"
-          name="budget"
-          type="text"
-          placeholder="A rough range is fine"
-          maxLength={CONTACT_LIMITS.budgetMax}
-          value={values.budget}
-          onChange={(e) => updateField('budget', e.target.value)}
-          aria-invalid={Boolean(errors.budget)}
-          aria-describedby={errors.budget ? 'f-budget-e' : undefined}
-        />
-      </FormField>
-
-      <FormField
-        id="f-desc"
-        label="Project description"
+        id="f-message"
+        label="Message"
         hint="Required"
-        error={errors.desc}
-        errorId="f-desc-e"
+        error={errors.message}
+        errorId="f-message-e"
       >
         <textarea
-          ref={descRef}
-          id="f-desc"
-          name="desc"
+          ref={messageRef}
+          id="f-message"
+          name="message"
           rows={4}
-          placeholder="What are you building, and by when?"
-          maxLength={CONTACT_LIMITS.descMax}
-          value={values.desc}
-          onChange={(e) => updateField('desc', e.target.value)}
-          aria-invalid={Boolean(errors.desc)}
-          aria-describedby={errors.desc ? 'f-desc-e' : undefined}
+          placeholder="What would you like to talk about?"
+          maxLength={CONTACT_LIMITS.messageMax}
+          value={values.message}
+          onChange={(e) => updateField('message', e.target.value)}
+          aria-invalid={Boolean(errors.message)}
+          aria-describedby={errors.message ? 'f-message-e' : undefined}
         />
       </FormField>
 
@@ -469,7 +479,7 @@ export function ContactForm() {
           <TurnstileWidget
             ref={turnstileRef}
             siteKey={PUBLIC_TURNSTILE_SITE_KEY}
-            action="contact_enquiry"
+            action="contact_message"
             activated
             onActivate={() => setTurnstileActivated(true)}
             onTokenChange={handleTurnstileToken}

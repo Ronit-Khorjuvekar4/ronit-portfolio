@@ -34,7 +34,7 @@ Fonts are self-hosted in `src/app/fonts/` (`.woff2` with bundled OFL licenses) a
 ## 3. Section Specifications Implemented
 
 ### Navigation (`SiteNav`) & Hero (`#top`)
-- **SiteNav**: Single-row desktop navigation (`Work`, `About`, `Services`, `Let's Talk`), live IST indicator (`IstClock`), magnetic CTA, scroll hide/reveal (`> 520px`), and accessible mobile modal drawer (`#d-menu`).
+- **SiteNav**: Single-row desktop navigation (`Work`, `About`, `Expertise`, `Let's Connect`), live IST indicator (`IstClock`), magnetic CTA, scroll hide/reveal (`> 520px`), and accessible mobile modal drawer (`#d-menu`).
 - **Hero**: Full-viewport dark section with immediately visible `dHeroSettle`/`dHeroFade` typography, deferred interactive Canvas 2D torus-knot ribbon sculpture (`HeroSculptureLazy` / `HeroSculpture`, mobile `1.2x` DPR & `~30 fps` cadence), `[data-knock]` luminance knock-out, and split `HeroPauseButton` (`MotionProvider` pause/resume control).
 
 ### Selected Work (`#work`)
@@ -46,23 +46,23 @@ Fonts are self-hosted in `src/app/fonts/` (`.woff2` with bundled OFL licenses) a
 - **Visual System**: Extends Concept D tokens (`Ink`, `Ivory`, `Lime`, `Surface`) cleanly via scoped styles (`src/app/styles/concept-d-case-study.css`), paired with each project's card brand palette (`#1E3326` Kerala, `#ECEBE7` Practice, `#3337B4` Only Test Series, `#EE7D23` Only Education) with guaranteed WCAG contrast.
 - **Cross-Route Navbar Treatment**: On non-homepage routes (`.nav--case`), the top-left `ronit.` brand mark adopts an obsidian backdrop pill matching `.nav__bar` so it remains high-contrast across bright (`#ECEBE7`) and warm orange (`#EE7D23`) hero sections.
 - **Refined Horizontal Banner (`CaseStudyHero`)**: Compact metadata header (`← BACK TO SELECTED WORK` beside subtle visible breadcrumb `Home / {study.title}` in `.cs-crumb__trail` matching JSON-LD `BreadcrumbList`) sits above asymmetric split typography/facts (`cs-title` at `clamp(38px, 6.2vw, 92px)`) and a compact side-by-side two-column device stage (`.cs-stage`: desktop preview `minmax(0, 1fr)` on the left, mobile preview `minmax(0, 0.28fr)` vertically centered beside it on the right at `>=700px`; desktop-only `--single` fallback when `mobile` is null; vertical stack on mobile `<=699px`).
-- **Editorial Section Flow**: Hero → `(01) Overview & Context` (ivory `#F3F3EC`) → `(02) Role & Capabilities` (ink `#101110`, transparently distinguishing portfolio attribution from publicly observable live capabilities) → `(03) Website Experience` (surface `#222420`, paired captures + sticky full-scroll architecture guide + Only Education 6-module screen grid) → Optional `(04) Outcomes` (omitted when unverified) → Lime Closing CTA (`Have a project like this in mind?`) → `Next Case Study` cycling published routes (`01 -> 02 -> 03 -> 04 -> 01`) + `SiteFooter`.
+- **Editorial Section Flow**: Hero → `(01) Overview & Context` (ivory `#F3F3EC`) → `(02) Role & Capabilities` (ink `#101110`, transparently distinguishing portfolio attribution from publicly observable live capabilities) → `(03) Website Experience` (surface `#222420`, paired captures + sticky full-scroll architecture guide + Only Education 6-module screen grid) → Optional `(04) Outcomes` (omitted when unverified) → Lime Closing CTA (`Want to discuss this build or connect?` / `Let's Connect →`) → `Next Case Study` cycling published routes (`01 -> 02 -> 03 -> 04 -> 01`) + `SiteFooter`.
 - **Branded Icons & Social Previews (`src/app/` + `public/og/`)**: Concept D Ink/Ivory/Lime `r.` app icons (`icon.svg`, multi-frame `favicon.ico`, `apple-icon.png`) and five `1200×630` PNG social cards aligned to the homepage dark/lime canvas aesthetic and each case study's brand palette.
 
 ### About (`#about`, Ivory `#F3F3EC`)
 - **Label & Headline**: `(02) ABOUT` — `Curious by nature.` / `Creative by choice.` inside `.rail-head` with light/bold weight contrast.
 - **Editorial Layout (`.about__body`)**:
   - **Left (`4` cols desktop / `5` cols tablet)**: `4:5` portrait figure (`.portrait.rv`) bordered by four `22px` corner crop marks (`.cm`), caption `RONIT KHORJUVEKAR — MUMBAI`, configurable via `profile.portrait.src` in `src/content/profile.ts` (renders striped `.portrait__frame` placeholder until a high-resolution `4:5` photo is supplied).
-  - **Right (`7` cols desktop/tablet)**: Positioning lead, bio paragraph, and 3-column numbered principles (`i — Listen` / `Business first`, `ii — Shape` / `A point of view`, `iii — Build` / `Made to last`).
+  - **Right (`7` cols desktop/tablet)**: Positioning lead, bio paragraph, and 3-column numbered principles (`i — Listen` / `Purpose first`, `ii — Shape` / `A point of view`, `iii — Build` / `Made to last`).
   - **Bottom Statement Bar (`.statement`)**: `Beautiful on the outside.` / `Powerful under the hood.` (bottom lime highlighter band on bold line) paired with right-aligned `4+` / `YEARS OF SOFTWARE DEVELOPMENT`.
 
-### Services & Technology Explorer (`#services`, Ink `#101110`)
-- **Label & Headline**: `(03) SERVICES` — `Good ideas deserve` / `great websites.` (`dim` second line) inside `.sec-head`.
+### Expertise & Technology Explorer (`#services`, Ink `#101110`)
+- **Label & Headline**: `(03) EXPERTISE` — `Good ideas deserve` / `great websites.` (`dim` second line) inside `.sec-head`.
 - **Two-Column Layout (`>=700px`)**:
   - **Left (`8` cols desktop / `7` cols tablet)**: Six interactive `<button className="srow">` controls (`01`–`06`) separated by hairline rules (`--on-ink-line`). Selecting via hover, focus, click/tap, or `ArrowUp`/`ArrowDown` sets `aria-pressed="true"`, lime index number, ivory title shifted `12px` right (on tablet/desktop), without changing row height or shifting layout.
   - **Right (`3` cols desktop / `4` cols tablet, `position: sticky; top: 104px`)**: `TechnologyExplorer` (`#svc-tools-panel`) listing all six capabilities (`Next.js`, `Node.js`, `Python`, `MySQL`, `AI Integration & Automation`, `Technical SEO`). Active capabilities show a `2px` lime left rail, crisp `8px × 8px` (`flex: none`) lime square marker, bright ivory label, and screen-reader status; inactive capabilities dim subtly while remaining legible.
-  - **Canvas Overlay (`.svc__map`)**: Animated dashed lime cubic bézier curves (`dash [6, 8]`, `lineDashOffset = -t * 40`, `6px` square anchors) connecting the active service row to each mapped tool on every frame.
-- **Mobile (`<=699px`)**: Hides `.svc__map` and `aside.tools`, displaying client-friendly `TYPICAL TOOLS: ...` inline inside each full-width tap row and disabling horizontal title translation so content never wraps unexpectedly or overflows.
+  - **Canvas Overlay (`.svc__map`)**: Animated dashed lime cubic bézier curves (`dash [6, 8]`, `lineDashOffset = -t * 40`, `6px` square anchors) connecting the active expertise row to each mapped tool on every frame.
+- **Mobile (`<=699px`)**: Hides `.svc__map` and `aside.tools`, displaying `CORE STACK: ...` inline inside each full-width tap row and disabling horizontal title translation so content never wraps unexpectedly or overflows.
 
 ### Creative Playground (`#lab`, Raised Surface `#222420`)
 - **Label & Headline**: `(04) PLAYGROUND` — `Because the web should` / `never be boring.` (`dim` second line) inside `.sec-head`.
@@ -71,17 +71,17 @@ Fonts are self-hosted in `src/app/fonts/` (`.woff2` with bundled OFL licenses) a
   - **Experiment 02 — Kinetic Type (`KineticType.tsx`)**: Canvas 2D particle field sampled from `Space Grotesk 700` via `src/lib/particles.ts` (`"Built different"` default = `2,388` particles at `1440×900`), `Your words` input capped at `18` characters (`{len}/18`), `Force` segmented modes (`Repel`, `Attract`, `Swirl`), `Scatter` button, and spring-return physics with lime highlight above `1.4 px/frame`.
 - **Stage Touch & Responsive Rules**: Desktop `clamp(340px, 35vw, 500px)` height; Tablet full-width stack; Mobile square `1:1` (`GeometryLab`) and `4:3.4` (`KineticType`), full-width segmented controls, `touch-action: pan-y` on `.xp__stage` so vertical scrolling is never trapped.
 
-### Process (`#process`, Ivory `#F3F3EC`)
-- **Label & Headline**: `(05) PROCESS` — `From idea` / **to experience.** inside `.rail-head` with hairline separator.
+### How I Build (`#process`, Ivory `#F3F3EC`)
+- **Label & Headline**: `(05) HOW I BUILD` — `From idea` / **to experience.** inside `.rail-head` with hairline separator.
 - **Timeline Layout (`.steps`)**: Four numbered stages (`01 Discover`, `02 Design`, `03 Develop`, `04 Launch`) topped by `.step__node` `22px` square markers (hover/focus rotate `45deg` in lime `#D2FA75`) along `.steps__track` (`2px`).
 - **Scroll Progression (`ProcessTrack.tsx`)**: Desktop (`>=1100px`) animates `.steps__fill` horizontally (`scaleX`), mobile (`<=699px`) stacks vertically (`50px` left gutter) and animates `scaleY`, tablet (`700–1099px`) switches to a `2×2` grid with track hidden; static full line under global pause / `prefers-reduced-motion`, CSS `animation-timeline: view()` fallback without JS.
 
 ### Contact (`#contact`, Lime `#D2FA75`)
-- **Label & Headline**: `(06) CONTACT — LET'S TALK` — oversized display headline `LET'S MAKE / SOMETHING / GREAT.` on the left beside `#101110` direct contact rows (`ronit.khorjuvekar04@gmail.com`, `+91 98206 97345` WhatsApp).
-- **Enquiry Form (`ContactForm.tsx`)**: Underline-styled inputs (`Name`, `Email`, `Project type`, `Approximate budget`, `Project description`), accessible burgundy (`#8F1D18`) inline validation errors (`aria-invalid`, `aria-describedby`), focus movement to first invalid field, deferred interaction-triggered Cloudflare Turnstile widget (`TurnstileWidget.tsx` inside `role="group"` with `pagehide`/`pageshow` bf-cache cleanup), off-screen honeypot field, magnetic ink submit button (`Sending enquiry...` disabled lock), and high-contrast ink `role="status"` / `role="alert"` banners for `success`, `error`, `rate-limited`, and `unavailable` states preserving user input and retry `submissionId` across failures.
+- **Label & Headline**: `(06) CONTACT — LET'S CONNECT` — oversized display headline `GOOD THINGS / START WITH A / CONVERSATION.` on the left beside `#101110` direct contact rows (`ronit.khorjuvekar04@gmail.com`, `+91 98206 97345` WhatsApp).
+- **Contact Form (`ContactForm.tsx`)**: Underline-styled inputs (`Name`, `Email`, `Topic`, `Message`), accessible burgundy (`#8F1D18`) inline validation errors (`aria-invalid`, `aria-describedby`), focus movement to first invalid field, deferred interaction-triggered Cloudflare Turnstile widget (`TurnstileWidget.tsx` inside `role="group"` with `pagehide`/`pageshow` bf-cache cleanup), off-screen `hp_guard` honeypot field, magnetic ink submit button (`Send Message` / `Sending message...` disabled lock), and high-contrast ink `role="status"` / `role="alert"` banners for `success`, `error`, `rate-limited`, and `unavailable` states preserving user input and retry `submissionId` across failures.
 
 ### Footer (`SiteFooter`)
-- **Dark Ground (`#101110`)**: Four-column grid (`Intro + Start a Project →`, `Index` links `#work`/`#about`/`#services`/`#contact` with `prefetch={false}` on cross-route destinations, confirmed `Contact` links + `Mumbai, India`, and non-link `Social — links pending` placeholders with zero `href="#"`), bar (`© 2026 Ronit Khorjuvekar`, `RONIT — Built different`, `Back to top ↑` via `BackToTopLink`), and `27.5vw` `ronit.` `.foot__mark` (`#5F625B`, `>3.1:1` contrast) contained cleanly via `overflow: hidden`.
+- **Dark Ground (`#101110`)**: Four-column grid (`Intro + Let's Connect →`, `Index` links `#work`/`#about`/`#services`/`#contact` with `prefetch={false}` on cross-route destinations, confirmed `Contact` links + `Mumbai, India`, and non-link `Social — links pending` placeholders with zero `href="#"`), bar (`© 2026 Ronit Khorjuvekar`, `RONIT — Built different`, `Back to top ↑` via `BackToTopLink`), and `27.5vw` `ronit.` `.foot__mark` (`#5F625B`, `>3.1:1` contrast) contained cleanly via `overflow: hidden`.
 
 ## 4. Responsive, Accessibility & Motion Summary
 

@@ -1,69 +1,69 @@
-# Performance Audit & Optimization Report (Task 11)
+# Performance Audit & Optimization Report (Tasks 11 & 11B)
 
-This document summarizes the measured runtime, bundle, image, and main-thread performance profiling and optimizations completed across **Ronit Khorjuvekar Portfolio V2 (`Concept D — Digital Craftsmanship`)**.
+This document summarizes measured runtime, bundle, image, font, CSS, and main-thread performance profiling and optimizations completed across **Ronit Khorjuvekar Portfolio V2 (`Concept D — Digital Craftsmanship`)**.
 
 > [!NOTE]
-> **Measurement Scope & Conditions**: All Lighthouse benchmarks below were captured locally using Lighthouse `12.8.2` (simulated Config B production build `SITE_URL="https://ronitkhorjuvekar.dev"`, `SITE_INDEXABLE="true"` against local `next start`, 3 runs per route/form-factor -> median). Simulated mobile results reflect Lighthouse's Lantern Moto G Power (`4x` CPU slowdown, Slow 4G network) model and synthetic `TBT` (Total Blocking Time); real-user field telemetry (`CrUX`, `LCP`, `INP`, `CLS`) can only be observed after production traffic is live.
+> **Measurement Scope & Conditions**: All Lighthouse benchmarks below were captured locally using Lighthouse `12.8.2` against a Config B production `next start` server (`SITE_URL="https://ronitkhorjuvekar.dev"`, `SITE_INDEXABLE="true"`, pre-warmed routes, sequential 3-run sets with 3 s inter-run cooldown -> median). Mobile runs use Lighthouse's Lantern Moto G Power emulation (`4x` CPU slowdown, Slow `4G`); `TBT` is synthetic lab blocking time, whereas production real-user telemetry (`LCP`, `INP`, `CLS`) requires live traffic in Chrome UX Report / Search Console.
 
 ---
 
-## 1. Before vs. After Lighthouse 3-Run Medians
+## 1. Benchmark Progression (3-Run Medians)
 
-| Target (`next start` Config B) | Baseline Perf -> Final Perf | Baseline A11y -> Final | Baseline BP -> Final | Baseline SEO | FCP (Base -> Final) | LCP (Base -> Final) | TBT (Base -> Final) | Speed Index (Base -> Final) | CLS |
+### Desktop (All 5 Published Routes)
+
+| Route (`next start` Config B) | Final Perf (`[r1,r2,r3]`) | A11y | BP | SEO | FCP | LCP | TBT | Speed Index | CLS |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `/` Desktop | `100` -> **`100`** | `93` -> **`100`** | `100` -> **`100`** | `100` -> **`100`** | `400.4 ms` -> `410.3 ms` | `709.7 ms` -> `694.8 ms` | `0 ms` -> `2.0 ms` | `718.3 ms` -> `654.3 ms` | `0` |
-| `/` Mobile | `70` -> **`76`** *(runs: 76, **91**, 69)* | `93` -> **`100`** | `100` -> **`100`** | `100` -> **`100`** | `1,468.4 ms` -> `1,146.1 ms` | `4,277.8 ms` -> **`3,286.6 ms`** | `479.2 ms` -> `657.8 ms` *(run 2: `197 ms`)* | `5,035.8 ms` -> **`1,717.4 ms`** | `0` |
-| `/work/only-test-series` Desktop | `100` -> **`100`** | `96` -> **`100`** | `100` -> **`100`** | `100` -> **`100`** | `368.8 ms` -> **`290.0 ms`** | `663.6 ms` -> **`630.3 ms`** | `32.5 ms` -> **`0 ms`** | `673.7 ms` -> **`384.0 ms`** | `0` |
-| `/work/only-test-series` Mobile | `78` -> **`90`** | `96` -> **`100`** | `100` -> **`100`** | `100` -> **`100`** | `1,426.3 ms` -> **`794.1 ms`** | `3,822.7 ms` -> **`2,842.9 ms`** | `351.0 ms` -> **`267.0 ms`** | `4,309.9 ms` -> **`931.2 ms`** | `0` |
-| `/work/the-kerala-table` Desktop | *Baseline not run* -> **`100`** | **`100`** | **`100`** | **`100`** | `206.3 ms` | `608.0 ms` | `0 ms` | `297.3 ms` | `0` |
-| `/work/the-kerala-table` Mobile | *Baseline not run* -> **`94`** | **`100`** | **`100`** | **`100`** | `903.4 ms` | `2,943.3 ms` | `149.9 ms` | `915.0 ms` | `0` |
-| `/work/practice-architects` Desktop | *Baseline not run* -> **`100`** | **`100`** | **`100`** | **`100`** | `282.8 ms` | `642.2 ms` | `3.0 ms` | `414.0 ms` | `0` |
-| `/work/practice-architects` Mobile | *Baseline not run* -> **`85`** | **`100`** | **`100`** | **`100`** | `759.4 ms` | `2,918.7 ms` | `404.9 ms` | `1,488.7 ms` | `0` |
-| `/work/only-education` Desktop | *Baseline not run* -> **`100`** | **`100`** | **`100`** | **`100`** | `451.3 ms` | `726.7 ms` | `10.5 ms` | `572.8 ms` | `0` |
-| `/work/only-education` Mobile | *Baseline not run* -> **`89`** | **`100`** | **`100`** | **`100`** | `1,035.2 ms` | `3,050.9 ms` | `247.5 ms` | `1,172.5 ms` | `0` |
+| `/` Desktop | **`100`** (`[100,100,100]`, stdev `0.0`) | `100` | `100` | `100` | `354.7 ms` | `670.9 ms` | `0 ms` | `560.2 ms` | `0` |
+| `/work/the-kerala-table` Desktop | **`100`** (`[100,100,100]`, stdev `0.0`) | `100` | `100` | `100` | `250.2 ms` | `630.5 ms` | `0 ms` | `372.4 ms` | `0` |
+| `/work/practice-architects` Desktop | **`100`** (`[100,100,100]`, stdev `0.0`) | `100` | `100` | `100` | `300.0 ms` | `715.7 ms` | `1.0 ms` | `421.6 ms` | `0` |
+| `/work/only-test-series` Desktop | **`100`** (`[100,100,100]`, stdev `0.0`) | `100` | `100` | `100` | `387.8 ms` | `650.0 ms` | `0.5 ms` | `511.9 ms` | `0` |
+| `/work/only-education` Desktop | **`100`** (`[100,100,100]`, stdev `0.0`) | `100` | `100` | `100` | `285.2 ms` | `691.8 ms` | `0 ms` | `359.5 ms` | `0` |
 
-### Key Bundle & Transfer Deltas Observed
-- **Case Study Client JS (`CaseStudyMotion`)**: Replaced eager `gsap` + `ScrollTrigger` + `@gsap/react` (`129,539 B` chunk + `40.8 ms` forced reflow on hydration) with a **`1,023 B`** zero-GSAP native `IntersectionObserver` + `WeakSet` reveal (`-99.2%` on `CaseStudyMotion`; total direct JS transfer on `/work/*` reduced to **`152,476 B`**).
-- **Homepage Client JS**: Dynamic code-splitting of GSAP ScrollTrigger (`attachProjectStackMotion.ts` & `attachProcessTrackMotion.ts`) kept **`118,758 B`** of raw GSAP/ScrollTrigger chunks (`2a3iml0rheide.js`, `04s0sdy-i_vwo.js`, `2fl6bt5w2owmq.js`, `18j9ciupj2nra.js`) completely out of initial HTML/startup transfer (**`198,380 B`** transferred vs ~`248 KB` pre-split).
-- **Homepage Mobile Speed Index & LCP**: Speed Index fell **`5,035.8 ms -> 1,717.4 ms` (`-65.9%`)** and Mobile LCP improved by nearly a full second (`4,277.8 ms -> 3,286.6 ms`) across 3-run medians (while local Windows headless CPU variance during HTML parse caused run-to-run `home_mobile` scores between `69`, `76`, and `91` [with `TBT` `197 ms` in run 2 and `112 ms` / `91` in clean standalone diagnostic checks]).
+### Mobile Progression: Task 11 -> Task 11B Clean Baseline -> Task 11B Final
 
----
+| Route (`next start` Config B) | Task 11 Perf -> 11B Base -> **11B Final** (`runs`, stdev) | A11y / BP / SEO / CLS | FCP (`11B Base` -> **Final**) | LCP (`11B Base` -> **Final**) | TBT (`Task 11` -> `11B Base` -> **Final**) | JS Xfer (`11B Base` -> **Final**) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `/` Mobile | `76` -> `92` -> **`92`** (`[92,92,67]`, `14.43`) | `100` / `100` / `100` / **`0`** | `1,186.6 ms` -> `1,340.7 ms` | `3,270.3 ms` -> **`3,122.1 ms`** | `657.8 ms` -> `128.0 ms` -> **`151.0 ms`** | `198,380 B` -> **`167,452 B`** (`-15.6%`) |
+| `/work/the-kerala-table` Mobile | `94` -> `92` -> **`92`** (`[84,93,92]`, `4.93`) | `100` / `100` / `100` / **`0`** | `929.2 ms` -> `960.0 ms` | `2,826.2 ms` -> `3,023.6 ms` | `149.9 ms` -> `226.6 ms` -> **`194.7 ms`** | `152,476 B` -> `152,626 B` |
+| `/work/practice-architects` Mobile | `85` -> `94` -> **`93`** (`[90,93,94]`, **`2.08`**) | `100` / `100` / `100` / **`0`** | `924.5 ms` -> **`906.6 ms`** | `2,934.0 ms` -> **`2,899.9 ms`** | `404.9 ms` -> `127.8 ms` -> **`175.5 ms`** | `152,476 B` -> `152,626 B` |
+| `/work/only-test-series` Mobile | `90` -> `91` -> **`93`** (`[94,91,93]`, **`1.53`**) | `100` / `100` / `100` / **`0`** | `813.0 ms` -> `918.3 ms` | `2,926.0 ms` -> **`2,899.0 ms`** | `267.0 ms` -> `240.5 ms` -> **`155.8 ms`** | `152,476 B` -> `152,626 B` |
+| `/work/only-education` Mobile | `89` -> `86` -> **`92`** (`[90,93,92]`, **`1.53`**) | `100` / `100` / `100` / **`0`** | `941.7 ms` -> `1,111.9 ms` | `3,023.4 ms` -> `3,096.7 ms` | `247.5 ms` -> `338.5 ms` -> **`111.0 ms`** | `152,476 B` -> `152,626 B` |
 
-## 2. Bottlenecks Found & Engineering Fixes Applied
-
-### A. Hero Paint Delay & Canvas Scheduling (`Hero.tsx`, `HeroSculptureLazy.tsx`, `HeroSculpture.tsx`, `HeroPauseButton.tsx`, `concept-d.css`)
-- **Finding**: Baseline Hero headline lines (`.ln > span`) started translated `108%` outside `overflow: hidden` boxes with `.15s` / `.28s` / `.41s` staggered CSS animation delays (`Render Delay` dominated mobile LCP `4,277.8 ms`), while `HeroPauseButton` was exported from `HeroSculpture.tsx`, pulling `ribbon.ts` into the synchronous Hero entry. `HeroSculpture` also ran `knockRectsFor()` (`getBoundingClientRect()` ×5) on every `requestAnimationFrame` tick (`Style & Layout: 2,170.8 ms`).
-- **Fix**:
-  - Split `HeroPauseButton` into `src/components/hero/HeroPauseButton.tsx` and kept `HeroSculpture` loaded dynamically inside `HeroSculptureLazy.tsx` (yielding initial paint + browser idle via `requestAnimationFrame` + `requestIdleCallback(..., { timeout: 1400 })` with `80 ms` fallback when `requestIdleCallback` is absent).
-  - Replaced delayed off-screen Hero entrance keyframes with immediately visible `dHeroSettle` (`translateY(14px -> 0)`) and `dHeroFade` (`opacity: .92 -> 1`) while keeping below-the-fold `.mline > span` scroll reveals (`dRise`).
-  - Cached `[data-knock]` measurements in `HeroSculpture.tsx` (`knockCacheRef`) invalidated cleanly on `ResizeObserver`, `document.fonts.ready`, and initial settle instead of querying DOM geometry per animation frame.
-
-### B. Canvas Forced Reflows, Mobile DPR & Frame Pacing (`canvas.ts`, `ribbon.ts`, `motion.tsx`, `ServicesExplorer.tsx`)
-- **Finding**: `prepCanvas()` called `cv.getBoundingClientRect()` unconditionally at 60fps, causing forced reflows under Lighthouse mobile CPU throttling, and Hero's 60fps `Path2D` software rasterization saturated Chromium's main thread.
-- **Fix**:
-  - Updated `src/lib/canvas.ts` (`prepCanvas`) to cache `DOMRect` per `<canvas>` in a `WeakMap` invalidated by passive `scroll`/`resize` listeners and a shared `ResizeObserver` (`0` forced reflows during steady animation frames).
-  - Capped mobile `< 700 px` DPR at `1.2` (`2.0` desktop), lowered `PRESETS.heroSmall.N` from `150` to `120`, and added `minFrameMs: () => (window.innerWidth < 700 ? 32 : 0)` in `useAnimationLoop` with compensated rotational spin increment (`+0.0024`) so mobile draws ~30fps at identical visual angular velocity.
-  - Updated `ServicesExplorer.tsx` to cache connector anchor coordinates across steady frames, invalidate on scroll/resize/selection, and enable `stopWhenPaused: true`.
-
-### C. GSAP Dynamic Loading (`ProjectStack.tsx`, `attachProjectStackMotion.ts`, `ProcessTrack.tsx`, `attachProcessTrackMotion.ts`)
-- **Finding**: Even with `next/dynamic` (`ssr: true`), `ProjectStack` and `ProcessTrack` imported `gsap`, `gsap/ScrollTrigger`, and `@gsap/react` statically and woke up after `280–320 ms`, executing `gsap.ticker` and `ScrollTrigger.refresh()` while the visitor was still at `y = 0`.
-- **Fix**:
-  - Removed all static GSAP imports from `ProjectStack.tsx` and `ProcessTrack.tsx`.
-  - Extracted `src/components/work/attachProjectStackMotion.ts` (loaded dynamically only once `window.scrollY > 16`, a section hash is targeted, or `IntersectionObserver` detects `#work` entering scroll proximity) and `src/components/process/attachProcessTrackMotion.ts` (loaded via `IntersectionObserver` `rootMargin: '900px 0px'`, `#process`/`#contact` hash, or `scrollY > 2200`).
-  - CSS `position: sticky` card stacking and `@supports (animation-timeline: view())` continue working seamlessly prior to dynamic GSAP attachment and with JavaScript disabled.
-
-### D. Case Study Bundle & Cross-Route Prefetch (`CaseStudyMotion.tsx`, `concept-d-case-study.css`, `SiteNav.tsx`, `SiteFooter.tsx`, `CaseStudyHero.tsx`, `CaseStudyCTA.tsx`, `CaseStudyNext.tsx`, `MagneticLink.tsx`)
-- **Finding**: `/work/only-test-series` loaded GSAP solely for subtle `y: 18 -> 0` entrances and eagerly prefetched `/` (`427 KB` homepage JS) via cross-route `<Link href="/#...">` anchors.
-- **Fix**: Rewrote `CaseStudyMotion.tsx` with native `IntersectionObserver` + CSS `data-cs-state="waiting" | "shown"` transitions (keeping initial `opacity: 1`), added `prefetch={false}` on cross-route `/#...` navigation/CTA links, and tightened `sizes` attributes in `DeviceFrame.tsx`, `CaseStudyHero.tsx`, and `CaseStudyExperience.tsx` alongside adding `512` to `images.imageSizes` in `next.config.ts`.
-
-### E. Third-Party Turnstile Deferral & `bf-cache` (`TurnstileWidget.tsx`, `ContactForm.tsx`)
-- **Finding**: Eagerly fetching Cloudflare Turnstile on initial homepage paint loaded third-party JS upfront and left a live third-party iframe active during navigation (`bf-cache` blocker).
-- **Fix**: Defer Turnstile script injection until form interaction (`onFocusCapture`, `onPointerDownCapture`, prompt click, or submit) and tear down the widget iframe on `pagehide` while re-mounting cleanly on `pageshow` (`event.persisted`).
+> **Variance & Host Noise Note**: All four case study mobile targets now hold steady **`92–93`** medians with low run-to-run variance (`stdev 1.53–4.93`, up from `9.17` on Only Education and `85` prior median on Practice Architects), and Homepage mobile reduced direct JS payload by **`30,928 B`** while keeping **`92`** in Runs `1` (`135.5 ms` TBT) and `2` (`151.0 ms` TBT). Run `3` of Homepage mobile hit an isolated `67` outlier (`1,485.9 ms` TBT with `styleLayout 3,282.5 ms` and a `1,362 ms` main-thread stall at `t = 887.6 ms` during Windows local headless execution).
 
 ---
 
-## 3. Known Remaining Constraints & Trade-offs
-1. **Mobile `LCP` (`2.84 s – 3.29 s`) & `unused-javascript`**: Under Lighthouse's Slow 4G (`1.6 Mbps`, `150 ms` RTT) model, self-hosted `Space Grotesk` / `Manrope` / `IBM Plex Mono` `.woff2` files and Next/React client runtime JS (`092r-mewpaf3q.js`, `24pmacv9f6q9n.js`) still dominate mobile element render timing (~`80%` render delay vs `17–22 ms` local TTFB), and below-fold interactive SSR components remain inside initial client chunk manifests. We intentionally preserved SSR markup accessibility, self-hosted font fidelity, and interactive functionality rather than stripping Canvas art or hiding SSR sections behind blank spinners.
-2. **Legacy Polyfill Audit (`legacy-javascript`)**: Next.js `16.4.6` ships baseline ES compatibility helpers (`~13–14 KiB`) flagged by Lighthouse as legacy JavaScript.
-3. **Scroll Image Aspect Ratio (`uses-responsive-images`)**: Homepage `kerala-scroll.webp` (`1600×4000` scrollable preview cropped inside `scard__view`) triggers Lighthouse's pixel-ratio area heuristic despite `w=512` / `w=640` delivery, because scrolling captures require vertical headroom for the 7-second hover preview.
-4. **Unused Legacy Directory (`public/images/`)**: `8` unreferenced legacy placeholder files remain on disk in `public/images/` (not requested by any route; candidate for safe cleanup after owner review).
+## 2. Task 11 Optimizations (Initial Audit Baseline -> Post-Task 11)
+
+1. **Case Study Client JS (`CaseStudyMotion`)**: Replaced eager `gsap` + `ScrollTrigger` + `@gsap/react` (`129,539 B` chunk) with a **`1,023 B`** native `IntersectionObserver` + `WeakSet` transition trigger, eliminating `40.8 ms` forced reflow on hydration.
+2. **Dynamic GSAP Code-Splitting (`ProjectStack.tsx`, `ProcessTrack.tsx`)**: Extracted `attachProjectStackMotion.ts` and `attachProcessTrackMotion.ts`, keeping raw GSAP/ScrollTrigger chunks (`~118.8 KB` uncompressed) out of initial homepage transfer while preserving CSS `position: sticky` + `@supports (animation-timeline: view())` progressive enhancement.
+3. **Hero Paint & Canvas Caching (`Hero.tsx`, `HeroSculptureLazy.tsx`, `HeroPauseButton.tsx`, `canvas.ts`, `ribbon.ts`, `ServicesExplorer.tsx`)**: Split `HeroPauseButton` out of `HeroSculpture.tsx`, replaced hidden `translateY(108%)` delays with visible `dHeroSettle` / `dHeroFade` entrance transitions, cached `DOMRect` (`WeakMap`) and `[data-knock]` measurements across steady frames, and added `512` to `images.imageSizes` with tighter `sizes` + `prefetch={false}` on cross-route `/#...` links.
+4. **Cloudflare Turnstile Deferral (`TurnstileWidget.tsx`)**: Deferred external `challenges.cloudflare.com` script load until form interaction and added `pagehide`/`pageshow` teardown/remount for `bf-cache`.
+
+---
+
+## 3. Task 11B Targeted Root-Cause Fixes (Clean Baseline -> Final)
+
+Diagnostic inspection of the clean sequential Task 11B baseline traces (`scratch/diagnose_11b_trace.py`) identified four remaining bottlenecks fixed in Task 11B:
+
+1. **V8 ICU Startup Blocking (`src/components/ui/IstClock.tsx`)**:
+   - *Finding*: `new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata' })` triggered cold ICU timezone database initialization inside `TimerFire`, creating a `~50.8 ms` unthrottled (`~203 ms` mobile-throttled) blocking task at `t ≈ 448 ms` on `/` and `~26.7 ms` (`~107 ms` throttled) across every `/work/[slug]` route.
+   - *Fix*: Replaced `toLocaleTimeString` with pure deterministic `UTC+05:30` (`+330` minute) arithmetic formatted directly as `HH:MM IST`, eliminating ICU startup work on all 5 routes.
+2. **Hero SVG Wireframe Poster & Mobile Canvas Cost (`HeroSculptureLazy.tsx`, `HeroSculpture.tsx`, `canvas.ts`, `ribbon.ts`)**:
+   - *Finding*: Under Lighthouse mobile throttling, `drawRibbon` recomputed `3 * N` torus curve derivatives/normals every frame (`N = 120`, DPR `1.2`, ~30fps -> 8 trace long tasks), and Hero showed an empty container before idle canvas mount.
+   - *Fix*: Added `HeroTrefoilPoster` (a 2-path static vector SVG matching exact frame-0 geometry so SSR paints crisp wireframe immediately), cached time-invariant torus spine frames per `(p, q, N, twist)` in `ribbon.ts` (`getSpineTable`), capped mobile `< 700 px` DPR to `1` (`canvas.ts`), and tuned `PRESETS.heroSmall` (`N = 96`, `rung = 4`) + compact `< 700 px` frame cadence (`minFrameMs = 45`, ~22fps with `dt`-compensated spin).
+3. **Below-the-Fold Client Chunk Splitting (`ContactForm.tsx`, `contact-constants.ts`, `GeometryLab.tsx`, `KineticType.tsx`, `ServicesExplorer.tsx`)**:
+   - *Finding*: Initial `/` startup eagerly imported `zod` (`108,242 B` uncompressed), `TurnstileWidget`, `particles.ts` (`getComputedStyle` + `document.fonts.load`), `ribbon.ts` (`GeometryLab`), and desktop `ServicesExplorer` canvas listeners before scrolling below the fold.
+   - *Fix*: Isolated zero-dependency validation constants/types in `src/lib/validation/contact-constants.ts`, dynamically imported `@/lib/validation/contact` (preserving jitless Zod parity and a `65px` `.form__turnstile-slot` loading shell on `TurnstileWidget` to guarantee zero button shift on first tap), and gated `KineticType` (`particles.ts`), `GeometryLab` (`ribbon.ts`), and desktop `>= 700 px` `ServicesExplorer` canvas setup behind `IntersectionObserver` proximity (`600 px` / `500 px`) or direct interaction (`js_xfer_bytes` dropped `198,380 B -> 167,452 B`).
+4. **Route CSS Layer Split & Safe Off-Screen Containment (`globals.css`, `work-layer.css`, `case-study-layer.css`, `concept-d.css`)**:
+   - *Finding*: `globals.css` bundled case-study rules (`969` lines) on `/` and homepage sticky-work rules (`631` lines) on `/work/*`, inflating initial stylesheet parse and full-document initial layout.
+   - *Fix*: Imported `work-layer.css` (`concept-d-work.css`) cleanly from `SelectedWork.tsx` and `case-study-layer.css` (`concept-d-case-study.css`) from `work/[slug]/{page,not-found}.tsx` inside `@layer components`, and scoped `@supports (content-visibility: auto)` strictly to off-screen dark bands `.lab, .proc, .foot` (`contain-intrinsic-size: auto 720px`)—explicitly excluding `#work` (sticky integrity), `.contact`, and `.cs-sec`.
+
+---
+
+## 4. Known Remaining Constraints & Intentionally Rejected Trade-Offs
+
+1. **Mobile `LCP` (`2.90 s – 3.12 s`) Under Slow 4G Emulation**: Self-hosted `.woff2` webfonts and React/Next runtime hydration still push mobile text LCP (`<p class="hero__lead">` and case study headings) slightly above an aggressive `2.5 s` simulated Slow 4G mark. Removing `preload` on `plexMono` (`IBM Plex Mono`) was tested and **deliberately rejected** because font swap height adjustments caused CLS regressions (`0.0258` on `/` mobile and `0.158–0.231` on case-study desktop `.cs-stage`), whereas keeping `preload: true` preserves **`CLS = 0`** across all 10 targets.
+2. **Off-Screen Contrast Sampling Under `content-visibility: auto`**: Applying `content-visibility: auto` to `.contact` (`--bone` light surface) and `.cs-sec` was tested and **deliberately removed** because Chromium skipped off-screen surface background painting during axe-core audits (dropping Accessibility to `96–97`). Scoping `content-visibility: auto` strictly to `.lab, .proc, .foot` restored **`100` Accessibility** across every route and viewport.
+3. **Next.js Baseline Helpers & Vertical Scroll Captures**: Next.js `16.4.6` ships `~13–14 KiB` of baseline ES compatibility shims (`legacy-javascript`), and `kerala-scroll.webp` (`1600×4000` hover preview crop) retains tall vertical dimensions required for the 7-second scroll animation.
+4. **Unused Legacy Directory (`public/images/`)**: `8` unreferenced legacy placeholder files remain in `public/images/` (not loaded by any route; safe to archive/remove after owner review).

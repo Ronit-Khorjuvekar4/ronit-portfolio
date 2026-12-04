@@ -23,7 +23,7 @@ Before implementing Task 10 changes, a programmatic baseline audit against the l
 
 | Module / Asset | Responsibility |
 | --- | --- |
-| `src/content/site.ts` | Centralized `siteConfig` reusing `profile` and `services` (`defaultTitle`, `titleTemplate`, `locale: 'en_IN'`, `locationLabel: 'Mumbai, India'`, `verifiedSocialUrls`, `knownCapabilities`). |
+| `src/content/site.ts` | Centralized `siteConfig` reusing `profile` and technical `expertise` (`defaultTitle`, `titleTemplate`, `locale: 'en_IN'`, `locationLabel: 'Mumbai, India'`, `verifiedSocialUrls`, `knownCapabilities`). |
 | `src/lib/seo/config.ts` | Strict HTTPS origin parser (`parseCanonicalSiteUrl`), `resolveSeoConfig` preview/production indexability gate, `normalizeRoutePath`, and `resolveCanonicalUrl`. |
 | `src/lib/seo/metadata.ts` | Metadata builders (`buildRootMetadata`, `buildHomeMetadata`, `buildCaseStudyMetadata`) enforcing fail-closed robots, self-referencing canonicals, Webmaster verification tags, and complete OG/Twitter metadata. |
 | `src/lib/seo/structured-data.ts` | Schema.org JSON-LD graph builders (`buildHomeStructuredData`, `buildCaseStudyStructuredData`) keyed off verified canonical URLs. |
@@ -41,7 +41,7 @@ Before implementing Task 10 changes, a programmatic baseline audit against the l
 
 | Route | Indexable Mode (`Config B`) | Non-Indexable / Preview (`Config A`) | Title (`document.title`) | Canonical | OG Type |
 | --- | --- | --- | --- | --- | --- |
-| `/` | `index, follow` | `noindex, nofollow, nocache` | `Ronit Khorjuvekar \| Freelance Full-Stack Web Developer` | `https://<domain>` | `website` (`/og/home.png`) |
+| `/` | `index, follow` | `noindex, nofollow, nocache` | `Ronit Khorjuvekar — Creative Full-Stack Developer` | `https://<domain>` | `website` (`/og/home.png`) |
 | `/work/the-kerala-table` | `index, follow` | `noindex, nofollow, nocache` | `The Kerala Table — Restaurant Website Case Study \| Ronit Khorjuvekar` | `https://<domain>/work/the-kerala-table` | `article` (`/og/the-kerala-table.png`) |
 | `/work/practice-architects` | `index, follow` | `noindex, nofollow, nocache` | `Practice Architects — Architecture Website Case Study \| Ronit Khorjuvekar` | `https://<domain>/work/practice-architects` | `article` (`/og/practice-architects.png`) |
 | `/work/only-test-series` | `index, follow` | `noindex, nofollow, nocache` | `Only Test Series — EdTech Web Application Case Study \| Ronit Khorjuvekar` | `https://<domain>/work/only-test-series` | `article` (`/og/only-test-series.png`) |
@@ -88,7 +88,7 @@ you **must trigger a fresh build / Vercel Redeploy** so pre-rendered HTML metada
 ## 5. Structured Data (`JSON-LD`) & Open Graph Design
 
 ### A. Schema.org Graphs (`src/lib/seo/structured-data.ts`)
-- **Homepage (`/`)**: Emits a single sanitized `@graph` containing `WebSite` (`inLanguage: "en"`), `Person` (`Mumbai, India`, `knowsAbout`, conditional `sameAs` once `siteConfig.verifiedSocialUrls` is populated), `ProfilePage`, and all `6` declared `Service` items linked via `@id` (`provider`).
+- **Homepage (`/`)**: Emits a single sanitized `@graph` containing `WebSite` (`inLanguage: "en"`), `Person` (`Mumbai, India`, `knowsAbout`, conditional `sameAs` once `siteConfig.verifiedSocialUrls` is populated), and `ProfilePage` (personal developer positioning with zero `Service` offer nodes).
 - **Case Studies (`/work/[slug]`)**: Emits `Person` (`@id` reference), `WebPage` (with `primaryImageOfPage` dimensions and `breadcrumb` reference), `CreativeWork` (referencing the client `WebSite` when `liveUrl` is verified, without inventing unverified metrics/dates), and `BreadcrumbList` (`Home` -> `{study.title}`, matching the rendered `<nav aria-label="Breadcrumb">` link hierarchy).
 - All JSON-LD blocks are omitted cleanly whenever `canonicalBaseUrl` is `null` so unconfirmed/preview builds never emit fake localhost or example-domain `@id` URIs.
 
@@ -100,10 +100,10 @@ you **must trigger a fresh build / Vercel Redeploy** so pre-rendered HTML metada
 
 ## 6. Initial Keyword Hypotheses (Unverified Until Live Search Data)
 
-These topic clusters reflect Ronit's verified services, Mumbai location, and published client work for initial positioning only (not measured search demand):
+These topic clusters reflect Ronit's verified software capabilities, Mumbai location, and published work for initial positioning only (not measured search demand):
 
-- **Core Developer Identity**: `Ronit Khorjuvekar`, `Ronit Khorjuvekar developer`, `freelance full-stack developer Mumbai`
-- **Service Intent**: `custom website development Mumbai`, `Next.js freelance developer India`, `full-stack web application developer`, `AI workflow automation developer`
+- **Core Developer Identity**: `Ronit Khorjuvekar`, `Ronit Khorjuvekar developer`, `creative full-stack developer Mumbai`
+- **Technical Capabilities**: `Next.js full-stack developer`, `Node.js Python web engineer`, `interactive web experiences`, `AI workflow automation developer`
 - **Portfolio Proof Points**: `The Kerala Table website case study`, `Practice Architects website case study`, `Only Test Series EdTech web app`, `Only Education platform website`
 
 Monitor real impressions, CTR, and average query position in Google Search Console after production launch before refining headings or copy.
@@ -133,7 +133,7 @@ Monitor real impressions, CTR, and average query position in Google Search Conso
 No tracking analytics scripts, advertising pixels, or cookies-for-ads exist in this codebase. However, the live `#contact` form integrates three external processors configured in Task 09B:
 - **Cloudflare Turnstile**: Executes client challenge scripts against `challenges.cloudflare.com` and verifies challenge tokens (`siteverify`).
 - **Upstash Redis**: Stores a one-way **SHA-256 hash** of the visitor's IP address for rate limiting (`CONTACT_RATE_LIMIT_MAX` / `CONTACT_RATE_LIMIT_WINDOW`) and a SHA-256 deduplication hash (`ronit:contact:dedup:*`) — raw IPs are not persisted.
-- **Resend**: Delivers visitor-submitted form fields (`name`, `email`, optional `type`/`budget`, `desc`) directly to the portfolio owner's inbox (`Reply-To` set to visitor).
+- **Resend**: Delivers visitor-submitted form fields (`name`, `email`, optional `topic`, `message`) directly to the portfolio owner's inbox (`Reply-To` set to visitor).
 
 Before marketing the public domain broadly, consider adding a lightweight Privacy / Data Notice modal or route explaining contact-form data handling (this operational note is not legal advice; consult applicable regulations such as DPDP/GDPR if targeting regulated regions).
 

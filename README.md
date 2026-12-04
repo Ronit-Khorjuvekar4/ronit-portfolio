@@ -89,7 +89,7 @@ src/
 │   └── page.tsx                 # Skip link, SiteNav, Hero, SelectedWork, About, Services, Playground, Process, Contact, SiteFooter
 ├── components/
 │   ├── case-study/              # CaseStudyHero, Overview, Capabilities, Experience, Outcomes, CTA, Next, Motion
-│   ├── contact/                 # ContactForm, TurnstileWidget & FormField
+│   ├── contact/                 # ContactForm, TurnstileWidget, FormField & honeypot helper
 │   ├── hero/                    # Hero (server), HeroSculptureLazy, HeroSculpture + HeroPauseButton
 │   ├── layout/                  # SiteNav (pathname-aware), SiteFooter, BackToTopLink
 │   ├── playground/              # GeometryLab, KineticType & ExperimentControls (Canvas 2D)
@@ -101,16 +101,16 @@ src/
 │   └── ui/                      # Concept D primitives (IstClock, MagneticLink)
 ├── content/
 │   ├── case-studies.ts          # Typed /work/[slug] metadata & verification-safe copy synced with `projects.ts`
-│   ├── contact.ts               # Direct links, status copy & shared validation re-exports
-│   ├── process.ts               # Concept D Process section copy & stages (01–04)
+│   ├── contact.ts               # Direct links, topic form copy & shared validation re-exports
+│   ├── process.ts               # Concept D How I Build section copy & stages (01–04)
 │   ├── profile.ts               # Centralized Concept D profile, portrait config & About copy
 │   ├── projects.ts              # Concept D Featured Work data & publication gating (projects 01–05)
-│   ├── services.ts              # Concept D Services (01–06) & capability mapping
+│   ├── services.ts              # Concept D Expertise (01–06) & stack mapping
 │   └── site.ts                  # Centralized SEO baseline (`siteConfig`, locale, verified social links)
 ├── lib/
 │   ├── seo/                     # `config.ts`, `metadata.ts`, and `structured-data.ts` JSON-LD builders
 │   ├── server/                  # `server-only` contact handler, Resend email, Turnstile, Upstash rate limiter & env config
-│   ├── validation/contact.ts    # Shared Zod v4 validation schema, payload limits & API contract types
+│   ├── validation/              # `contact-constants.ts` (zero-dep types/limits) + `contact.ts` (jitless Zod v4 schema)
 │   ├── canvas.ts                # DPR-capped canvas prep & viewport culling
 │   ├── motion.tsx               # useReducedMotion, MotionProvider, useAnimationLoop
 │   ├── particles.ts             # Kinetic Type Canvas 2D particle engine
@@ -133,4 +133,5 @@ tests/
 - **Completed (Task 09 / 09B)**: Functional contact backend pipeline (`POST /api/contact`, shared Zod v4 validation, Cloudflare Turnstile bot protection, Upstash Redis sliding-window rate limiting & dedup lock, Resend server-only email delivery, fail-closed `disabled`/`mock`/`live` modes, non-intrusive honeypot, updated `ContactForm` UX states, automated backend tests, `.env.example`, and `docs/CONTACT-SETUP.md`), plus live local integration & Gmail delivery verification (`Task 09B`).
 - **Completed (Task 10)**: Technical SEO foundation (`src/content/site.ts`, strict `SITE_URL` validation & preview `noindex` / `X-Robots-Tag` safeguards in `src/lib/seo/config.ts` and `next.config.ts`, route metadata & self-referencing canonicals in `src/lib/seo/metadata.ts`, dynamic `sitemap.ts` & `robots.ts`, sanitized Schema.org JSON-LD graphs, branded `r.` favicons, five custom `1200×630` Open Graph PNGs in `public/og/`, hero `<h1>` word-boundary fix, visible case study breadcrumbs, initial Lighthouse audit, and `docs/SEO-SETUP.md`).
 - **Completed (Task 11)**: Performance, security, accessibility & cross-browser QA (`next@16.4.6` / `0` npm vulnerabilities, HTTP security headers + static CSP, `TRUSTED_PROXY_PLATFORM` anti-spoofing, global rate-limit cap & owner-locked atomic Lua email idempotency, immediate Hero typography visibility, cached canvas reflows + mobile 30fps throttling, dynamic GSAP loading, zero-GSAP `CaseStudyMotion`, deferred `bf-cache` Turnstile, `100` Accessibility/Best Practices/SEO across all routes, Chromium/Firefox/WebKit 10-viewport QA, and `PERFORMANCE-AUDIT.md`, `SECURITY-AUDIT.md`, `ACCESSIBILITY-AUDIT.md`, `LAUNCH-CHECKLIST.md`).
+- **Completed (Task 12A / 12A.1)**: Fixed live honeypot browser-autofill trap (`honeypot.ts`) and verified live `next dev` Gmail delivery (`Task 12A`), then repositioned copy, Expertise (`#services`), How I Build (`#process`), `#contact` (`Name`/`Email`/`Topic`/`Message` with `budget` removed), homepage JSON-LD (`Service` removed), and `public/og/home.png` around a personal developer portfolio showcase (`Task 12A.1`).
 - **Remaining (Owner / Post-Deploy)**: Follow `docs/LAUNCH-CHECKLIST.md` — confirm final production HTTPS custom domain (`SITE_URL`) and enable `SITE_INDEXABLE="true"`, verify custom domain Resend SPF/DKIM/DMARC + Turnstile hostnames + `CONTACT_ALLOWED_ORIGINS` (and `TRUSTED_PROXY_PLATFORM` if outside Vercel), submit `/sitemap.xml` in Search Console / Bing Webmaster Tools, test on physical devices & screen readers, and supply pending owner content (`Yes It's Pawsible` assets/URL, `4:5` About portrait, verified social URLs, granular roles/outcomes).

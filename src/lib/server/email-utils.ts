@@ -1,6 +1,6 @@
 // RONIT — Concept D · Server-only email escaping, header sanitization, and Concept D HTML/text templates.
 import 'server-only';
-import type { ContactEnquiryData } from '@/lib/validation/contact';
+import type { ContactMessageData } from '@/lib/validation/contact';
 
 const CRLF_OR_CTRL_RE = /[\r\n\u0000-\u001F\u007F]/g;
 
@@ -29,28 +29,27 @@ export function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => HTML_ENTITIES[char] ?? char);
 }
 
-export interface FormattedEnquiryEmail {
+export interface FormattedContactEmail {
   subject: string;
   html: string;
   text: string;
 }
 
-/** Builds restricted Concept D HTML and plain-text enquiry email payloads with escaped fields. */
-export function formatEnquiryEmail(params: {
-  enquiry: ContactEnquiryData;
+/** Builds restricted Concept D HTML and plain-text contact email payloads with escaped fields. */
+export function formatContactEmail(params: {
+  message: ContactMessageData;
   requestId: string;
   submittedAtIso: string;
-}): FormattedEnquiryEmail {
-  const safeType = stripCrlf(params.enquiry.type) || 'General Enquiry';
-  const safeName = stripCrlf(params.enquiry.name);
-  const safeEmail = stripCrlf(params.enquiry.email);
-  const safeBudget = stripCrlf(params.enquiry.budget) || 'Not specified';
-  const normalizedDesc = params.enquiry.desc.replace(/\r\n?/g, '\n').trim();
+}): FormattedContactEmail {
+  const safeTopic = stripCrlf(params.message.topic) || 'General Conversation';
+  const safeName = stripCrlf(params.message.name);
+  const safeEmail = stripCrlf(params.message.email);
+  const normalizedMessage = params.message.message.replace(/\r\n?/g, '\n').trim();
 
   // Keep subject fixed and free of untrusted visitor input beyond known enum label.
-  const subject = `New Portfolio Enquiry — ${safeType}`;
+  const subject = `New Portfolio Message — ${safeTopic}`;
 
-  const htmlDesc = escapeHtml(normalizedDesc).replace(/\n/g, '<br />');
+  const htmlMessage = escapeHtml(normalizedMessage).replace(/\n/g, '<br />');
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -64,10 +63,10 @@ export function formatEnquiryEmail(params: {
     <tr>
       <td style="padding:24px 28px;background-color:#101110;color:#F3F3EC;">
         <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#D2FA75;margin-bottom:8px;">
-          RONIT // PORTFOLIO ENQUIRY
+          RONIT // PORTFOLIO MESSAGE
         </div>
         <h1 style="margin:0;font-size:24px;line-height:1.25;font-weight:600;color:#F3F3EC;">
-          ${escapeHtml(safeType)}
+          ${escapeHtml(safeTopic)}
         </h1>
       </td>
     </tr>
@@ -76,7 +75,7 @@ export function formatEnquiryEmail(params: {
         <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-collapse:collapse;">
           <tr>
             <td style="padding:10px 0;border-bottom:1px solid rgba(16,17,16,0.16);width:160px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;text-transform:uppercase;color:#555750;vertical-align:top;">
-              Sender Name
+              Name
             </td>
             <td style="padding:10px 0;border-bottom:1px solid rgba(16,17,16,0.16);font-size:16px;font-weight:600;color:#101110;">
               ${escapeHtml(safeName)}
@@ -84,7 +83,7 @@ export function formatEnquiryEmail(params: {
           </tr>
           <tr>
             <td style="padding:10px 0;border-bottom:1px solid rgba(16,17,16,0.16);width:160px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;text-transform:uppercase;color:#555750;vertical-align:top;">
-              Reply-To Email
+              Email
             </td>
             <td style="padding:10px 0;border-bottom:1px solid rgba(16,17,16,0.16);font-size:16px;color:#101110;">
               ${escapeHtml(safeEmail)}
@@ -92,28 +91,20 @@ export function formatEnquiryEmail(params: {
           </tr>
           <tr>
             <td style="padding:10px 0;border-bottom:1px solid rgba(16,17,16,0.16);width:160px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;text-transform:uppercase;color:#555750;vertical-align:top;">
-              Project Type
+              Topic
             </td>
             <td style="padding:10px 0;border-bottom:1px solid rgba(16,17,16,0.16);font-size:16px;color:#101110;">
-              ${escapeHtml(safeType)}
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:10px 0;border-bottom:1px solid rgba(16,17,16,0.16);width:160px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;text-transform:uppercase;color:#555750;vertical-align:top;">
-              Budget Note
-            </td>
-            <td style="padding:10px 0;border-bottom:1px solid rgba(16,17,16,0.16);font-size:16px;color:#101110;">
-              ${escapeHtml(safeBudget)}
+              ${escapeHtml(safeTopic)}
             </td>
           </tr>
         </table>
 
         <div style="margin-top:22px;">
           <div style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;text-transform:uppercase;color:#555750;margin-bottom:8px;">
-            Project Description
+            Message
           </div>
           <div style="padding:16px;background-color:#EAEAE1;border-left:3px solid #101110;font-size:15px;line-height:1.6;color:#101110;word-break:break-word;">
-            ${htmlDesc}
+            ${htmlMessage}
           </div>
         </div>
 
@@ -129,17 +120,16 @@ export function formatEnquiryEmail(params: {
 </html>`;
 
   const text = [
-    'RONIT // NEW PORTFOLIO ENQUIRY',
+    'RONIT // NEW PORTFOLIO MESSAGE',
     '================================',
     `Subject: ${subject}`,
-    `Sender Name: ${safeName}`,
-    `Reply-To Email: ${safeEmail}`,
-    `Project Type: ${safeType}`,
-    `Budget Note: ${safeBudget}`,
+    `Name: ${safeName}`,
+    `Email: ${safeEmail}`,
+    `Topic: ${safeTopic}`,
     '',
-    'Project Description:',
-    '--------------------',
-    normalizedDesc,
+    'Message:',
+    '--------',
+    normalizedMessage,
     '',
     'Metadata:',
     `Submitted (UTC): ${params.submittedAtIso}`,

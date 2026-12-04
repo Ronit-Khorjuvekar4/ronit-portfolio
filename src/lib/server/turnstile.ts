@@ -3,7 +3,7 @@ import 'server-only';
 
 export const TURNSTILE_VERIFY_URL =
   'https://challenges.cloudflare.com/turnstile/v0/siteverify';
-export const TURNSTILE_EXPECTED_ACTION = 'contact_enquiry';
+export const TURNSTILE_EXPECTED_ACTION = 'contact_message';
 const TURNSTILE_TIMEOUT_MS = 5000;
 
 export interface TurnstileVerificationResult {

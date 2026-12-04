@@ -1,6 +1,6 @@
 # Contact Backend Setup Guide (`POST /api/contact`)
 
-This guide walks through configuring live email delivery, bot protection, and distributed rate limiting for the Concept D `#contact` project enquiry pipeline (`POST /api/contact`).
+This guide walks through configuring live email delivery, bot protection, and distributed rate limiting for the Concept D `#contact` message pipeline (`POST /api/contact`).
 
 > [!IMPORTANT]
 > **Fail-Closed Default**: Until `CONTACT_FORM_ENABLED="true"` **and** all required Resend, Cloudflare Turnstile, Upstash Redis, and allowed-origin variables are configured, the backend fails closed with HTTP `503 Service Unavailable` and the frontend directs visitors to your verified Email (`ronit.khorjuvekar04@gmail.com`) and WhatsApp (`+91 98206 97345`) links. No mock delivery ever runs when `NODE_ENV="production"`.
@@ -25,10 +25,10 @@ You will need accounts for three serverless-friendly providers (all offer genero
 2. Under **API Keys**, create a new **Sending access** key (`RESEND_API_KEY`).
    - Do **not** prefix it with `NEXT_PUBLIC_`.
 3. **Testing vs. Custom Domain Sender (`CONTACT_FROM_EMAIL`)**:
-   - **Sandbox testing**: Before verifying a domain, you can set `CONTACT_FROM_EMAIL="Portfolio Enquiry <onboarding@resend.dev>"`, which Resend restricts to delivering only to the verified email address registered on your Resend account (`CONTACT_TO_EMAIL="ronit.khorjuvekar04@gmail.com"`).
+   - **Sandbox testing**: Before verifying a domain, you can set `CONTACT_FROM_EMAIL="Portfolio Contact <onboarding@resend.dev>"`, which Resend restricts to delivering only to the verified email address registered on your Resend account (`CONTACT_TO_EMAIL="ronit.khorjuvekar04@gmail.com"`).
    - **Production custom domain**: Under **Domains** in Resend, add your portfolio domain (for example `ronit.dev`) and publish the SPF, DKIM, and DMARC DNS records Resend provides. Once **Verified**, update:
      ```env
-     CONTACT_FROM_EMAIL="Portfolio Enquiry <enquiry@ronit.dev>"
+     CONTACT_FROM_EMAIL="Portfolio Contact <contact@ronit.dev>"
      CONTACT_TO_EMAIL="ronit.khorjuvekar04@gmail.com"
      ```
 4. **No Auto-Replies**: The server never sends automated confirmation emails back to visitor-supplied email addresses, protecting your sender domain reputation from backscatter spam. Reply manually from your inbox (`Reply-To` is set to the visitor's validated address).
@@ -57,7 +57,7 @@ You will need accounts for three serverless-friendly providers (all offer genero
    - `UPSTASH_REDIS_REST_TOKEN`
 3. Default per-IP quota is `5` requests per `10 m` sliding window (`CONTACT_RATE_LIMIT_MAX="5"`, `CONTACT_RATE_LIMIT_WINDOW="10 m"`), paired with a default global quota of `40` requests per `1 h` (`CONTACT_GLOBAL_RATE_LIMIT_MAX="40"`, `CONTACT_GLOBAL_RATE_LIMIT_WINDOW="1 h"`).
 4. Client IP resolution is governed by `TRUSTED_PROXY_PLATFORM` (`"vercel" | "cloudflare" | "reverse-proxy" | "none"`), auto-detecting `"vercel"` when `VERCEL="1"` and failing closed (`503`) in production if unconfigured on generic hosting. Resolved IPs are normalized via `node:net` and hashed with SHA-256 (`ronit:contact:rl:*`) so raw IP addresses are never persisted in Redis or logs.
-5. An atomic Redis Lua lock (`ronit:contact:dedup:*`, `pending` `120 s` -> `delivered` / `ambiguous` `600 s`) paired with Resend `Idempotency-Key` prevents duplicate emails while preserving original `submittedAtIso` across retries of ambiguous timeouts and releasing only definitively rejected pre-accept failures (verified by `ownerToken`).
+5. An atomic Redis Lua lock (`ronit:contact:dedup:*`, `pending` `120 s` -> `delivered` / `ambiguous` `86400 s` / `24 h`) paired with Resend `Idempotency-Key` prevents duplicate emails while preserving original `submittedAtIso` across retries of ambiguous timeouts and releasing only definitively rejected pre-accept failures (verified by `ownerToken`).
 
 ---
 
@@ -97,24 +97,26 @@ Configure the following in **Vercel → Project Settings → Environment Variabl
 - `CONTACT_GLOBAL_RATE_LIMIT_WINDOW` = `1 h`
 - `TRUSTED_PROXY_PLATFORM` = *(auto-detected `"vercel"` on Vercel when `VERCEL="1"`; set explicitly to `"cloudflare"` or `"reverse-proxy"` only behind hardened origin proxy routing; local `next start` tests in `NODE_ENV="production"` also require an explicit platform value)*
 
-> Note: When testing `npm run build && npm run start` locally with live secrets in `.env.local`, include `http://localhost:3000` (and `http://127.0.0.1:3000` if used) inside `CONTACT_ALLOWED_ORIGINS`.
+> Note: Outside `NODE_ENV="production"` (`next dev`), `env.ts` automatically includes `http://localhost:3000`, `http://localhost:3001`, `http://127.0.0.1:3000`, and `http://127.0.0.1:3001` and safely falls back to loopback when `TRUSTED_PROXY_PLATFORM` is unset. When testing `npm run build && npm run start` (`NODE_ENV="production"`) locally with live secrets in `.env.local`, explicitly set `TRUSTED_PROXY_PLATFORM` and list the local origin in `CONTACT_ALLOWED_ORIGINS`.
 
 ---
 
 ## 4. Security & Privacy Controls Built In
 
-- **Strict Validation**: Shared jitless Zod v4 schema (`src/lib/validation/contact.ts`, `z.config({ jitless: true })`) enforces field length limits, email format, `PROJECT_TYPES` enum values, control-character blocking, strict property allowlisting (`z.strictObject`), `16 KB` raw byte body ceiling (`413`), and `application/json` content-type enforcement (`415`).
+- **Strict Validation**: Shared jitless Zod v4 schema (`src/lib/validation/contact.ts`, `z.config({ jitless: true })`) paired with lightweight SSR constants (`src/lib/validation/contact-constants.ts`) enforces field length limits, email format, `CONTACT_TOPICS` enum values, control-character blocking, strict property allowlisting (`z.strictObject`, rejecting removed budget/legacy keys), `16 KB` raw byte body ceiling (`413`), and `application/json` content-type enforcement (`415`).
 - **CSRF & Proxy Anti-Spoofing Defence**: Blocks `sec-fetch-site: cross-site` and untrusted/missing `Origin` headers (`403`), and restricts IP extraction strictly per `TRUSTED_PROXY_PLATFORM` (`503` fail-closed if untrusted in production).
-- **Bot & Replay Defence**: Off-screen `website` honeypot trap (skipped by keyboard focus), deferred interaction-loaded Cloudflare Turnstile widget (`role="group"`, `pagehide`/`pageshow` bf-cache cleanup) with server `siteverify`, per-IP + global sliding-window Upstash limiters (`429` + `Retry-After`), owner-locked atomic Lua deduplication (`409`), and Resend `Idempotency-Key`. See `docs/SECURITY-AUDIT.md` for full hardening details.
-- **HTML & Header Injection Escaping**: All visitor fields in `formatEnquiryEmail` are CRLF-stripped (`Reply-To`) and HTML-entity escaped; subjects stay fixed to `New Portfolio Enquiry — [Project Type]`.
+- **Bot & Replay Defence**: Browser-autofill-safe off-screen honeypot (`src/components/contact/honeypot.ts` using neutral `id="f-hp-guard"` / `name="hp_guard"`, `autoComplete="one-time-code"`, `inert={true}`, manager ignore attributes, and native `:autofill` / `:-webkit-autofill` clearing while preserving server `"website"` Step 10 checks), deferred interaction-loaded Cloudflare Turnstile widget (`role="group"`, `pagehide`/`pageshow` bf-cache cleanup) with server `siteverify`, per-IP + global sliding-window Upstash limiters (`429` + `Retry-After`), owner-locked atomic Lua deduplication (`409`), and Resend `Idempotency-Key`. See `docs/SECURITY-AUDIT.md` for full hardening details.
+- **HTML & Header Injection Escaping**: All visitor fields in `formatContactEmail` are CRLF-stripped (`Reply-To`) and HTML-entity escaped; subjects stay fixed to `New Portfolio Message — [Topic]`.
 - **Zero Client Persistence or PII Logging**: No `localStorage`, `sessionStorage`, analytics events, URL query strings, or visitor PII console logs.
 
 ---
 
 ## 5. Pre-Launch Manual Verification Checklist
 
+- [x] **Local Development End-to-End Retest (Task 12A)**: Verified `HTTP 200` `mode: "live"` delivery (`contact.delivered`), Cloudflare Turnstile `siteverify`, Upstash Redis per-IP + global quotas & atomic Lua lock, Resend API acceptance, form/Turnstile reset, and confirmed owner Gmail arrival after the Task 12A honeypot autofill fix.
+- [ ] Re-verify one live local/production submission using the repositioned `Name` / `Email` / `Topic` / `Message` payload (`New Portfolio Message — [Topic]`) before DNS launch.
 - [ ] Custom domain verified in Resend (`SPF`, `DKIM`, `DMARC` green) and `CONTACT_FROM_EMAIL` updated away from `onboarding@resend.dev`.
-- [ ] Real Cloudflare Turnstile sitekey & secret key configured for production hostnames (`TURNSTILE_ALLOWED_HOSTNAMES` set).
+- [ ] Real Cloudflare Turnstile sitekey & secret key configured for confirmed production hostnames (`TURNSTILE_ALLOWED_HOSTNAMES` updated to production domains only).
 - [ ] Upstash Redis database provisioned and `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` set.
-- [ ] `CONTACT_ALLOWED_ORIGINS` matches canonical HTTPS origins; `CONTACT_TEST_MODE` is unset/false in Vercel.
-- [ ] Submit one real live enquiry after deploying, confirm inbox arrival, test `Reply-To` reply address, and verify spam/SPF alignment headers.
+- [ ] `CONTACT_ALLOWED_ORIGINS` matches confirmed canonical HTTPS origins; `CONTACT_TEST_MODE` is unset/false in Vercel.
+- [ ] Submit one real live message after production deploy, confirm inbox arrival, test `Reply-To` reply address, and verify spam/SPF alignment headers.

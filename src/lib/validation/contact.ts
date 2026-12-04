@@ -3,16 +3,16 @@
 import { z } from 'zod';
 import {
   CONTACT_LIMITS,
-  PROJECT_TYPES,
+  CONTACT_TOPICS,
   type ContactApiError,
   type ContactApiResponse,
   type ContactApiSuccess,
-  type ContactEnquiryData,
   type ContactErrorCode,
   type ContactFormErrors,
   type ContactFormField,
   type ContactFormValues,
-  type ProjectTypeOption,
+  type ContactMessageData,
+  type ContactTopicOption,
 } from '@/lib/validation/contact-constants';
 
 // Avoid dynamic Function('') JIT probes so strict CSP policies without 'unsafe-eval' stay clean.
@@ -20,16 +20,16 @@ z.config({ jitless: true });
 
 export {
   CONTACT_LIMITS,
-  PROJECT_TYPES,
+  CONTACT_TOPICS,
   type ContactApiError,
   type ContactApiResponse,
   type ContactApiSuccess,
-  type ContactEnquiryData,
   type ContactErrorCode,
   type ContactFormErrors,
   type ContactFormField,
   type ContactFormValues,
-  type ProjectTypeOption,
+  type ContactMessageData,
+  type ContactTopicOption,
 };
 
 const SINGLE_LINE_CONTROL_RE = /[\u0000-\u001F\u007F]/;
@@ -71,65 +71,53 @@ const emailFieldSchema = z
     }),
   );
 
-const typeFieldSchema = z
-  .string({ error: 'Please choose a valid project type.' })
+const topicFieldSchema = z
+  .string({ error: 'Please choose a valid topic.' })
   .trim()
   .refine(hasNoSingleLineControlChars, {
-    error: 'Please choose a valid project type.',
+    error: 'Please choose a valid topic.',
   })
   .refine(
-    (value): value is ProjectTypeOption | '' =>
-      value === '' || (PROJECT_TYPES as readonly string[]).includes(value),
-    { error: 'Please choose a valid project type.' },
+    (value): value is ContactTopicOption | '' =>
+      value === '' || (CONTACT_TOPICS as readonly string[]).includes(value),
+    { error: 'Please choose a valid topic.' },
   );
 
-const budgetFieldSchema = z
-  .string({ error: `Please keep the budget note under ${CONTACT_LIMITS.budgetMax} characters.` })
-  .trim()
-  .max(CONTACT_LIMITS.budgetMax, {
-    error: `Please keep the budget note under ${CONTACT_LIMITS.budgetMax} characters.`,
-  })
-  .refine(hasNoSingleLineControlChars, {
-    error: 'Please remove unsupported line breaks or control characters from the budget field.',
-  });
-
-const descFieldSchema = z
+const messageFieldSchema = z
   .string({
-    error: `Please share at least ${CONTACT_LIMITS.descMin} characters about your project.`,
+    error: `Please share a brief message (at least ${CONTACT_LIMITS.messageMin} characters).`,
   })
   .transform((value) => value.replace(/\r\n?/g, '\n').trim())
   .pipe(
     z
       .string()
       .refine(hasNoMultiLineControlChars, {
-        error: 'Please remove unsupported control characters from your description.',
+        error: 'Please remove unsupported control characters from your message.',
       })
-      .min(CONTACT_LIMITS.descMin, {
-        error: `Please share at least ${CONTACT_LIMITS.descMin} characters about your project.`,
+      .min(CONTACT_LIMITS.messageMin, {
+        error: `Please share a brief message (at least ${CONTACT_LIMITS.messageMin} characters).`,
       })
-      .max(CONTACT_LIMITS.descMax, {
-        error: `Please keep your project description under ${CONTACT_LIMITS.descMax} characters.`,
+      .max(CONTACT_LIMITS.messageMax, {
+        error: `Please keep your message under ${CONTACT_LIMITS.messageMax} characters.`,
       }),
   );
 
 const CONTACT_FIELD_SHAPE = {
   name: nameFieldSchema,
   email: emailFieldSchema,
-  type: typeFieldSchema,
-  budget: budgetFieldSchema,
-  desc: descFieldSchema,
+  topic: topicFieldSchema,
+  message: messageFieldSchema,
 } as const;
 
-/** Schema used by client form validation on the 5 visible enquiry fields. */
+/** Schema used by client form validation on the 4 visible contact fields. */
 export const contactFieldsSchema = z.strictObject(CONTACT_FIELD_SHAPE);
 
 /** Strict server request payload schema rejecting unexpected properties and malformed metadata. */
 export const contactPayloadSchema = z.strictObject({
   name: nameFieldSchema,
   email: emailFieldSchema,
-  type: typeFieldSchema.optional().default(''),
-  budget: budgetFieldSchema.optional().default(''),
-  desc: descFieldSchema,
+  topic: topicFieldSchema.optional().default(''),
+  message: messageFieldSchema,
   turnstileToken: z
     .string({ error: 'Invalid verification token.' })
     .trim()
@@ -155,7 +143,7 @@ export const contactPayloadSchema = z.strictObject({
 
 export type ValidatedContactPayload = z.infer<typeof contactPayloadSchema>;
 
-const FORM_FIELD_SET = new Set<string>(['name', 'email', 'type', 'budget', 'desc']);
+const FORM_FIELD_SET = new Set<string>(['name', 'email', 'topic', 'message']);
 
 /** Extracts the first readable Zod message per visible form field. */
 export function extractFieldErrors(error: z.ZodError): ContactFormErrors {
